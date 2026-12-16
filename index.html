@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HERO VERSE - Chat and Play</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      background-color: #120418;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Main Mobile Container */
+    #app-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 500px;
+      overflow: hidden;
+      background: #14051c;
+    }
+
+    /* Screens */
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+    }
+
+    /* Split1 Splash Screen */
+    #splash-screen {
+      z-index: 2;
+      opacity: 1;
+      animation: splashIntro 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #splash-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: subtleFloat 4s ease-in-out infinite alternate;
+    }
+
+    /* Canvas for Shooting Stars & Sparkles */
+    #space-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Tap to Continue Hint */
+    #tap-hint {
+      position: absolute;
+      bottom: 8%;
+      width: 100%;
+      text-align: center;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(0, 210, 255, 0.9), 0 2px 4px #000;
+      z-index: 4;
+      animation: pulseText 1.5s infinite;
+    }
+
+    /* Split2 Login Screen */
+    #login-screen {
+      z-index: 1;
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    #login-screen.active {
+      z-index: 5;
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    #login-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Animations */
+    @keyframes splashIntro {
+      0% {
+        opacity: 0;
+        transform: scale(1.18);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes subtleFloat {
+      0% {
+        transform: scale(1) translateY(0px);
+      }
+      100% {
+        transform: scale(1.03) translateY(-6px);
+      }
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    <!-- Screen 1: Splash Screen -->
+    <div id="splash-screen" class="screen" onclick="goToLogin()">
+      <img id="splash-img" src="Split1.png" alt="Hero Verse Splash" />
+      <canvas id="space-canvas"></canvas>
+      <div id="tap-hint">Tap to Enter</div>
+    </div>
+
+    <!-- Screen 2: Login Screen -->
+    <div id="login-screen" class="screen">
+      <img id="login-img" src="split2.png" alt="Hero Verse Login" />
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('space-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    function resize() {
+      width = canvas.width = document.getElementById('app-container').clientWidth;
+      height = canvas.height = document.getElementById('app-container').clientHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Twinkling / Sparkling Stars
+    const sparkles = [];
+    for (let i = 0; i < 45; i++) {
+      sparkles.push({
+        x: Math.random() * width,
+        y: Math.random() * (height * 0.85), // Ground ke upar space me
+        size: Math.random() * 2.5 + 1,
+        alpha: Math.random(),
+        speed: Math.random() * 0.03 + 0.01
+      });
+    }
+
+    // Shooting Stars
+    const shootingStars = [];
+    function createShootingStar() {
+      const fromLeft = Math.random() > 0.5;
+      shootingStars.push({
+        x: fromLeft ? -20 : width + 20,
+        y: Math.random() * (height * 0.55),
+        vx: fromLeft ? (Math.random() * 6 + 5) : -(Math.random() * 6 + 5),
+        vy: Math.random() * 3 + 1.5,
+        length: Math.random() * 60 + 40,
+        alpha: 1
+      });
+    }
+
+    setInterval(createShootingStar, 1400);
+
+    function drawStarShape(cx, cy, spikes, outerRadius, innerRadius, alpha) {
+      let rot = Math.PI / 2 * 3;
+      let x = cx;
+      let y = cy;
+      let step = Math.PI / spikes;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerRadius);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerRadius;
+        y = cy + Math.sin(rot) * outerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+
+        x = cx + Math.cos(rot) * innerRadius;
+        y = cy + Math.sin(rot) * innerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerRadius);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(255, 240, 180, ${alpha})`;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#ffd700';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw Sparkling Stars
+      sparkles.forEach(s => {
+        s.alpha += s.speed;
+        if (s.alpha >= 1 || s.alpha <= 0.1) s.speed = -s.speed;
+        drawStarShape(s.x, s.y, 4, s.size * 2.2, s.size * 0.6, Math.max(0, s.alpha));
+      });
+
+      // Draw Shooting Stars
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        let st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.alpha -= 0.012;
+
+        if (st.alpha <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+
+        const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+        grad.addColorStop(0, `rgba(255, 220, 120, ${st.alpha})`);
+        grad.addColorStop(0.5, `rgba(255, 110, 40, ${st.alpha * 0.6})`);
+        grad.addColorStop(1, 'rgba(255, 110, 40, 0)');
+
+        ctx.beginPath();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Screen Transition to Login (split2.png)
+    let transitioned = false;
+    function goToLogin() {
+      if (transitioned) return;
+      transitioned = true;
+      document.getElementById('splash-screen').style.opacity = '0';
+      document.getElementById('splash-screen').style.transform = 'scale(1.1)';
+      document.getElementById('login-screen').classList.add('active');
+    }
+
+    // 5.5 second baad automatic login screen par jayega (ya tap karne par turant)
+    setTimeout(goToLogin, 5500);
+  </script>
+</body>
+</html>
