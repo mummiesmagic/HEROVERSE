@@ -14,8 +14,8 @@
     }
 
     body, html {
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100dvh;
       background-color: #0b0214;
       overflow: hidden;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -25,11 +25,13 @@
     }
 
     #app-container {
-      position: relative;
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
-      height: 100%;
       max-width: 500px;
-      max-height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background: radial-gradient(circle at top, #180b3d 0%, #0d0622 65%, #070314 100%);
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
@@ -681,12 +683,13 @@
       display: block;
     }
 
+    /* Full unclipped single Q+A bubble at top */
     #chat-messages {
       position: relative;
       z-index: 14;
       width: 100%;
-      max-height: 165px;
-      overflow: hidden;
+      height: auto;
+      overflow: visible;
       padding: 4px 12px;
       display: flex;
       flex-direction: column;
@@ -698,7 +701,7 @@
       display: flex;
       align-items: flex-end;
       gap: 7px;
-      max-width: 90%;
+      max-width: 92%;
     }
 
     .msg-row.hero-msg,
@@ -983,12 +986,15 @@
       pointer-events: none;
     }
 
+    /* Pinned at bottom so virtual keyboard never shifts the bottom bar up */
     .chat-input-bar {
-      position: absolute;
+      position: fixed;
       bottom: 0;
-      left: 0;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 80;
       width: 100%;
+      max-width: 500px;
       height: 46px;
       padding: 5px 10px;
       background: rgba(15, 23, 42, 0.95);
@@ -2215,6 +2221,8 @@
       const chatBox = document.getElementById('chat-messages');
       if (isAutoCycle) {
         clearExistingAutoBotBubble();
+      } else {
+        chatBox.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
       }
 
       const row = document.createElement('div');
@@ -2309,50 +2317,31 @@
       chatBox.appendChild(row);
     }
 
-    function appendUserMessage(text) {
-      const chatBox = document.getElementById('chat-messages');
-      const row = document.createElement('div');
-      row.className = 'msg-row user-msg';
-
-      const bubble = document.createElement('div');
-      bubble.className = 'msg-bubble';
-      bubble.textContent = text;
-
-      row.appendChild(bubble);
-      chatBox.appendChild(row);
-    }
-
     function sendMessage(e) {
       e.preventDefault();
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
 
-      const chatBox = document.getElementById('chat-messages');
-      chatBox.querySelectorAll('.msg-row.user-msg, .msg-row.hero-msg').forEach(el => el.remove());
-
-      appendUserMessage(text);
       input.value = '';
 
       if (chatTargetIsBot) {
         const matched = findRobBotAnswer(text);
-        setTimeout(() => {
-          if (matched) {
-            showSingleTimedBotQABubble(text, matched.a, false);
-          } else {
-            showSingleTimedBotQABubble(
-              text,
-              'Please ask about Hero Verse features like What is Hero Verse ?, How to use send private messages ?, How can I move my Character?, How to change Hero or character?, How to visit my profile ?, How to get a pet?, What is Auras?, or What\'s are in the Shop?. Thanks for your cooperation',
-              false
-            );
-          }
-        }, 250);
+        if (matched) {
+          showSingleTimedBotQABubble(text, matched.a, false);
+        } else {
+          showSingleTimedBotQABubble(
+            text,
+            'Please ask about Hero Verse features like What is Hero Verse ?, How to use send private messages ?, How can I move my Character?, How to change Hero or character?, How to visit my profile ?, How to get a pet?, What is Auras?, or What\'s are in the Shop?. Thanks for your cooperation',
+            false
+          );
+        }
       } else {
         const activeSlot = document.querySelector('.planet-hero-slot.user-hero-slot');
         triggerSlotJump(activeSlot);
-        setTimeout(() => {
-          appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
-        }, 350);
+        const chatBox = document.getElementById('chat-messages');
+        chatBox.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
+        appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
       }
     }
 
