@@ -129,25 +129,27 @@
       display: block;
     }
 
-    /* Tight Outer-Line Glow SVG locked to Green Hero contour */
-    #hero-outline-svg {
+    /* Green Hero Middle (Chest) Logo Glow */
+    .chest-logo-glow {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      top: 59.5%;
+      left: 52.8%;
+      width: 14%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
       pointer-events: none;
       z-index: 3;
-    }
-
-    .green-edge-glow {
-      fill: none;
-      stroke: #72ff86;
-      stroke-width: 5.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      filter: drop-shadow(0 0 4px #4dff64) drop-shadow(0 0 9px #22e554);
-      animation: outlineBlink 2.8s ease-in-out infinite;
+      mix-blend-mode: screen;
+      background: radial-gradient(
+        circle,
+        rgba(205, 255, 210, 0.95) 0%,
+        rgba(92, 255, 110, 0.72) 28%,
+        rgba(34, 229, 84, 0.35) 55%,
+        rgba(0, 0, 0, 0) 78%
+      );
+      box-shadow: 0 0 18px rgba(80, 255, 100, 0.65), 0 0 34px rgba(34, 229, 84, 0.45);
+      animation: chestLogoPulse 2.2s ease-in-out infinite alternate;
     }
 
     #login-canvas {
@@ -271,10 +273,15 @@
       50% { opacity: 1; }
     }
 
-    /* Slow blinking light-green outline glow */
-    @keyframes outlineBlink {
-      0%, 100% { opacity: 0.1; }
-      50% { opacity: 0.85; }
+    @keyframes chestLogoPulse {
+      0% {
+        opacity: 0.35;
+        transform: translate(-50%, -50%) scale(0.88);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.18);
+      }
     }
   </style>
 </head>
@@ -303,34 +310,8 @@
         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}else{this.style.display='none';}"
       />
 
-      <!-- Tight contour outer-line glow around Green Hero only -->
-      <svg id="hero-outline-svg" viewBox="0 0 1000 1778" preserveAspectRatio="xMidYMid slice">
-        <!-- Hair top & right side down to right shoulder/arm -->
-        <path class="green-edge-glow" d="
-          M 442 795
-          C 448 732 496 710 554 714
-          C 596 717 616 745 606 785
-          C 602 802 606 818 622 835
-          C 665 878 688 945 696 1020
-          C 702 1075 725 1110 765 1138
-          C 796 1160 806 1192 794 1222
-          C 782 1250 755 1265 726 1262
-        " />
-        <!-- Left cape edge -->
-        <path class="green-edge-glow" d="
-          M 432 820
-          C 375 842 325 876 285 918
-          C 220 985 135 1030 12 1068
-        " />
-        <!-- Pointing right hand outer edge -->
-        <path class="green-edge-glow" d="
-          M 255 1045
-          C 272 992 318 966 368 972
-          C 412 978 434 1012 426 1056
-          C 418 1098 382 1126 336 1124
-          C 295 1122 262 1094 255 1058
-        " />
-      </svg>
+      <!-- Pulsing Glow on Green Hero's Chest Logo -->
+      <div class="chest-logo-glow"></div>
 
       <canvas id="login-canvas"></canvas>
 
