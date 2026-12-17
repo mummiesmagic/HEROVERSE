@@ -291,33 +291,62 @@
       backdrop-filter: blur(6px);
     }
 
-    /* Invisible Hotspots directly over image's left & right yellow arrows */
-    .img-arrow-hotspot {
+    /* 2 Clear Clickable Yellow Arrow Buttons (Left & Right) */
+    .yellow-arrow-btn {
       position: absolute;
-      top: 36%;
-      width: 22%;
-      height: 18%;
-      background: transparent;
-      border: none;
-      border-radius: 16px;
+      top: 41%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 54px;
+      border-radius: 14px;
+      border: 2px solid #fef08a;
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.92) 0%, rgba(202, 138, 4, 0.92) 100%);
+      color: #1e1b4b;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       cursor: pointer;
-      z-index: 30;
+      z-index: 32;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.75), 0 4px 10px rgba(0, 0, 0, 0.55);
       touch-action: manipulation;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
     #prev-char-btn {
-      left: 0%;
+      left: 7.5%;
     }
 
     #next-char-btn {
-      right: 0%;
+      right: 7.5%;
     }
 
-    .img-arrow-hotspot:active {
-      background: rgba(250, 204, 21, 0.14);
+    .yellow-arrow-btn:active {
+      transform: translateY(-50%) scale(0.9);
+      box-shadow: 0 0 24px rgba(254, 240, 138, 1);
     }
 
-    /* Invisible Hotspot directly over image's SELECT button */
+    /* Clickable Area directly over the Character in the Layout -> Selects & Opens Chatroom */
+    #char-click-select-zone {
+      position: absolute;
+      top: 22%;
+      left: 24%;
+      width: 52%;
+      height: 54%;
+      background: transparent;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      z-index: 28;
+      touch-action: manipulation;
+    }
+
+    #char-click-select-zone:active {
+      background: rgba(250, 204, 21, 0.08);
+    }
+
+    /* Invisible Hotspot aligned with image's SELECT button */
     #select-char-btn {
       position: absolute;
       top: 83%;
@@ -332,10 +361,6 @@
       z-index: 30;
       cursor: pointer;
       touch-action: manipulation;
-    }
-
-    #select-char-btn:active {
-      background: rgba(250, 204, 21, 0.14);
     }
 
     /* ======================================== */
@@ -790,12 +815,15 @@
         <img id="char-layout-img" src="Johny_lay.png" alt="Character Layout" />
         <div id="char-missing-note">
           <strong id="missing-char-title">JOHNY</strong>
-          <span id="missing-char-file">Johny_lay.png</span> repo me load nahi hui. Arrows se next character dekhein ya SELECT dabayein.
+          <span id="missing-char-file">Johny_lay.png</span> repo me load nahi hui. Arrows se next character dekhein ya character par click karein.
         </div>
 
-        <!-- Generous Invisible Hotspots aligned with image's yellow arrows -->
-        <button id="prev-char-btn" class="img-arrow-hotspot" type="button" aria-label="Previous Character" onclick="prevCharacter()"></button>
-        <button id="next-char-btn" class="img-arrow-hotspot" type="button" aria-label="Next Character" onclick="nextCharacter()"></button>
+        <!-- 2 Clickable Yellow Arrow Buttons on Left & Right -->
+        <button id="prev-char-btn" class="yellow-arrow-btn" type="button" aria-label="Previous Character" onclick="prevCharacter()">&#9664;</button>
+        <button id="next-char-btn" class="yellow-arrow-btn" type="button" aria-label="Next Character" onclick="nextCharacter()">&#9654;</button>
+
+        <!-- Click directly on Character in Layout to Select & Open Chatroom -->
+        <button id="char-click-select-zone" type="button" aria-label="Select Character" onclick="confirmCharacterSelection()"></button>
 
         <!-- Invisible Hotspot aligned with image's SELECT button -->
         <button id="select-char-btn" type="button" aria-label="Select Character" onclick="confirmCharacterSelection()">SELECT</button>
@@ -957,7 +985,6 @@
           const imgData = ctx.getImageData(0, 0, w, h);
           const data = imgData.data;
 
-          // Check if corner pixels are solid opaque black (i.e. has black box)
           const isDarkOpaque = (idx) =>
             data[idx + 3] > 220 && data[idx] < 24 && data[idx + 1] < 24 && data[idx + 2] < 24;
 
@@ -970,7 +997,6 @@
             return;
           }
 
-          // Flood fill from all 4 borders to erase connected black background pixels only
           const visited = new Uint8Array(w * h);
           const queue = [];
           const pushIfDark = (x, y) => {
@@ -996,7 +1022,7 @@
           while (head < queue.length) {
             const p = queue[head++];
             const i = p * 4;
-            data[i + 3] = 0; // make transparent
+            data[i + 3] = 0;
             const x = p % w;
             const y = (p - x) / w;
             if (x > 0) pushIfDark(x - 1, y);
