@@ -388,7 +388,7 @@
     }
 
     #planet-stage {
-      --chat-clearance: 156px;
+      --chat-clearance: 164px;
       position: relative;
       height: 100%;
       max-width: 100%;
@@ -643,12 +643,12 @@
       display: block;
     }
 
-    /* Chat messages stay cleanly above the scaled characters' top edge */
+    /* Strictly locked above the character's head top edge for every Planet Size */
     #chat-messages {
       position: relative;
       z-index: 14;
       width: 100%;
-      max-height: calc(100% - 58px - var(--chat-clearance));
+      max-height: calc(100% - 54px - var(--chat-clearance));
       overflow-y: auto;
       padding: 6px 12px;
       display: flex;
@@ -1258,13 +1258,12 @@
       ultralarge: 2.38
     };
 
-    // Pixel height reserved above chatbox so chats stay above scaled characters
     const planetSizeChatClearance = {
-      small: '156px',
-      medium: '198px',
-      large: '242px',
-      xlarge: '288px',
-      ultralarge: '338px'
+      small: '164px',
+      medium: '208px',
+      large: '254px',
+      xlarge: '304px',
+      ultralarge: '358px'
     };
 
     let currentPlanetSize = 'small';
@@ -1303,7 +1302,7 @@
       document.querySelectorAll('.planet-hero-slot').forEach(slot => {
         slot.style.setProperty('--char-scale', scaleVal);
       });
-      planetStage.style.setProperty('--chat-clearance', planetSizeChatClearance[currentPlanetSize] || '156px');
+      planetStage.style.setProperty('--chat-clearance', planetSizeChatClearance[currentPlanetSize] || '164px');
       const chatBox = document.getElementById('chat-messages');
       if (chatBox) {
         chatBox.scrollTop = chatBox.scrollHeight;
