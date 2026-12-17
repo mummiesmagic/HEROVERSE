@@ -810,20 +810,17 @@
       z-index: 10;
     }
 
-    /* Grounded & flying pets in front of character foot/ground line */
+    /* Grounded pets flush against bottom: 0px ground line in front of character feet */
     .pet-hero-slot {
       --char-scale: 1;
       --pet-lift: 0px;
       position: absolute;
       bottom: 0px;
       transform: translateX(-50%);
-      width: 112px;
-      height: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      z-index: 22;
+      width: 108px;
+      height: 86px;
+      display: block;
+      z-index: 24;
       cursor: pointer;
       pointer-events: auto;
     }
@@ -837,25 +834,29 @@
     }
 
     .pet-hero-slot .ground-shadow {
+      position: absolute;
       bottom: 0px;
-      width: calc(64px * var(--char-scale));
-      height: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(58px * var(--char-scale));
+      height: 9px;
     }
 
     .pet-hero-slot.flying-pet .ground-shadow {
       opacity: 0.42;
-      transform: scale(0.84);
+      transform: translateX(-50%) scale(0.84);
     }
 
     .pet-hero-img {
-      position: relative;
+      position: absolute;
+      bottom: 0px;
+      left: 50%;
       width: 100%;
-      height: auto;
-      max-height: 92px;
+      max-height: 82px;
       object-fit: contain;
       object-position: bottom center;
       transform-origin: bottom center;
-      transform: translateY(calc(-1 * var(--pet-lift))) scale(var(--char-scale));
+      transform: translateX(-50%) translateY(calc(-1 * var(--pet-lift))) scale(var(--char-scale));
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
       pointer-events: none;
     }
@@ -864,7 +865,7 @@
     #pet-remove-dropdown {
       display: none;
       position: absolute;
-      bottom: 114px;
+      bottom: 112px;
       left: 50%;
       transform: translateX(-50%);
       min-width: 124px;
@@ -1127,8 +1128,8 @@
     }
 
     @keyframes petHoverFloat {
-      0% { transform: translateY(calc(-1 * var(--pet-lift))) scale(var(--char-scale)); }
-      100% { transform: translateY(calc(-1 * var(--pet-lift) - 8px)) scale(var(--char-scale)); }
+      0% { transform: translateX(-50%) translateY(calc(-1 * var(--pet-lift))) scale(var(--char-scale)); }
+      100% { transform: translateX(-50%) translateY(calc(-1 * var(--pet-lift) - 8px)) scale(var(--char-scale)); }
     }
   </style>
 </head>
@@ -1430,7 +1431,6 @@
     const planetSizeSubmenu = document.getElementById('planet-size-submenu');
     const drawerInfoBanner = document.getElementById('drawer-info-banner');
 
-    // Superdog & Catmeow fly further right; Batdog & Boltdog stay grounded right at the feet
     const petCatalog = {
       Superdog: { name: 'Superdog', img: 'Superdog.png', side: 'right', flies: true },
       Catmeow: { name: 'Catmeow', img: 'Catmeow.png', side: 'right', flies: true },
@@ -1762,8 +1762,9 @@
 
     function getPetOffsetPercent(petObj) {
       if (!petObj) return 5.5;
-      if (petObj.name === 'Boltdog') return -2.0;
-      if (petObj.name === 'Batdog') return 2.2;
+      // Boltdog -> ground in front of left foot; Batdog -> ground in front of right foot; Superdog/Catmeow -> fly right
+      if (petObj.name === 'Boltdog') return -1.6;
+      if (petObj.name === 'Batdog') return 1.8;
       return 8.8;
     }
 
