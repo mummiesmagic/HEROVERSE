@@ -7,7 +7,6 @@
   <style>
     :root {
       --locked-vh: 100vh;
-      --kb-offset: 0px;
     }
 
     * {
@@ -984,14 +983,13 @@
       pointer-events: none;
     }
 
+    /* Fixed bottom bar so screen never shifts up-down on typing */
     .chat-input-bar {
-      position: fixed;
-      bottom: var(--kb-offset);
-      left: 50%;
-      transform: translateX(-50%);
+      position: absolute;
+      bottom: 0px;
+      left: 0px;
       z-index: 80;
       width: 100%;
-      max-width: 500px;
       height: 46px;
       padding: 5px 10px;
       background: rgba(15, 23, 42, 0.95);
@@ -1038,7 +1036,6 @@
     /* ======================================== */
     #login-form-page {
       background: radial-gradient(circle at top, #1d1447 0%, #0d0821 70%, #070412 100%);
-      flex-direction: column;
       padding: 28px 24px;
       text-align: center;
       color: #ffffff;
@@ -1047,6 +1044,7 @@
     .sub-card {
       width: 100%;
       max-width: 360px;
+      margin: 40px auto 0;
       background: rgba(255, 255, 255, 0.06);
       border: 1.5px solid rgba(56, 189, 248, 0.45);
       border-radius: 20px;
@@ -1335,41 +1333,23 @@
     const initialViewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
     document.documentElement.style.setProperty('--locked-vh', `${initialViewportHeight}px`);
 
-    let isKeyboardOpen = false;
-
-    function syncViewportAndKeyboard() {
+    function lockScreenPosition() {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
       container.style.top = '0px';
       container.style.height = `${initialViewportHeight}px`;
-
-      if (window.visualViewport) {
-        const vv = window.visualViewport;
-        const hiddenHeight = Math.max(0, Math.round(initialViewportHeight - vv.height));
-        isKeyboardOpen = hiddenHeight > 90;
-        document.documentElement.style.setProperty('--kb-offset', `${hiddenHeight}px`);
-      } else {
-        document.documentElement.style.setProperty('--kb-offset', '0px');
-      }
     }
 
     chatInputEl.addEventListener('focus', () => {
-      syncViewportAndKeyboard();
-      setTimeout(syncViewportAndKeyboard, 60);
-      setTimeout(syncViewportAndKeyboard, 220);
+      lockScreenPosition();
+      setTimeout(lockScreenPosition, 60);
+      setTimeout(lockScreenPosition, 220);
     });
 
     chatInputEl.addEventListener('blur', () => {
-      isKeyboardOpen = false;
-      document.documentElement.style.setProperty('--kb-offset', '0px');
-      syncViewportAndKeyboard();
+      lockScreenPosition();
     });
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
-      window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
-    }
 
     // ==============================================
     // ROB BOT CONFIG & 8 ACCURATE Q&A PAIRS
@@ -2380,7 +2360,7 @@
         chatBox.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
         appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
       }
-      syncViewportAndKeyboard();
+      lockScreenPosition();
     }
 
     renderCharacterCarousel();
@@ -2399,8 +2379,7 @@
 
     let width, height, lWidth, lHeight, pWidth, pHeight;
     function resize() {
-      syncViewportAndKeyboard();
-      if (isKeyboardOpen) return;
+      lockScreenPosition();
       width = splashCanvas.width = container.clientWidth || window.innerWidth;
       height = splashCanvas.height = initialViewportHeight;
       lWidth = loginCanvas.width = loginStage.clientWidth || width;
