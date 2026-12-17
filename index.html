@@ -43,7 +43,7 @@
       transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
     }
 
-    /* Split1 Splash Screen */
+    /* split1 Splash Screen */
     #splash-screen {
       z-index: 2;
       opacity: 1;
@@ -84,7 +84,7 @@
       animation: pulseText 1.5s infinite;
     }
 
-    /* Split2 Login Screen */
+    /* split2 Login Screen */
     #login-screen {
       z-index: 1;
       opacity: 0;
@@ -137,7 +137,7 @@
   <div id="app-container">
     <!-- Screen 1: Splash Screen -->
     <div id="splash-screen" class="screen" onclick="goToLogin()">
-      <img id="splash-img" src="Split1.png" alt="Hero Verse Splash" />
+      <img id="splash-img" src="split1.png" alt="Hero Verse Splash" />
       <canvas id="space-canvas"></canvas>
       <div id="tap-hint">Tap to Enter</div>
     </div>
@@ -165,7 +165,7 @@
     for (let i = 0; i < 45; i++) {
       sparkles.push({
         x: Math.random() * width,
-        y: Math.random() * (height * 0.85), // Ground ke upar space me
+        y: Math.random() * (height * 0.85),
         size: Math.random() * 2.5 + 1,
         alpha: Math.random(),
         speed: Math.random() * 0.03 + 0.01
@@ -267,7 +267,7 @@
       document.getElementById('login-screen').classList.add('active');
     }
 
-    // 5.5 second baad automatic login screen par jayega (ya tap karne par turant)
+    // 5.5 second baad automatic login screen par jayega
     setTimeout(goToLogin, 5500);
   </script>
 </body>
