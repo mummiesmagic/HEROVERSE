@@ -377,7 +377,7 @@
     }
 
     /* ======================================== */
-    /* SCREEN 4: CHATROOM + ROB BOT + DRAWER    */
+    /* SCREEN 4: CHATROOM + ROB BOT + PETS      */
     /* ======================================== */
     #chat-window-page {
       background: #070514;
@@ -484,8 +484,8 @@
       position: absolute;
       top: 0;
       left: -76%;
-      width: 72%;
-      max-width: 280px;
+      width: 74%;
+      max-width: 285px;
       height: calc(100% - 46px);
       background: linear-gradient(180deg, rgba(16, 20, 48, 0.98) 0%, rgba(9, 11, 28, 0.99) 100%);
       border-right: 1.5px solid rgba(56, 189, 248, 0.65);
@@ -559,18 +559,57 @@
       color: #7dd3fc;
     }
 
+    #drawer-pets-panel,
     #drawer-settings-panel {
       display: none;
       flex-direction: column;
-      gap: 6px;
-      padding: 8px;
+      gap: 4px;
+      padding: 6px;
       border-radius: 12px;
-      background: rgba(2, 6, 23, 0.75);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(250, 204, 21, 0.4);
     }
 
+    #drawer-pets-panel.open,
     #drawer-settings-panel.open {
       display: flex;
+    }
+
+    .pet-choice-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pet-choice-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pet-choice-thumb {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .pet-choice-btn:hover,
+    .pet-choice-btn.active {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: rgba(250, 204, 21, 0.85);
+      color: #fde047;
     }
 
     .planet-size-label-btn {
@@ -769,6 +808,81 @@
 
     .planet-hero-slot.other-user-slot {
       z-index: 10;
+    }
+
+    /* Active Pet Slot next to User Character */
+    .pet-hero-slot {
+      --char-scale: 1;
+      position: absolute;
+      bottom: 0px;
+      transform: translateX(-50%);
+      width: 82px;
+      height: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 18;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .pet-hero-slot .ground-shadow {
+      width: calc(46px * var(--char-scale));
+      height: 9px;
+    }
+
+    .pet-hero-img {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 88px;
+      object-fit: contain;
+      object-position: bottom center;
+      transform-origin: bottom center;
+      transform: scale(var(--char-scale));
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.7));
+      pointer-events: none;
+    }
+
+    /* Pet Remove Dropdown when tapping the pet */
+    #pet-remove-dropdown {
+      display: none;
+      position: absolute;
+      bottom: 104px;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 124px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1.5px solid rgba(248, 113, 113, 0.9);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+      z-index: 65;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    #pet-remove-dropdown.open {
+      display: flex;
+    }
+
+    .pet-remove-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .pet-remove-btn:hover {
+      background: rgba(239, 68, 68, 0.42);
+      color: #ffffff;
     }
 
     .ground-shadow {
@@ -1051,7 +1165,7 @@
       </div>
     </div>
 
-    <!-- Screen 4: Chatroom with Rob_Bot.png + 3-Line Side Drawer Menu -->
+    <!-- Screen 4: Chatroom with Rob_Bot.png + 3-Line Side Drawer + Pets -->
     <div id="chat-window-page" class="screen">
       <div id="planet-stage">
         <div class="planet-top-bar">
@@ -1082,10 +1196,43 @@
             <span>Friends</span>
             <span>›</span>
           </button>
-          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Pets')">
+
+          <!-- Pets Option with 4 Dropdown Pets -->
+          <button id="drawer-pets-btn" class="drawer-item-btn" type="button" onclick="toggleDrawerPets()">
             <span>Pets</span>
-            <span>›</span>
+            <span>▾</span>
           </button>
+          <div id="drawer-pets-panel">
+            <button class="pet-choice-btn" data-pet="Superdog" type="button" onclick="selectPetForRoom('Superdog')">
+              <span class="pet-choice-left">
+                <img class="pet-choice-thumb" src="Superdog.png" alt="Superdog" />
+                <span>Superdog</span>
+              </span>
+              <span>Right</span>
+            </button>
+            <button class="pet-choice-btn" data-pet="Batdog" type="button" onclick="selectPetForRoom('Batdog')">
+              <span class="pet-choice-left">
+                <img class="pet-choice-thumb" src="Batdog.png" alt="Batdog" />
+                <span>Batdog</span>
+              </span>
+              <span>Right</span>
+            </button>
+            <button class="pet-choice-btn" data-pet="Catmeow" type="button" onclick="selectPetForRoom('Catmeow')">
+              <span class="pet-choice-left">
+                <img class="pet-choice-thumb" src="Catmeow.png" alt="Catmeow" />
+                <span>Catmeow</span>
+              </span>
+              <span>Right</span>
+            </button>
+            <button class="pet-choice-btn" data-pet="Boltdog" type="button" onclick="selectPetForRoom('Boltdog')">
+              <span class="pet-choice-left">
+                <img class="pet-choice-thumb" src="Boltdog.png" alt="Boltdog" />
+                <span>Boltdog</span>
+              </span>
+              <span>Left</span>
+            </button>
+          </div>
+
           <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Auras')">
             <span>Auras</span>
             <span>›</span>
@@ -1252,14 +1399,25 @@
     }
 
     // ==============================================
-    // SIDE DRAWER MENU, SETTINGS & PLANET SIZE
+    // SIDE DRAWER MENU, PETS DROPDOWN & PLANET SIZE
     // ==============================================
     const sideDrawer = document.getElementById('side-drawer');
     const sideDrawerBackdrop = document.getElementById('side-drawer-backdrop');
+    const drawerPetsBtn = document.getElementById('drawer-pets-btn');
+    const drawerPetsPanel = document.getElementById('drawer-pets-panel');
     const drawerSettingsBtn = document.getElementById('drawer-settings-btn');
     const drawerSettingsPanel = document.getElementById('drawer-settings-panel');
     const planetSizeSubmenu = document.getElementById('planet-size-submenu');
     const drawerInfoBanner = document.getElementById('drawer-info-banner');
+
+    const petCatalog = {
+      Superdog: { name: 'Superdog', img: 'Superdog.png', side: 'right' },
+      Batdog: { name: 'Batdog', img: 'Batdog.png', side: 'right' },
+      Catmeow: { name: 'Catmeow', img: 'Catmeow.png', side: 'right' },
+      Boltdog: { name: 'Boltdog', img: 'Boltdog.png', side: 'left' }
+    };
+    // Max 1 pet active at a time in the room
+    let activeRoomPet = null;
 
     const planetSizeScales = {
       small: 1,
@@ -1286,6 +1444,33 @@
       sideDrawerBackdrop.classList.remove('open');
     }
 
+    function toggleDrawerPets() {
+      const willOpen = !drawerPetsPanel.classList.contains('open');
+      drawerPetsPanel.classList.toggle('open', willOpen);
+      drawerPetsBtn.classList.toggle('active', willOpen);
+    }
+
+    function selectPetForRoom(petKey) {
+      const petInfo = petCatalog[petKey];
+      if (!petInfo) return;
+      // Only 1 pet allowed at a time; selecting any pet sets/replaces the single active pet
+      activeRoomPet = { ...petInfo };
+      document.querySelectorAll('.pet-choice-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pet === petKey);
+      });
+      renderActivePetSlot();
+      closeSideDrawer();
+    }
+
+    function removeActivePet() {
+      activeRoomPet = null;
+      document.querySelectorAll('.pet-choice-btn').forEach(btn => btn.classList.remove('active'));
+      const petSlot = planetHeroesLineup.querySelector('.pet-hero-slot');
+      if (petSlot) petSlot.remove();
+      const petDrop = document.getElementById('pet-remove-dropdown');
+      if (petDrop) petDrop.remove();
+    }
+
     function toggleDrawerSettings() {
       const willOpen = !drawerSettingsPanel.classList.contains('open');
       drawerSettingsPanel.classList.toggle('open', willOpen);
@@ -1301,7 +1486,7 @@
 
     function applyCharacterScaleToSlots() {
       const scaleVal = getActiveScaleValue();
-      document.querySelectorAll('.planet-hero-slot').forEach(slot => {
+      document.querySelectorAll('.planet-hero-slot, .pet-hero-slot').forEach(slot => {
         slot.style.setProperty('--char-scale', scaleVal);
       });
     }
@@ -1556,6 +1741,68 @@
       }
     }
 
+    function positionActivePetRelativeToUser() {
+      const petSlot = planetHeroesLineup.querySelector('.pet-hero-slot');
+      if (!petSlot || !activeRoomPet) return;
+      // Boltdog -> left side of user character; Superdog/Batdog/Catmeow -> right side
+      const offsetPct = activeRoomPet.side === 'left' ? -4.2 : 4.2;
+      petSlot.style.left = `${slotCenterPct + offsetPct}%`;
+    }
+
+    function renderActivePetSlot() {
+      const existingPet = planetHeroesLineup.querySelector('.pet-hero-slot');
+      if (existingPet) existingPet.remove();
+      const existingDrop = document.getElementById('pet-remove-dropdown');
+      if (existingDrop) existingDrop.remove();
+
+      if (!activeRoomPet) return;
+
+      const petSlot = document.createElement('div');
+      petSlot.className = 'pet-hero-slot';
+      petSlot.dataset.petName = activeRoomPet.name;
+      petSlot.style.setProperty('--char-scale', getActiveScaleValue());
+
+      const offsetPct = activeRoomPet.side === 'left' ? -4.2 : 4.2;
+      petSlot.style.left = `${slotCenterPct + offsetPct}%`;
+
+      const shadow = document.createElement('div');
+      shadow.className = 'ground-shadow';
+
+      const img = document.createElement('img');
+      img.className = 'pet-hero-img';
+      img.alt = activeRoomPet.name;
+      loadCleanCharacterSrc(activeRoomPet.img, (cleanSrc) => {
+        img.src = cleanSrc;
+      });
+
+      const removeDrop = document.createElement('div');
+      removeDrop.id = 'pet-remove-dropdown';
+      removeDrop.onclick = (ev) => ev.stopPropagation();
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'pet-remove-btn';
+      removeBtn.textContent = 'Remove';
+      removeBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        removeActivePet();
+      };
+      removeDrop.appendChild(removeBtn);
+
+      petSlot.addEventListener('click', (e) => {
+        if (totalDragDist > 8) return;
+        e.stopPropagation();
+        closeSideDrawer();
+        closePoseDropdown();
+        removeDrop.classList.toggle('open');
+      });
+
+      petSlot.appendChild(shadow);
+      petSlot.appendChild(img);
+      planetHeroesLineup.appendChild(petSlot);
+      planetHeroesLineup.appendChild(removeDrop);
+    }
+
     function isSoloInRoom() {
       return roomParticipants.length <= 1;
     }
@@ -1623,7 +1870,6 @@
       setTimeout(() => slotEl.classList.remove('jumping'), 500);
     }
 
-    // Moves and jumps character ONLY when double-tapping on the screen
     function leapSlotToWorldPercent(slotEl, targetPct) {
       if (!slotEl) return;
       const clampedPct = Math.max(38, Math.min(88, targetPct));
@@ -1642,6 +1888,7 @@
         slotCenterPct = startPct + dxPct * ease;
         slotEl.style.left = `${slotCenterPct}%`;
         slotEl.style.bottom = `${arcLiftPx}px`;
+        positionActivePetRelativeToUser();
 
         if (isSoloInRoom()) {
           worldPanX = getTargetPanForCharacter(slotCenterPct);
@@ -1654,6 +1901,7 @@
           slotCenterPct = clampedPct;
           slotEl.style.left = `${slotCenterPct}%`;
           slotEl.style.bottom = '0px';
+          positionActivePetRelativeToUser();
           triggerSlotJump(slotEl);
           if (isSoloInRoom()) {
             smoothReturnToSoloCharacter();
@@ -1779,6 +2027,7 @@
         planetHeroesLineup.appendChild(slot);
       });
 
+      renderActivePetSlot();
       applyCharacterDepthOrder();
       applyCharacterScaleToSlots();
     }
@@ -1832,6 +2081,8 @@
 
     function closePoseDropdown() {
       poseDropdown.classList.remove('open');
+      const petDrop = document.getElementById('pet-remove-dropdown');
+      if (petDrop) petDrop.classList.remove('open');
     }
 
     let lastScreenDoubleTap = 0;
@@ -1870,7 +2121,6 @@
       isDraggingWorld = false;
 
       if (totalDragDist > 16) {
-        // Swiping left or right swaps front/back overlap without leaping character
         userInFrontOfOther = !userInFrontOfOther;
         applyCharacterDepthOrder();
 
@@ -1889,6 +2139,7 @@
         e.target.closest('.chat-input-bar') ||
         e.target.closest('.planet-top-bar') ||
         e.target.closest('#pose-dropdown') ||
+        e.target.closest('#pet-remove-dropdown') ||
         e.target.closest('#side-drawer')
       ) return;
       closePoseDropdown();
@@ -1901,7 +2152,7 @@
     }, { passive: true });
 
     planetStage.addEventListener('touchend', (e) => {
-      if (e.target.closest('#pose-dropdown')) return;
+      if (e.target.closest('#pose-dropdown') || e.target.closest('#pet-remove-dropdown')) return;
       const tx = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : undefined;
       endPan(tx);
     });
@@ -1911,6 +2162,7 @@
         e.target.closest('.chat-input-bar') ||
         e.target.closest('.planet-top-bar') ||
         e.target.closest('#pose-dropdown') ||
+        e.target.closest('#pet-remove-dropdown') ||
         e.target.closest('#side-drawer')
       ) return;
       closePoseDropdown();
