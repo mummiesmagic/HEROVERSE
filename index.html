@@ -1250,7 +1250,7 @@
                 <img class="pet-choice-thumb" src="Boltdog.png" alt="Boltdog" />
                 <span>Boltdog</span>
               </span>
-              <span>Foot Left</span>
+              <span>Foot Center</span>
             </button>
           </div>
 
@@ -1431,12 +1431,11 @@
     const planetSizeSubmenu = document.getElementById('planet-size-submenu');
     const drawerInfoBanner = document.getElementById('drawer-info-banner');
 
-    // Grounded pets sit at yellow dot by feet; flying pets hover right side near yellow dot
     const petCatalog = {
       Superdog: { name: 'Superdog', img: 'Superdog.png', side: 'right', flies: true },
       Catmeow: { name: 'Catmeow', img: 'Catmeow.png', side: 'right', flies: true },
       Batdog: { name: 'Batdog', img: 'Batdog.png', side: 'right', flies: false },
-      Boltdog: { name: 'Boltdog', img: 'Boltdog.png', side: 'left', flies: false }
+      Boltdog: { name: 'Boltdog', img: 'Boltdog.png', side: 'center', flies: false }
     };
     let activeRoomPet = null;
 
@@ -1762,10 +1761,11 @@
     }
 
     function getPetOffsetPercent(petObj) {
-      if (!petObj) return 5.5;
-      // Boltdog & Batdog sit at character's front foot yellow dot; Superdog & Catmeow fly right by yellow dot
-      if (petObj.name === 'Boltdog' || petObj.name === 'Batdog') return 1.4;
-      return 6.5;
+      if (!petObj) return 3.6;
+      // Boltdog -> at character feet center; Batdog -> at character right foot; Superdog/Catmeow -> fly right
+      if (petObj.name === 'Boltdog') return 0.2;
+      if (petObj.name === 'Batdog') return 3.6;
+      return 7.2;
     }
 
     function positionActivePetRelativeToUser() {
