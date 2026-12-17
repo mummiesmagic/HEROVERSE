@@ -213,16 +213,14 @@
     #create-account-page {
       background: radial-gradient(circle at top, #1b1144 0%, #0b061d 75%, #060312 100%);
       flex-direction: column;
-      padding: 6px 0;
+      padding: 4px 0;
     }
 
     #char-stage {
       position: relative;
-      width: 100%;
       height: 100%;
-      max-width: 500px;
+      max-width: 100%;
       aspect-ratio: 9 / 16;
-      max-height: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -236,7 +234,7 @@
       object-position: center;
       display: block;
       opacity: 1;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.18s ease;
       z-index: 2;
     }
 
@@ -264,9 +262,9 @@
 
     .char-top-bar {
       position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -276,14 +274,14 @@
 
     .mini-pill-btn {
       pointer-events: auto;
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.78);
       border: 1.5px solid rgba(250, 204, 21, 0.85);
       color: #fde047;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       cursor: pointer;
       backdrop-filter: blur(6px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
@@ -294,274 +292,187 @@
     }
 
     .char-name-badge {
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.78);
       border: 1.5px solid rgba(56, 189, 248, 0.8);
       color: #e0f2fe;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       backdrop-filter: blur(6px);
     }
 
-    .nav-arrow-btn {
+    /* Invisible Hotspots directly over image's left & right yellow arrows */
+    .img-arrow-hotspot {
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 48px;
-      height: 64px;
-      border-radius: 16px;
-      border: 2px solid rgba(254, 240, 138, 0.92);
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.38) 0%, rgba(202, 138, 4, 0.16) 75%, rgba(0, 0, 0, 0) 100%);
-      color: #facc15;
-      font-size: 26px;
-      font-weight: 900;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      top: 39.2%;
+      width: 14.5%;
+      height: 8.5%;
+      background: transparent;
+      border: none;
+      border-radius: 14px;
       cursor: pointer;
       z-index: 8;
-      text-shadow: 0 0 10px rgba(250, 204, 21, 0.95), 0 2px 5px #000;
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
-      animation: arrowGlow 1.8s ease-in-out infinite alternate;
     }
 
     #prev-char-btn {
-      left: 3%;
+      left: 8.2%;
     }
 
     #next-char-btn {
-      right: 3%;
+      right: 8.2%;
     }
 
-    .nav-arrow-btn:active {
-      transform: translateY(-50%) scale(0.92);
+    .img-arrow-hotspot:active {
+      background: rgba(250, 204, 21, 0.14);
     }
 
+    /* Invisible Hotspot directly over image's SELECT button */
     #select-char-btn {
       position: absolute;
-      bottom: 5.2%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 62%;
-      min-height: 48px;
-      height: 6.5%;
+      top: 76.2%;
+      left: 24%;
+      width: 52%;
+      height: 6.2%;
       border-radius: 999px;
-      border: 2px solid rgba(250, 204, 21, 0.95);
-      background: linear-gradient(180deg, rgba(250, 204, 21, 0.28) 0%, rgba(234, 179, 8, 0.14) 100%);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      text-shadow: 0 0 10px rgba(250, 204, 21, 0.95), 0 2px 6px #000;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.5);
+      border: none;
+      background: transparent;
+      color: transparent;
+      font-size: 1px;
       z-index: 8;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
 
     #select-char-btn:active {
-      transform: translateX(-50%) scale(0.95);
+      background: rgba(250, 204, 21, 0.14);
     }
 
     /* ======================================== */
-    /* SCREEN 4: CHAT WINDOW + SPECIAL DROPDOWN */
+    /* SCREEN 4: PLANET SURFACE CHATROOM + JUMP  */
     /* ======================================== */
     #chat-window-page {
-      background: radial-gradient(circle at top, #1f124d 0%, #0d0724 70%, #060312 100%);
+      background: #070514;
       flex-direction: column;
       justify-content: space-between;
       color: #ffffff;
+      padding: 4px 0;
     }
 
-    .chat-header {
-      width: 100%;
-      padding: 12px 14px;
-      background: rgba(15, 23, 42, 0.88);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      z-index: 10;
-    }
-
-    .chat-hero-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .chat-avatar-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      border: 2px solid #facc15;
-      background: rgba(30, 41, 59, 0.9);
+    #planet-stage {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
       overflow: hidden;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(168, 85, 247, 0.28), transparent 42%),
+        radial-gradient(circle at 80% 24%, rgba(56, 189, 248, 0.25), transparent 45%),
+        linear-gradient(180deg, #070414 0%, #120933 52%, #1d1247 66%, #0b071d 100%);
+    }
+
+    #planet-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Planet Surface Horizon & Ground */
+    .planet-surface-ground {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: 52px;
+      height: 31%;
+      border-top-left-radius: 55% 24%;
+      border-top-right-radius: 55% 24%;
+      background:
+        radial-gradient(ellipse at 26% 32%, rgba(255, 255, 255, 0.14) 0%, transparent 14%),
+        radial-gradient(ellipse at 72% 45%, rgba(0, 0, 0, 0.35) 0%, transparent 18%),
+        radial-gradient(ellipse at 50% 68%, rgba(0, 0, 0, 0.42) 0%, transparent 22%),
+        linear-gradient(180deg, #5b469c 0%, #3b2a73 36%, #23184a 75%, #130c2b 100%);
+      border-top: 2px solid rgba(167, 139, 250, 0.55);
+      box-shadow: 0 -8px 28px rgba(124, 58, 237, 0.35), inset 0 8px 18px rgba(255, 255, 255, 0.12);
+      z-index: 2;
       cursor: pointer;
     }
 
-    #chat-header-avatar {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+    .planet-hint-pill {
+      position: absolute;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(196, 181, 253, 0.45);
+      color: #ddd6fe;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      z-index: 4;
+      pointer-events: none;
     }
 
-    .chat-title-wrap h3 {
-      font-size: 15px;
-      font-weight: 800;
+    /* Top bar over Planet Sky */
+    .planet-top-bar {
+      position: relative;
+      z-index: 12;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(7, 4, 20, 0.85) 0%, rgba(7, 4, 20, 0.25) 100%);
+    }
+
+    .planet-room-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .planet-room-title strong {
+      font-size: 13.5px;
       color: #ffffff;
       letter-spacing: 0.5px;
     }
 
-    .chat-title-wrap span {
-      font-size: 11px;
-      color: #4ade80;
-      font-weight: 600;
-    }
-
-    .chat-hero-showcase {
-      position: relative;
-      width: 100%;
-      padding: 12px 16px 4px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 12;
-    }
-
-    .hero-stage-card {
-      position: relative;
-      width: 100%;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.14));
-      border: 1px solid rgba(125, 211, 252, 0.3);
-      border-radius: 18px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .hero-click-wrapper {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    #chat-selected-hero-img {
-      width: 82px;
-      height: 82px;
-      object-fit: contain;
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
-      cursor: pointer;
-      border-radius: 12px;
-      transition: transform 0.15s ease;
-    }
-
-    #chat-selected-hero-img:active {
-      transform: scale(0.95);
-    }
-
-    .tap-pose-hint {
-      display: none;
-      margin-top: 3px;
-      font-size: 10px;
-      color: #fde047;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    #pose-dropdown {
-      display: none;
-      position: absolute;
-      top: 90px;
-      left: 0;
-      min-width: 160px;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1.5px solid rgba(250, 204, 21, 0.85);
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(8px);
-      z-index: 30;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    #pose-dropdown.open {
-      display: flex;
-    }
-
-    .pose-option-btn {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.05);
-      color: #f8fafc;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .pose-option-btn:hover,
-    .pose-option-btn.active {
-      background: rgba(250, 204, 21, 0.2);
-      border-color: rgba(250, 204, 21, 0.8);
-      color: #fde047;
-    }
-
-    .pose-thumb {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-      border-radius: 6px;
-      background: rgba(30, 41, 59, 0.8);
-    }
-
-    .hero-stage-text {
-      font-size: 13px;
-      color: #e2e8f0;
-      line-height: 1.4;
-    }
-
-    .hero-stage-text strong {
-      color: #fde047;
+    .planet-room-title span {
       display: block;
-      font-size: 14px;
-      margin-bottom: 2px;
+      font-size: 10.5px;
+      color: #fde047;
+      font-weight: 700;
     }
 
+    /* Floating Chat Messages over Sky/Space */
     #chat-messages {
+      position: relative;
+      z-index: 10;
       flex: 1;
       width: 100%;
+      max-height: 36%;
       overflow-y: auto;
-      padding: 12px 14px;
+      padding: 6px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
+      pointer-events: auto;
     }
 
     .msg-row {
       display: flex;
       align-items: flex-end;
-      gap: 8px;
-      max-width: 86%;
+      gap: 7px;
+      max-width: 84%;
     }
 
     .msg-row.hero-msg {
@@ -574,53 +485,172 @@
     }
 
     .msg-mini-avatar {
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       object-fit: contain;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(250, 204, 21, 0.7);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.75);
       flex-shrink: 0;
     }
 
     .msg-bubble {
-      padding: 9px 13px;
-      border-radius: 15px;
-      font-size: 13.5px;
-      line-height: 1.4;
+      padding: 7px 11px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.35;
       word-break: break-word;
+      backdrop-filter: blur(6px);
     }
 
     .hero-msg .msg-bubble {
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.3);
       color: #f8fafc;
       border-bottom-left-radius: 4px;
     }
 
     .user-msg .msg-bubble {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
+      background: rgba(2, 132, 199, 0.86);
       color: #ffffff;
       border-bottom-right-radius: 4px;
     }
 
-    .chat-input-bar {
+    /* Movable & Jumpable Character on Planet Surface */
+    #planet-character-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 13%;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 158px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 14;
+      cursor: pointer;
+    }
+
+    .ground-shadow {
+      position: absolute;
+      bottom: 2px;
+      width: 72px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 75%);
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    #chat-selected-hero-img {
+      position: relative;
       width: 100%;
-      padding: 10px 12px;
+      height: 100%;
+      max-height: 144px;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+      pointer-events: none;
+    }
+
+    #planet-character-wrap.jumping #chat-selected-hero-img {
+      animation: heroJumpBounce 0.48s cubic-bezier(0.22, 0.85, 0.36, 1);
+    }
+
+    #planet-character-wrap.jumping .ground-shadow {
+      animation: shadowShrink 0.48s cubic-bezier(0.22, 0.85, 0.36, 1);
+    }
+
+    .tap-pose-hint {
+      display: none;
+      position: absolute;
+      top: -18px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.8);
+      font-size: 9.5px;
+      color: #fde047;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Special Character Front/Back Dropdown */
+    #pose-dropdown {
+      display: none;
+      position: absolute;
+      bottom: 100%;
+      margin-bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 155px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(250, 204, 21, 0.88);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #pose-dropdown.open {
+      display: flex;
+    }
+
+    .pose-option-btn {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pose-option-btn:hover,
+    .pose-option-btn.active {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: rgba(250, 204, 21, 0.85);
+      color: #fde047;
+    }
+
+    .pose-thumb {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    /* Compact Chat Input Bar at Bottom */
+    .chat-input-bar {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      padding: 8px 10px;
       background: rgba(15, 23, 42, 0.94);
-      border-top: 1px solid rgba(56, 189, 248, 0.3);
+      border-top: 1px solid rgba(167, 139, 250, 0.35);
       display: flex;
       gap: 8px;
     }
 
     #chat-input {
       flex: 1;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 999px;
       border: 1px solid rgba(148, 163, 184, 0.4);
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       color: #ffffff;
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
     }
 
@@ -629,12 +659,12 @@
     }
 
     #send-btn {
-      padding: 0 18px;
+      padding: 0 16px;
       border-radius: 999px;
       border: none;
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #ffffff;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -720,9 +750,17 @@
       }
     }
 
-    @keyframes arrowGlow {
-      0% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.3); }
-      100% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.75); }
+    @keyframes heroJumpBounce {
+      0% { transform: translateY(0) scaleX(1.06) scaleY(0.94); }
+      38% { transform: translateY(-48px) scaleX(0.96) scaleY(1.05); }
+      75% { transform: translateY(-6px) scaleX(1.02) scaleY(0.98); }
+      100% { transform: translateY(0) scaleX(1) scaleY(1); }
+    }
+
+    @keyframes shadowShrink {
+      0% { transform: scale(1); opacity: 0.75; }
+      40% { transform: scale(0.55); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 0.75; }
     }
   </style>
 </head>
@@ -774,53 +812,49 @@
           <span id="missing-char-file">Johny_lay.png</span> repo me load nahi hui. Arrows se next character dekhein ya SELECT dabayein.
         </div>
 
-        <!-- Left & Right Yellow Arrows -->
-        <button id="prev-char-btn" class="nav-arrow-btn" type="button" aria-label="Previous Character" onclick="prevCharacter()">&#10094;</button>
-        <button id="next-char-btn" class="nav-arrow-btn" type="button" aria-label="Next Character" onclick="nextCharacter()">&#10095;</button>
+        <!-- Invisible Hotspots aligned with image's left & right yellow arrows -->
+        <button id="prev-char-btn" class="img-arrow-hotspot" type="button" aria-label="Previous Character" onclick="prevCharacter()"></button>
+        <button id="next-char-btn" class="img-arrow-hotspot" type="button" aria-label="Next Character" onclick="nextCharacter()"></button>
 
-        <!-- SELECT Button at bottom -->
-        <button id="select-char-btn" type="button" onclick="confirmCharacterSelection()">SELECT JOHNY</button>
+        <!-- Invisible Hotspot aligned with image's SELECT button -->
+        <button id="select-char-btn" type="button" aria-label="Select Character" onclick="confirmCharacterSelection()">SELECT</button>
       </div>
     </div>
 
-    <!-- Screen 4: Chat Window with Selected Character PNG + Special Dropdown -->
+    <!-- Screen 4: Planet Surface Chatroom with Jump & Leap Movement -->
     <div id="chat-window-page" class="screen">
-      <div class="chat-header">
-        <div class="chat-hero-info">
-          <div class="chat-avatar-box" onclick="togglePoseDropdown(event)">
-            <img id="chat-header-avatar" src="Johny.png" alt="Selected Hero" />
+      <div id="planet-stage">
+        <canvas id="planet-canvas"></canvas>
+
+        <div class="planet-top-bar">
+          <div class="planet-room-title">
+            <div>
+              <strong id="chat-hero-name">JOHNY</strong>
+              <span>HERO VERSE • PLANET SURFACE</span>
+            </div>
           </div>
-          <div class="chat-title-wrap">
-            <h3 id="chat-hero-name">JOHNY</h3>
-            <span>● Online in HERO VERSE</span>
-          </div>
+          <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
         </div>
-        <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
-      </div>
 
-      <div class="chat-hero-showcase">
-        <div class="hero-stage-card">
-          <div class="hero-click-wrapper">
-            <img id="chat-selected-hero-img" src="Johny.png" alt="Active Character" onclick="togglePoseDropdown(event)" />
-            <span id="tap-pose-hint" class="tap-pose-hint">Tap for View ▾</span>
+        <div id="chat-messages"></div>
 
-            <!-- Dropdown ONLY for Angel & Jack -->
-            <div id="pose-dropdown"></div>
-          </div>
+        <!-- Planet Surface Ground (Double tap anywhere to leap jump character there) -->
+        <div id="planet-ground" class="planet-surface-ground"></div>
+        <div class="planet-hint-pill">Double tap hero to jump • Double tap ground to leap</div>
 
-          <div class="hero-stage-text">
-            <strong id="chat-hero-banner-title">Johny Selected</strong>
-            <span id="chat-hero-banner-sub">HERO VERSE Chat Room me aapka partner ready hai!</span>
-          </div>
+        <!-- Selected Character Standing on Planet Surface -->
+        <div id="planet-character-wrap">
+          <span id="tap-pose-hint" class="tap-pose-hint">Tap: View • 2x Tap: Jump</span>
+          <div id="pose-dropdown"></div>
+          <div class="ground-shadow"></div>
+          <img id="chat-selected-hero-img" src="Johny.png" alt="Active Character" />
         </div>
+
+        <form class="chat-input-bar" onsubmit="sendMessage(event)">
+          <input id="chat-input" type="text" placeholder="Message likhein..." autocomplete="off" />
+          <button id="send-btn" type="submit">Send</button>
+        </form>
       </div>
-
-      <div id="chat-messages"></div>
-
-      <form class="chat-input-bar" onsubmit="sendMessage(event)">
-        <input id="chat-input" type="text" placeholder="Message likhein..." autocomplete="off" />
-        <button id="send-btn" type="submit">Send</button>
-      </form>
     </div>
 
     <!-- Screen 5: Login Page Section -->
@@ -838,6 +872,7 @@
     const container = document.getElementById('app-container');
     const loginStage = document.getElementById('login-stage');
     const charStage = document.getElementById('char-stage');
+    const planetStage = document.getElementById('planet-stage');
 
     function openScreen(targetId) {
       document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
@@ -858,49 +893,49 @@
         name: 'Johny',
         layout: 'Johny_lay.png',
         avatar: 'Johny.png',
-        greeting: 'Hey! Main Johny hu. HERO VERSE me tumhare saath chat aur play ke liye taiyar hu!'
+        greeting: 'Hey! Main Johny hu. Planet surface par double tap karke jump aur move karo!'
       },
       {
         name: 'Jennie',
         layout: 'Jennie_lay.png',
         avatar: 'Jennie.png',
-        greeting: 'Hi! Main Jennie hu. Chalo HERO VERSE ka naya adventure shuru karte hain!'
+        greeting: 'Hi! Main Jennie hu. Chalo planet surface par jump karte hue masti karte hain!'
       },
       {
         name: 'Sylvia',
         layout: 'Sylvia_lay.png',
         avatar: 'Sylvia.png',
-        greeting: 'Hello! Main Sylvia hu. Batao aaj HERO VERSE me kya khelna ya baat karni hai?'
+        greeting: 'Hello! Main Sylvia hu. Left ya right double tap karo, main uchal kar wahan aa jaungi!'
       },
       {
         name: 'Nix',
         layout: 'Nix_lay.png',
         avatar: 'Nix.png',
-        greeting: 'Yo! Main Nix hu. Ready for action in HERO VERSE!'
+        greeting: 'Yo! Main Nix hu. Ready to leap across the planet in HERO VERSE!'
       },
       {
         name: 'Jason',
         layout: 'Jason_lay.png',
         avatar: 'Jason.png',
-        greeting: 'Hey there! Main Jason hu. HERO VERSE universe me tumhara swagat hai!'
+        greeting: 'Hey there! Main Jason hu. Planet surface par double tap karke jump try karo!'
       },
       {
         name: 'Rose',
         layout: 'Rose_lay.png',
         avatar: 'Rose.png',
-        greeting: 'Hi! Main Rose hu. Chalo HERO VERSE me kuch awesome karte hain!'
+        greeting: 'Hi! Main Rose hu. HERO VERSE planet par tumhara swagat hai!'
       },
       {
         name: 'Emily',
         layout: 'Emily_lay.png',
         avatar: 'Emily.png',
-        greeting: 'Hello! Main Emily hu. HERO VERSE chatroom me tumse milkar khushi hui!'
+        greeting: 'Hello! Main Emily hu. Mere upar double tap karo ya kisi jagah double tap karke bulao!'
       },
       {
         name: 'Angel',
         layout: 'Angel_lay.png',
         avatar: 'Angel.png',
-        greeting: 'Hey! Main Angel hu. Mere upar click karke tum Angel Front ya Angel Back view dekh sakte ho!',
+        greeting: 'Hey! Main Angel hu. Single tap se Front/Back view chuno, double tap se jump karo!',
         variants: [
           { label: 'Angel Front', img: 'Angel_front.png' },
           { label: 'Angel Back', img: 'Angel_back.png' }
@@ -910,7 +945,7 @@
         name: 'Jack',
         layout: 'Jack_lay.png',
         avatar: 'Jack.png',
-        greeting: 'Yo! Main Jack hu. Mere upar click karke tum Jack Front ya Jack Back view switch kar sakte ho!',
+        greeting: 'Yo! Main Jack hu. Single tap se Front/Back view chuno, double tap se leap karo!',
         variants: [
           { label: 'Jack Front', img: 'Jack_front.png' },
           { label: 'Jack Back', img: 'Jack_back.png' }
@@ -927,14 +962,14 @@
     const missingCharTitle = document.getElementById('missing-char-title');
     const missingCharFile = document.getElementById('missing-char-file');
     const charCounterBadge = document.getElementById('char-counter-badge');
-    const selectCharBtn = document.getElementById('select-char-btn');
     const poseDropdown = document.getElementById('pose-dropdown');
     const tapPoseHint = document.getElementById('tap-pose-hint');
+    const planetCharWrap = document.getElementById('planet-character-wrap');
+    const planetGround = document.getElementById('planet-ground');
 
     function renderCharacterCarousel() {
       const item = characters[currentCharIndex];
       charCounterBadge.textContent = `${item.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
-      selectCharBtn.textContent = `SELECT ${item.name.toUpperCase()}`;
       missingCharTitle.textContent = item.name.toUpperCase();
       missingCharFile.textContent = item.layout;
 
@@ -965,24 +1000,6 @@
       currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length;
       renderCharacterCarousel();
     }
-
-    // Touch swipe support on character layout
-    let touchStartX = 0;
-    charStage.addEventListener('touchstart', (e) => {
-      if (e.changedTouches && e.changedTouches[0]) {
-        touchStartX = e.changedTouches[0].clientX;
-      }
-    }, { passive: true });
-
-    charStage.addEventListener('touchend', (e) => {
-      if (e.changedTouches && e.changedTouches[0]) {
-        const diffX = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(diffX) > 45) {
-          if (diffX < 0) nextCharacter();
-          else prevCharacter();
-        }
-      }
-    }, { passive: true });
 
     function buildPoseDropdown(character) {
       poseDropdown.innerHTML = '';
@@ -1016,8 +1033,7 @@
       });
     }
 
-    function togglePoseDropdown(e) {
-      e.stopPropagation();
+    function togglePoseDropdown() {
       if (!selectedCharacter.variants || selectedCharacter.variants.length === 0) return;
       buildPoseDropdown(selectedCharacter);
       poseDropdown.classList.toggle('open');
@@ -1029,26 +1045,131 @@
 
     function selectCharacterPose(imgSrc, labelText) {
       activeAvatarSrc = imgSrc;
-      document.getElementById('chat-header-avatar').src = imgSrc;
       document.getElementById('chat-selected-hero-img').src = imgSrc;
-      document.getElementById('chat-hero-banner-sub').textContent = `${labelText} active hai.`;
+      document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
+        av.src = imgSrc;
+      });
       closePoseDropdown();
     }
 
-    document.addEventListener('click', () => closePoseDropdown());
+    // ==============================================
+    // DOUBLE-TAP JUMP & PLANET LEAP MOVEMENT
+    // ==============================================
+    let charXPercent = 50;
+    let charBottomPercent = 13;
+    let jumpAnimFrame = null;
+
+    function triggerJumpInPlace() {
+      planetCharWrap.classList.remove('jumping');
+      void planetCharWrap.offsetWidth;
+      planetCharWrap.classList.add('jumping');
+      setTimeout(() => planetCharWrap.classList.remove('jumping'), 500);
+    }
+
+    function leapCharacterTo(targetXPercent, targetBottomPercent) {
+      const clampedX = Math.max(16, Math.min(84, targetXPercent));
+      const clampedBottom = Math.max(8, Math.min(27, targetBottomPercent));
+
+      const startX = charXPercent;
+      const startBottom = charBottomPercent;
+      const dx = clampedX - startX;
+      const dy = clampedBottom - startBottom;
+      const duration = 440;
+      const startTime = performance.now();
+
+      if (jumpAnimFrame) cancelAnimationFrame(jumpAnimFrame);
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 2);
+        const arcLift = Math.sin(t * Math.PI) * 7.5; // uchal kar arc jump
+
+        charXPercent = startX + dx * ease;
+        charBottomPercent = startBottom + dy * ease + arcLift;
+
+        planetCharWrap.style.left = `${charXPercent}%`;
+        planetCharWrap.style.bottom = `${charBottomPercent}%`;
+
+        if (t < 1) {
+          jumpAnimFrame = requestAnimationFrame(step);
+        } else {
+          charXPercent = clampedX;
+          charBottomPercent = clampedBottom;
+          planetCharWrap.style.left = `${charXPercent}%`;
+          planetCharWrap.style.bottom = `${charBottomPercent}%`;
+          triggerJumpInPlace();
+        }
+      }
+
+      jumpAnimFrame = requestAnimationFrame(step);
+    }
+
+    // Double tap on character -> jump in place; Single tap on Angel/Jack -> dropdown
+    let lastHeroTap = 0;
+    let singleTapTimer = null;
+
+    planetCharWrap.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const now = Date.now();
+      const isDoubleTap = (now - lastHeroTap) < 300;
+      lastHeroTap = now;
+
+      if (isDoubleTap) {
+        clearTimeout(singleTapTimer);
+        closePoseDropdown();
+        triggerJumpInPlace();
+      } else {
+        if (selectedCharacter.variants && selectedCharacter.variants.length > 0) {
+          singleTapTimer = setTimeout(() => {
+            togglePoseDropdown();
+          }, 240);
+        }
+      }
+    });
+
+    // Double tap anywhere on planet surface -> character leaps to that spot
+    let lastGroundTap = 0;
+    function handleSurfaceDoubleTap(clientX, clientY) {
+      const now = Date.now();
+      if (now - lastGroundTap < 320) {
+        closePoseDropdown();
+        const rect = planetStage.getBoundingClientRect();
+        const xPct = ((clientX - rect.left) / rect.width) * 100;
+        const bottomPct = ((rect.bottom - clientY) / rect.height) * 100;
+        leapCharacterTo(xPct, bottomPct);
+        lastGroundTap = 0;
+      } else {
+        lastGroundTap = now;
+      }
+    }
+
+    planetGround.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleSurfaceDoubleTap(e.clientX, e.clientY);
+    });
+
+    planetStage.addEventListener('click', (e) => {
+      const rect = planetStage.getBoundingClientRect();
+      const relY = (e.clientY - rect.top) / rect.height;
+      // Lower half of stage (planet ground area)
+      if (relY > 0.52 && !e.target.closest('#planet-character-wrap') && !e.target.closest('.chat-input-bar')) {
+        handleSurfaceDoubleTap(e.clientX, e.clientY);
+      } else {
+        closePoseDropdown();
+      }
+    });
 
     function confirmCharacterSelection() {
       selectedCharacter = characters[currentCharIndex];
       activeAvatarSrc = selectedCharacter.avatar;
 
-      document.getElementById('chat-header-avatar').src = activeAvatarSrc;
+      charXPercent = 50;
+      charBottomPercent = 13;
+      planetCharWrap.style.left = '50%';
+      planetCharWrap.style.bottom = '13%';
+
       document.getElementById('chat-selected-hero-img').src = activeAvatarSrc;
       document.getElementById('chat-hero-name').textContent = selectedCharacter.name.toUpperCase();
-      document.getElementById('chat-hero-banner-title').textContent = `${selectedCharacter.name} Selected`;
-      document.getElementById('chat-hero-banner-sub').textContent =
-        selectedCharacter.variants
-          ? `${selectedCharacter.name} par click karke Front / Back view chunein.`
-          : `Chat window me ${selectedCharacter.name} active hai.`;
 
       buildPoseDropdown(selectedCharacter);
       closePoseDropdown();
@@ -1102,16 +1223,17 @@
 
       appendUserMessage(text);
       input.value = '';
+      triggerJumpInPlace();
 
       setTimeout(() => {
-        appendHeroMessage(`${selectedCharacter.name}: "${text}" — Badhiya! Chalo HERO VERSE me aage badhte hain.`);
-      }, 500);
+        appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
+      }, 450);
     }
 
     renderCharacterCarousel();
 
     // ==============================================
-    // CANVAS ANIMATIONS (SPLIT1 & SPLIT2)
+    // CANVAS ANIMATIONS (SPLIT1, SPLIT2 & PLANET SKY)
     // ==============================================
     const splashCanvas = document.getElementById('space-canvas');
     const sCtx = splashCanvas.getContext('2d');
@@ -1119,12 +1241,17 @@
     const loginCanvas = document.getElementById('login-canvas');
     const lCtx = loginCanvas.getContext('2d');
 
-    let width, height, lWidth, lHeight;
+    const planetCanvas = document.getElementById('planet-canvas');
+    const pCtx = planetCanvas.getContext('2d');
+
+    let width, height, lWidth, lHeight, pWidth, pHeight;
     function resize() {
       width = splashCanvas.width = container.clientWidth || window.innerWidth;
       height = splashCanvas.height = container.clientHeight || window.innerHeight;
       lWidth = loginCanvas.width = loginStage.clientWidth || width;
       lHeight = loginCanvas.height = loginStage.clientHeight || height;
+      pWidth = planetCanvas.width = planetStage.clientWidth || width;
+      pHeight = planetCanvas.height = planetStage.clientHeight || height;
     }
     window.addEventListener('resize', resize);
     resize();
@@ -1164,6 +1291,14 @@
       size: Math.random() * 1.9 + 0.8,
       alpha: Math.random(),
       speed: Math.random() * 0.032 + 0.01
+    }));
+
+    const planetSkyStars = Array.from({ length: 36 }, () => ({
+      rx: Math.random(),
+      ry: Math.random() * 0.62,
+      size: Math.random() * 1.8 + 0.7,
+      alpha: Math.random(),
+      speed: Math.random() * 0.028 + 0.01
     }));
 
     const logoSparkles = [
@@ -1231,6 +1366,13 @@
         s.alpha += s.speed;
         if (s.alpha >= 1 || s.alpha <= 0.05) s.speed = -s.speed;
         drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff');
+      });
+
+      pCtx.clearRect(0, 0, pWidth, pHeight);
+      planetSkyStars.forEach(s => {
+        s.alpha += s.speed;
+        if (s.alpha >= 1 || s.alpha <= 0.1) s.speed = -s.speed;
+        drawStar(pCtx, s.rx * pWidth, s.ry * pHeight, s.size * 2, s.size * 0.55, s.alpha, '#fff7cc', '#c4b5fd');
       });
 
       requestAnimationFrame(animate);
