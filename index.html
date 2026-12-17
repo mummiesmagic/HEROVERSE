@@ -16,7 +16,7 @@
     body, html {
       width: 100%;
       height: 100%;
-      background-color: #120418;
+      background-color: #0b0214;
       overflow: hidden;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       display: flex;
@@ -24,7 +24,7 @@
       align-items: center;
     }
 
-    /* Main Mobile Container (9:16 Portrait friendly) */
+    /* Main Mobile Container (9:16 Portrait) */
     #app-container {
       position: relative;
       width: 100%;
@@ -34,7 +34,7 @@
       max-height: 100vh;
       overflow: hidden;
       background: radial-gradient(circle at top, #2a0938 0%, #14051c 70%, #0b0210 100%);
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
     }
 
     /* Screens */
@@ -44,14 +44,27 @@
       left: 0;
       width: 100%;
       height: 100%;
-      transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.65s ease-in-out, transform 0.65s ease-in-out;
     }
 
-    /* split1 Splash Screen */
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    /* ===================== */
+    /* SCREEN 1: SPLIT1      */
+    /* ===================== */
     #splash-screen {
       z-index: 2;
-      opacity: 1;
-      cursor: pointer;
+    }
+
+    #splash-screen.active {
       animation: splashIntro 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
@@ -63,7 +76,6 @@
       animation: subtleFloat 4s ease-in-out infinite alternate;
     }
 
-    /* Canvas for Shooting Stars & Sparkles */
     #space-canvas {
       position: absolute;
       top: 0;
@@ -74,35 +86,40 @@
       z-index: 3;
     }
 
-    /* Tap to Continue Hint */
-    #tap-hint {
+    #tap-enter-btn {
       position: absolute;
       bottom: 6%;
-      width: 100%;
-      text-align: center;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1.5px solid rgba(56, 189, 248, 0.9);
       color: #ffffff;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 2px;
       text-transform: uppercase;
       text-shadow: 0 0 10px rgba(0, 210, 255, 0.95), 0 2px 6px #000;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
       z-index: 4;
-      animation: pulseText 1.5s infinite;
+      cursor: pointer;
+      animation: pulseBtn 1.6s infinite;
     }
 
-    /* split2 Login Screen */
+    #tap-enter-btn:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+
+    /* ===================== */
+    /* SCREEN 2: SPLIT2      */
+    /* ===================== */
     #login-screen {
-      z-index: 1;
-      opacity: 0;
-      transform: scale(1.05);
-      pointer-events: none;
+      transform: scale(1.04);
     }
 
     #login-screen.active {
-      z-index: 5;
-      opacity: 1;
       transform: scale(1);
-      pointer-events: auto;
     }
 
     #login-img {
@@ -112,87 +129,318 @@
       display: block;
     }
 
-    /* Animations */
+    #login-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* HERO VERSE Logo Shine Sweep Overlay */
+    .logo-shine-box {
+      position: absolute;
+      top: 14%;
+      left: 14%;
+      width: 72%;
+      height: 22%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 4;
+      border-radius: 16px;
+      mix-blend-mode: screen;
+    }
+
+    .logo-shine-box::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -120%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(120, 235, 255, 0.15) 35%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(120, 235, 255, 0.15) 65%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-20deg);
+      animation: logoSweep 3.2s ease-in-out infinite;
+    }
+
+    /* Green Hero Outer Glow Aura */
+    .green-hero-glow {
+      position: absolute;
+      top: 42%;
+      left: 14%;
+      width: 66%;
+      height: 39%;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(
+        circle at 52% 48%,
+        rgba(74, 255, 110, 0.35) 0%,
+        rgba(57, 255, 20, 0.22) 38%,
+        rgba(34, 197, 94, 0.08) 62%,
+        rgba(0, 0, 0, 0) 78%
+      );
+      filter: blur(14px);
+      animation: greenAuraPulse 2.2s ease-in-out infinite alternate;
+    }
+
+    /* Invisible Clickable Hotspots over split2.png Buttons */
+    .btn-hotspot {
+      position: absolute;
+      left: 11.5%;
+      width: 77%;
+      height: 6.4%;
+      border-radius: 999px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 6;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-hotspot:active {
+      transform: scale(0.97);
+    }
+
+    #btn-create-account {
+      top: 79.8%;
+    }
+
+    #btn-create-account:hover,
+    #btn-create-account:focus {
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.75);
+      outline: none;
+    }
+
+    #btn-login {
+      top: 87.3%;
+    }
+
+    #btn-login:hover,
+    #btn-login:focus {
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.75);
+      outline: none;
+    }
+
+    /* ======================================== */
+    /* SCREEN 3 & 4: CREATE ACCOUNT / LOGIN     */
+    /* ======================================== */
+    .sub-page {
+      background: radial-gradient(circle at top, #1d1447 0%, #0d0821 70%, #070412 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 24px;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .sub-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 20px;
+      padding: 28px 22px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .sub-card.create-theme {
+      border-color: rgba(74, 222, 128, 0.6);
+    }
+
+    .sub-card h2 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .sub-card p {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .back-btn {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1.5px solid #38bdf8;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Keyframes */
     @keyframes splashIntro {
-      0% {
-        opacity: 0;
-        transform: scale(1.16);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1);
-      }
+      0% { opacity: 0; transform: scale(1.14); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
     @keyframes subtleFloat {
-      0% {
-        transform: scale(1) translateY(0px);
-      }
-      100% {
-        transform: scale(1.025) translateY(-5px);
-      }
+      0% { transform: scale(1) translateY(0px); }
+      100% { transform: scale(1.025) translateY(-5px); }
     }
 
-    @keyframes pulseText {
-      0%, 100% { opacity: 0.45; }
+    @keyframes pulseBtn {
+      0%, 100% { opacity: 0.7; }
       50% { opacity: 1; }
+    }
+
+    @keyframes logoSweep {
+      0% { left: -120%; }
+      55% { left: 140%; }
+      100% { left: 140%; }
+    }
+
+    @keyframes greenAuraPulse {
+      0% {
+        opacity: 0.55;
+        transform: scale(0.96);
+        filter: blur(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1.06);
+        filter: blur(20px);
+      }
     }
   </style>
 </head>
 <body>
 
   <div id="app-container">
-    <!-- Screen 1: Splash Screen -->
-    <div id="splash-screen" class="screen" onclick="goToLogin()">
+
+    <!-- Screen 1: Splash Screen (split1.png) -->
+    <div id="splash-screen" class="screen active">
       <img
         id="splash-img"
         src="split1.png"
         alt=""
-        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split1.png';}else{this.style.opacity='0';}"
+        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split1.png';}else{this.style.display='none';}"
       />
       <canvas id="space-canvas"></canvas>
-      <div id="tap-hint">Tap to Enter</div>
+      <button id="tap-enter-btn" type="button" onclick="openScreen('login-screen')">Tap to Enter</button>
     </div>
 
-    <!-- Screen 2: Login Screen -->
+    <!-- Screen 2: Auth Landing (split2.png) -->
     <div id="login-screen" class="screen">
+      <div class="green-hero-glow"></div>
       <img
         id="login-img"
         src="split2.png"
         alt=""
         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}"
       />
+      <div class="logo-shine-box"></div>
+      <canvas id="login-canvas"></canvas>
+
+      <!-- Clickable Buttons mapped to split2.png -->
+      <button id="btn-create-account" class="btn-hotspot" type="button" aria-label="Create Account" onclick="openScreen('create-account-page')"></button>
+      <button id="btn-login" class="btn-hotspot" type="button" aria-label="Login" onclick="openScreen('login-form-page')"></button>
     </div>
+
+    <!-- Screen 3: Create Account Section (Scene 3 Placeholder) -->
+    <div id="create-account-page" class="screen sub-page">
+      <div class="sub-card create-theme">
+        <h2>Create Account</h2>
+        <p>Yeh alag Create Account section hai. Scene 3 ka layout aur signup fields hum yahan set karenge.</p>
+        <button class="back-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
+      </div>
+    </div>
+
+    <!-- Screen 4: Login Page Section (Scene 3 Placeholder) -->
+    <div id="login-form-page" class="screen sub-page">
+      <div class="sub-card">
+        <h2>Login</h2>
+        <p>Yeh alag Login page hai. Scene 3 ka layout aur login fields hum yahan set karenge.</p>
+        <button class="back-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
+      </div>
+    </div>
+
   </div>
 
   <script>
     const container = document.getElementById('app-container');
-    const canvas = document.getElementById('space-canvas');
-    const ctx = canvas.getContext('2d');
-    let width, height;
 
+    function openScreen(targetId) {
+      document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+      const target = document.getElementById(targetId);
+      if (target) target.classList.add('active');
+    }
+
+    // ---- Canvas 1: Splash Screen Stars & Shooting Stars ----
+    const splashCanvas = document.getElementById('space-canvas');
+    const sCtx = splashCanvas.getContext('2d');
+
+    // ---- Canvas 2: split2.png Sparkling Stars ----
+    const loginCanvas = document.getElementById('login-canvas');
+    const lCtx = loginCanvas.getContext('2d');
+
+    let width, height;
     function resize() {
-      width = canvas.width = container.clientWidth || window.innerWidth;
-      height = canvas.height = container.clientHeight || window.innerHeight;
+      width = splashCanvas.width = loginCanvas.width = container.clientWidth || window.innerWidth;
+      height = splashCanvas.height = loginCanvas.height = container.clientHeight || window.innerHeight;
     }
     window.addEventListener('resize', resize);
     resize();
 
-    // Twinkling / Sparkling Stars
-    const sparkles = [];
-    for (let i = 0; i < 48; i++) {
-      sparkles.push({
-        x: Math.random() * width,
-        y: Math.random() * (height * 0.85),
-        size: Math.random() * 2.4 + 1,
-        alpha: Math.random(),
-        speed: Math.random() * 0.03 + 0.012
-      });
+    function drawStar(ctx, cx, cy, outerR, innerR, alpha, color = '#fff0b4', glow = '#ffd700') {
+      let rot = Math.PI / 2 * 3;
+      const step = Math.PI / 4;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < 4; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = glow;
+      ctx.fill();
+      ctx.restore();
     }
 
-    // Shooting Stars
+    const splashStars = Array.from({ length: 48 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * (height * 0.85),
+      size: Math.random() * 2.4 + 1,
+      alpha: Math.random(),
+      speed: Math.random() * 0.03 + 0.012
+    }));
+
+    const loginStars = Array.from({ length: 28 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * (height * 0.52),
+      size: Math.random() * 2 + 0.9,
+      alpha: Math.random(),
+      speed: Math.random() * 0.035 + 0.012
+    }));
+
     const shootingStars = [];
-    function createShootingStar() {
+    setInterval(() => {
       const fromLeft = Math.random() > 0.5;
       shootingStars.push({
         x: fromLeft ? -20 : width + 20,
@@ -201,95 +449,50 @@
         vy: Math.random() * 3 + 1.5,
         alpha: 1
       });
-    }
-
-    setInterval(createShootingStar, 1400);
-
-    function drawStarShape(cx, cy, spikes, outerRadius, innerRadius, alpha) {
-      let rot = Math.PI / 2 * 3;
-      let x = cx;
-      let y = cy;
-      const step = Math.PI / spikes;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - outerRadius);
-      for (let i = 0; i < spikes; i++) {
-        x = cx + Math.cos(rot) * outerRadius;
-        y = cy + Math.sin(rot) * outerRadius;
-        ctx.lineTo(x, y);
-        rot += step;
-
-        x = cx + Math.cos(rot) * innerRadius;
-        y = cy + Math.sin(rot) * innerRadius;
-        ctx.lineTo(x, y);
-        rot += step;
-      }
-      ctx.lineTo(cx, cy - outerRadius);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(255, 240, 180, ${alpha})`;
-      ctx.shadowBlur = 8;
-      ctx.shadowColor = '#ffd700';
-      ctx.fill();
-      ctx.restore();
-    }
+    }, 1400);
 
     function animate() {
-      ctx.clearRect(0, 0, width, height);
-
-      // Draw Sparkling Stars
-      for (let i = 0; i < sparkles.length; i++) {
-        const s = sparkles[i];
+      // Splash canvas
+      sCtx.clearRect(0, 0, width, height);
+      splashStars.forEach(s => {
         s.alpha += s.speed;
         if (s.alpha >= 1 || s.alpha <= 0.1) s.speed = -s.speed;
-        drawStarShape(s.x, s.y, 4, s.size * 2.2, s.size * 0.6, Math.max(0, Math.min(1, s.alpha)));
-      }
+        drawStar(sCtx, s.x, s.y, s.size * 2.2, s.size * 0.6, s.alpha);
+      });
 
-      // Draw Shooting Stars
       for (let i = shootingStars.length - 1; i >= 0; i--) {
         const st = shootingStars[i];
         st.x += st.vx;
         st.y += st.vy;
         st.alpha -= 0.012;
-
         if (st.alpha <= 0) {
           shootingStars.splice(i, 1);
           continue;
         }
-
-        const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+        const grad = sCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
         grad.addColorStop(0, `rgba(255, 220, 120, ${st.alpha})`);
         grad.addColorStop(0.5, `rgba(255, 110, 40, ${st.alpha * 0.6})`);
         grad.addColorStop(1, 'rgba(255, 110, 40, 0)');
-
-        ctx.beginPath();
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.moveTo(st.x, st.y);
-        ctx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
-        ctx.stroke();
+        sCtx.beginPath();
+        sCtx.strokeStyle = grad;
+        sCtx.lineWidth = 3;
+        sCtx.lineCap = 'round';
+        sCtx.moveTo(st.x, st.y);
+        sCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+        sCtx.stroke();
       }
+
+      // Login canvas (sparkles on split2.png)
+      lCtx.clearRect(0, 0, width, height);
+      loginStars.forEach(s => {
+        s.alpha += s.speed;
+        if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed;
+        drawStar(lCtx, s.x, s.y, s.size * 2, s.size * 0.55, s.alpha, '#e0f7ff', '#7dff9b');
+      });
 
       requestAnimationFrame(animate);
     }
     animate();
-
-    // Screen Transition to Login (split2.png)
-    let transitioned = false;
-    function goToLogin() {
-      if (transitioned) return;
-      transitioned = true;
-      const splash = document.getElementById('splash-screen');
-      const login = document.getElementById('login-screen');
-      splash.style.opacity = '0';
-      splash.style.transform = 'scale(1.1)';
-      splash.style.pointerEvents = 'none';
-      login.classList.add('active');
-    }
-
-    // 5.5 second baad automatic login screen par jayega
-    setTimeout(goToLogin, 5500);
   </script>
 </body>
 </html>
