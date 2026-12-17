@@ -278,6 +278,27 @@
       transform: scale(0.95);
     }
 
+    .icon-circle-btn {
+      pointer-events: auto;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(56, 189, 248, 0.85);
+      color: #e0f2fe;
+      font-size: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .icon-circle-btn:active {
+      transform: scale(0.92);
+    }
+
     .char-name-badge {
       padding: 6px 13px;
       border-radius: 999px;
@@ -378,7 +399,6 @@
       touch-action: none;
     }
 
-    /* Wide Pannable World with Backlo1.png Background */
     #planet-world {
       position: absolute;
       top: 0;
@@ -406,7 +426,6 @@
       z-index: 1;
     }
 
-    /* Canvas for Sparkling Stars & Shooting Stars over Backlo1.png */
     #planet-canvas {
       position: absolute;
       inset: 0;
@@ -418,7 +437,7 @@
 
     .planet-top-bar {
       position: relative;
-      z-index: 16;
+      z-index: 25;
       padding: 10px 12px;
       display: flex;
       align-items: center;
@@ -428,8 +447,12 @@
       pointer-events: none;
     }
 
-    .planet-top-bar button {
+    .planet-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
       pointer-events: auto;
+      position: relative;
     }
 
     .planet-hero-title {
@@ -438,6 +461,88 @@
       color: #ffffff;
       letter-spacing: 0.6px;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Top Settings Menu & Planet Size Dropdown */
+    #settings-menu {
+      display: none;
+      position: absolute;
+      top: 40px;
+      right: 0;
+      min-width: 158px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(56, 189, 248, 0.85);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 40;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #settings-menu.open {
+      display: flex;
+    }
+
+    .settings-item-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .settings-item-btn:hover,
+    .settings-item-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.8);
+      color: #7dd3fc;
+    }
+
+    #planet-size-submenu {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    #planet-size-submenu.open {
+      display: flex;
+    }
+
+    .size-option-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .size-option-btn:hover,
+    .size-option-btn.selected {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: rgba(250, 204, 21, 0.85);
+      color: #fde047;
     }
 
     #chat-messages {
@@ -511,6 +616,7 @@
     }
 
     .planet-hero-slot {
+      --char-scale: 1;
       position: absolute;
       bottom: 0px;
       transform: translateX(-50%);
@@ -528,7 +634,7 @@
     .ground-shadow {
       position: absolute;
       bottom: 1px;
-      width: 72px;
+      width: calc(72px * var(--char-scale));
       height: 13px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0) 75%);
@@ -542,8 +648,11 @@
       max-height: 142px;
       object-fit: contain;
       object-position: bottom center;
+      transform-origin: bottom center;
+      transform: scale(var(--char-scale));
       filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
       pointer-events: none;
+      transition: transform 0.22s ease;
     }
 
     .planet-hero-slot.jumping .slot-hero-img {
@@ -558,7 +667,7 @@
     #pose-dropdown {
       display: none;
       position: absolute;
-      bottom: 158px;
+      bottom: 164px;
       left: 50%;
       transform: translateX(-50%);
       min-width: 155px;
@@ -730,10 +839,10 @@
     }
 
     @keyframes heroJumpBounce {
-      0% { transform: translateY(0) scaleX(1.06) scaleY(0.94); }
-      38% { transform: translateY(-46px) scaleX(0.96) scaleY(1.05); }
-      75% { transform: translateY(-6px) scaleX(1.02) scaleY(0.98); }
-      100% { transform: translateY(0) scaleX(1) scaleY(1); }
+      0% { transform: scale(var(--char-scale)) translateY(0) scaleX(1.05) scaleY(0.95); }
+      38% { transform: scale(var(--char-scale)) translateY(-38px) scaleX(0.96) scaleY(1.04); }
+      75% { transform: scale(var(--char-scale)) translateY(-5px) scaleX(1.02) scaleY(0.98); }
+      100% { transform: scale(var(--char-scale)) translateY(0) scaleX(1) scaleY(1); }
     }
 
     @keyframes shadowShrink {
@@ -796,12 +905,37 @@
       </div>
     </div>
 
-    <!-- Screen 4: Chatroom with Backlo1.png Background + Sparkling & Shooting Stars -->
+    <!-- Screen 4: Chatroom with Backlo1.png + Settings -> Planet Size Dropdown -->
     <div id="chat-window-page" class="screen">
       <div id="planet-stage">
         <div class="planet-top-bar">
           <div id="chat-hero-name" class="planet-hero-title">JOHNY</div>
-          <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
+          <div class="planet-top-actions">
+            <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
+            <button id="settings-btn" class="icon-circle-btn" type="button" aria-label="Settings" onclick="toggleSettingsMenu(event)">&#9881;</button>
+
+            <!-- Settings Menu -> Planet Size Dropdown (Small / Medium / Large) -->
+            <div id="settings-menu" onclick="event.stopPropagation()">
+              <button id="planet-size-toggle" class="settings-item-btn" type="button" onclick="togglePlanetSizeSubmenu()">
+                <span>Planet Size</span>
+                <span>▾</span>
+              </button>
+              <div id="planet-size-submenu">
+                <button class="size-option-btn selected" data-size="small" type="button" onclick="setPlanetCharacterSize('small')">
+                  <span>Small</span>
+                  <span>✓</span>
+                </button>
+                <button class="size-option-btn" data-size="medium" type="button" onclick="setPlanetCharacterSize('medium')">
+                  <span>Medium</span>
+                  <span></span>
+                </button>
+                <button class="size-option-btn" data-size="large" type="button" onclick="setPlanetCharacterSize('large')">
+                  <span>Large</span>
+                  <span></span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div id="chat-messages"></div>
@@ -849,11 +983,70 @@
       const target = document.getElementById(targetId);
       if (target) target.classList.add('active');
       closePoseDropdown();
+      closeSettingsMenu();
       if (targetId === 'create-account-page') {
         renderCharacterCarousel();
       }
       resize();
     }
+
+    // ==============================================
+    // SETTINGS & PLANET SIZE DROPDOWN (SMALL/MED/LRG)
+    // ==============================================
+    const planetSizeScales = {
+      small: 1,
+      medium: 1.32,
+      large: 1.65
+    };
+    let currentPlanetSize = 'small';
+
+    const settingsMenu = document.getElementById('settings-menu');
+    const planetSizeSubmenu = document.getElementById('planet-size-submenu');
+    const planetSizeToggle = document.getElementById('planet-size-toggle');
+
+    function toggleSettingsMenu(e) {
+      e.stopPropagation();
+      closePoseDropdown();
+      settingsMenu.classList.toggle('open');
+      planetSizeSubmenu.classList.add('open');
+      planetSizeToggle.classList.add('active');
+    }
+
+    function closeSettingsMenu() {
+      settingsMenu.classList.remove('open');
+    }
+
+    function togglePlanetSizeSubmenu() {
+      planetSizeSubmenu.classList.toggle('open');
+      planetSizeToggle.classList.toggle('active');
+    }
+
+    function applyCharacterScaleToSlots() {
+      const scaleVal = planetSizeScales[currentPlanetSize] || 1;
+      document.querySelectorAll('.planet-hero-slot').forEach(slot => {
+        slot.style.setProperty('--char-scale', scaleVal);
+      });
+    }
+
+    function setPlanetCharacterSize(sizeKey) {
+      if (!planetSizeScales[sizeKey]) return;
+      currentPlanetSize = sizeKey;
+      applyCharacterScaleToSlots();
+
+      document.querySelectorAll('.size-option-btn').forEach(btn => {
+        const isSel = btn.dataset.size === sizeKey;
+        btn.classList.toggle('selected', isSel);
+        const checkSpan = btn.querySelectorAll('span')[1];
+        if (checkSpan) checkSpan.textContent = isSel ? '✓' : '';
+      });
+
+      closeSettingsMenu();
+    }
+
+    document.addEventListener('click', () => {
+      closePoseDropdown();
+      closeSettingsMenu();
+    });
 
     // ==============================================
     // 8 CHARACTERS LIST + SPECIAL DROPDOWN VARIANTS
@@ -1073,11 +1266,13 @@
     function buildPlanetHeroesLineup() {
       planetHeroesLineup.innerHTML = '';
       const total = roomParticipants.length;
+      const scaleVal = planetSizeScales[currentPlanetSize] || 1;
 
       roomParticipants.forEach((charItem, idx) => {
         const slot = document.createElement('div');
         slot.className = 'planet-hero-slot';
         slot.dataset.charName = charItem.name;
+        slot.style.setProperty('--char-scale', scaleVal);
         const leftPct = total === 1 ? 50 : 20 + (idx / (total - 1)) * 60;
         slot.style.left = `${leftPct}%`;
 
@@ -1098,6 +1293,7 @@
         slot.addEventListener('click', (e) => {
           if (totalDragDist > 8) return;
           e.stopPropagation();
+          closeSettingsMenu();
 
           const now = Date.now();
           const isDoubleTap = (now - lastTap) < 300;
@@ -1186,6 +1382,7 @@
       dragStartPan = worldPanX;
       totalDragDist = 0;
       closePoseDropdown();
+      closeSettingsMenu();
     }
 
     function movePan(clientX) {
@@ -1354,7 +1551,6 @@
       speed: Math.random() * 0.032 + 0.01
     }));
 
-    // Sparkling stars across Backlo1.png sky
     const planetSkyStars = Array.from({ length: 56 }, () => ({
       rx: Math.random(),
       ry: Math.random() * 0.72,
@@ -1387,7 +1583,6 @@
       });
     }, 1400);
 
-    // Shooting stars moving left/right across Backlo1.png
     const chatShootingStars = [];
     setInterval(() => {
       const fromLeft = Math.random() > 0.5;
@@ -1443,7 +1638,6 @@
         drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff');
       });
 
-      // Backlo1.png canvas: sparkling stars + shooting stars
       pCtx.clearRect(0, 0, pWidth, pHeight);
       planetSkyStars.forEach(s => {
         s.alpha += s.speed;
