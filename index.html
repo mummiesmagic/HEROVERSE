@@ -397,7 +397,7 @@
       bottom: 46px;
       left: 0;
       width: 220%;
-      transform: translateX(-27%);
+      transform: translateX(0px);
       z-index: 2;
       cursor: grab;
     }
@@ -424,7 +424,6 @@
       pointer-events: none;
     }
 
-    /* Top bar over Planet Sky */
     .planet-top-bar {
       position: relative;
       z-index: 16;
@@ -449,7 +448,6 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
     }
 
-    /* Floating Chat Messages over Sky/Space */
     #chat-messages {
       position: relative;
       z-index: 14;
@@ -512,7 +510,7 @@
       border-bottom-right-radius: 4px;
     }
 
-    /* Characters Lineup anchored directly on top edge of chatbox bar */
+    /* Active Characters in Room (starts with only your selected character) */
     .planet-hero-slot {
       position: absolute;
       bottom: 0px;
@@ -523,12 +521,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      z-index: 5;
-      cursor: pointer;
-    }
-
-    .planet-hero-slot.selected-hero {
       z-index: 8;
+      cursor: pointer;
     }
 
     .ground-shadow {
@@ -564,8 +558,7 @@
     #pose-dropdown {
       display: none;
       position: absolute;
-      bottom: 100%;
-      margin-bottom: 6px;
+      bottom: 158px;
       left: 50%;
       transform: translateX(-50%);
       min-width: 155px;
@@ -615,7 +608,6 @@
       background: rgba(30, 41, 59, 0.85);
     }
 
-    /* Chat Input Bar at Bottom */
     .chat-input-bar {
       position: relative;
       z-index: 20;
@@ -804,7 +796,7 @@
       </div>
     </div>
 
-    <!-- Screen 4: Planet Surface Chatroom with Left/Right Panning & Jump -->
+    <!-- Screen 4: Planet Surface Chatroom with Left/Right Panning & Selected Hero -->
     <div id="chat-window-page" class="screen">
       <div id="planet-stage">
         <canvas id="planet-canvas"></canvas>
@@ -816,7 +808,7 @@
 
         <div id="chat-messages"></div>
 
-        <!-- Wide Pannable Planet World with Characters Lineup anchored above Chatbox -->
+        <!-- Wide Pannable Planet World -->
         <div id="planet-world">
           <div class="planet-surface-ground"></div>
           <div id="planet-heroes-lineup"></div>
@@ -924,6 +916,8 @@
     let currentCharIndex = 0;
     let selectedCharacter = characters[0];
     let activeAvatarSrc = characters[0].avatar;
+    // Only characters actively present in the planet room (starts with your selected character)
+    let roomParticipants = [{ ...characters[0], isSelf: true }];
     const cleanedCache = {};
 
     function loadCleanCharacterSrc(src, callback) {
@@ -1046,9 +1040,9 @@
     }
 
     // ==============================================
-    // PLANET LINEUP, LEFT/RIGHT DRAG PAN & JUMP
+    // PLANET ROOM PARTICIPANTS, LEFT/RIGHT PAN & JUMP
     // ==============================================
-    let worldPanX = 0; // pixels
+    let worldPanX = 0;
     let isDraggingWorld = false;
     let dragStartX = 0;
     let dragStartPan = 0;
@@ -1066,8 +1060,8 @@
     function centerOnCharacterIndex(idx) {
       const stageW = planetStage.clientWidth || 360;
       const worldW = planetWorld.clientWidth || stageW * 2.2;
-      const total = characters.length;
-      const slotPct = 10 + (idx / Math.max(1, total - 1)) * 80;
+      const total = roomParticipants.length;
+      const slotPct = total === 1 ? 50 : 20 + (idx / (total - 1)) * 60;
       const charCenterInWorld = (slotPct / 100) * worldW;
       worldPanX = (stageW * 0.5) - charCenterInWorld;
       clampWorldPan();
@@ -1075,18 +1069,14 @@
 
     function buildPlanetHeroesLineup() {
       planetHeroesLineup.innerHTML = '';
-      const total = characters.length;
+      const total = roomParticipants.length;
 
-      characters.forEach((charItem, idx) => {
+      roomParticipants.forEach((charItem, idx) => {
         const slot = document.createElement('div');
         slot.className = 'planet-hero-slot';
         slot.dataset.charName = charItem.name;
-        const leftPct = 10 + (idx / Math.max(1, total - 1)) * 80;
+        const leftPct = total === 1 ? 50 : 20 + (idx / (total - 1)) * 60;
         slot.style.left = `${leftPct}%`;
-
-        if (charItem.name === selectedCharacter.name) {
-          slot.classList.add('selected-hero');
-        }
 
         const shadow = document.createElement('div');
         shadow.className = 'ground-shadow';
@@ -1103,25 +1093,12 @@
         let tapTimer = null;
 
         slot.addEventListener('click', (e) => {
-          if (totalDragDist > 8) return; // ignore if user was panning left/right
+          if (totalDragDist > 8) return;
           e.stopPropagation();
 
           const now = Date.now();
           const isDoubleTap = (now - lastTap) < 300;
           lastTap = now;
-
-          if (selectedCharacter.name !== charItem.name) {
-            selectedCharacter = charItem;
-            activeAvatarSrc = charItem.avatar;
-            document.getElementById('chat-hero-name').textContent = charItem.name.toUpperCase();
-            document.querySelectorAll('.planet-hero-slot').forEach(s => s.classList.remove('selected-hero'));
-            slot.classList.add('selected-hero');
-            loadCleanCharacterSrc(charItem.avatar, (cleanSrc) => {
-              activeAvatarSrc = cleanSrc;
-              img.src = cleanSrc;
-            });
-            appendHeroMessage(charItem.greeting);
-          }
 
           if (isDoubleTap) {
             clearTimeout(tapTimer);
@@ -1139,6 +1116,16 @@
         planetHeroesLineup.appendChild(slot);
       });
     }
+
+    // Helper available if multiplayer/other users join the room later
+    window.addPlayerToPlanetRoom = function(characterName) {
+      const found = characters.find(c => c.name.toLowerCase() === String(characterName).toLowerCase());
+      if (!found) return;
+      if (!roomParticipants.some(p => p.name === found.name)) {
+        roomParticipants.push({ ...found, isSelf: false });
+        buildPlanetHeroesLineup();
+      }
+    };
 
     function triggerSlotJump(slotEl) {
       if (!slotEl) return;
@@ -1184,7 +1171,6 @@
       });
 
       poseDropdown.style.left = slotEl.style.left;
-      poseDropdown.style.bottom = '158px';
       poseDropdown.classList.add('open');
     }
 
@@ -1192,7 +1178,6 @@
       poseDropdown.classList.remove('open');
     }
 
-    // Touch & Mouse Left/Right Drag Panning on Planet Stage
     function startPan(clientX) {
       isDraggingWorld = true;
       dragStartX = clientX;
@@ -1235,6 +1220,7 @@
     function confirmCharacterSelection() {
       selectedCharacter = characters[currentCharIndex];
       activeAvatarSrc = selectedCharacter.avatar;
+      roomParticipants = [{ ...selectedCharacter, isSelf: true }];
 
       document.getElementById('chat-hero-name').textContent = selectedCharacter.name.toUpperCase();
 
@@ -1248,7 +1234,7 @@
 
       buildPlanetHeroesLineup();
       openScreen('chat-window-page');
-      setTimeout(() => centerOnCharacterIndex(currentCharIndex), 40);
+      setTimeout(() => centerOnCharacterIndex(0), 40);
     }
 
     function appendHeroMessage(text) {
