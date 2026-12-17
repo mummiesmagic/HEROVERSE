@@ -463,7 +463,6 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
     }
 
-    /* Top Settings Menu & Planet Size Dropdown */
     #settings-menu {
       display: none;
       position: absolute;
@@ -607,7 +606,6 @@
       border-bottom-right-radius: 4px;
     }
 
-    /* Active Characters anchored directly on top edge of chatbox bar */
     #planet-heroes-lineup {
       position: absolute;
       inset: 0;
@@ -668,19 +666,20 @@
     #pose-dropdown {
       display: none;
       position: absolute;
-      bottom: 168px;
+      bottom: 170px;
       left: 50%;
       transform: translateX(-50%);
-      min-width: 168px;
-      background: rgba(15, 23, 42, 0.97);
-      border: 1.5px solid rgba(250, 204, 21, 0.9);
+      min-width: 175px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1.5px solid rgba(250, 204, 21, 0.95);
       border-radius: 14px;
       padding: 6px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
       backdrop-filter: blur(8px);
-      z-index: 45;
+      z-index: 50;
       flex-direction: column;
       gap: 5px;
+      touch-action: manipulation;
     }
 
     #pose-dropdown.open {
@@ -689,9 +688,9 @@
 
     .pose-option-btn {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.06);
       color: #f8fafc;
       font-size: 13px;
@@ -701,21 +700,23 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      touch-action: manipulation;
     }
 
     .pose-option-btn:hover,
     .pose-option-btn.active {
-      background: rgba(250, 204, 21, 0.24);
-      border-color: rgba(250, 204, 21, 0.9);
+      background: rgba(250, 204, 21, 0.25);
+      border-color: rgba(250, 204, 21, 0.95);
       color: #fde047;
     }
 
     .pose-thumb {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       object-fit: contain;
       border-radius: 6px;
       background: rgba(30, 41, 59, 0.85);
+      pointer-events: none;
     }
 
     .chat-input-bar {
@@ -1118,12 +1119,16 @@
 
     let currentCharIndex = 0;
     let selectedCharacter = characters[0];
-    let activeRawPoseSrc = characters[0].avatar;
     let activeAvatarSrc = characters[0].avatar;
     let roomParticipants = [{ ...characters[0], isSelf: true }];
     const cleanedCache = {};
 
     function loadCleanCharacterSrc(src, callback) {
+      // Keep variant front/back PNGs untouched so nothing gets erased
+      if (/_front\.png$/i.test(src) || /_back\.png$/i.test(src)) {
+        callback(src);
+        return;
+      }
       if (cleanedCache[src]) {
         callback(cleanedCache[src]);
         return;
@@ -1296,6 +1301,7 @@
         slotCenterPct = startPct + dxPct * ease;
         slotEl.style.left = `${slotCenterPct}%`;
         slotEl.style.bottom = `${arcLiftPx}px`;
+        poseDropdown.style.left = `${slotCenterPct}%`;
 
         if (t < 1) {
           leapAnimFrame = requestAnimationFrame(step);
@@ -1303,11 +1309,28 @@
           slotCenterPct = clampedPct;
           slotEl.style.left = `${slotCenterPct}%`;
           slotEl.style.bottom = '0px';
+          poseDropdown.style.left = `${slotCenterPct}%`;
           triggerSlotJump(slotEl);
         }
       }
 
       leapAnimFrame = requestAnimationFrame(step);
+    }
+
+    function applyVariantImageToRoom(variantImg) {
+      activeAvatarSrc = variantImg;
+      const slotEl = planetHeroesLineup.querySelector(`[data-char-name="${selectedCharacter.name}"]`);
+      if (slotEl) {
+        const heroImg = slotEl.querySelector('.slot-hero-img');
+        if (heroImg) {
+          heroImg.style.display = 'block';
+          heroImg.style.opacity = '1';
+          heroImg.src = variantImg;
+        }
+      }
+      document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
+        av.src = variantImg;
+      });
     }
 
     function buildPlanetHeroesLineup() {
@@ -1352,9 +1375,10 @@
             closePoseDropdown();
             triggerSlotJump(slot);
           } else if (charItem.variants && charItem.variants.length > 0) {
+            clearTimeout(tapTimer);
             tapTimer = setTimeout(() => {
               openPoseDropdownForSlot(slot, charItem);
-            }, 220);
+            }, 120);
           }
         });
 
@@ -1379,14 +1403,14 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pose-option-btn';
-        if (activeRawPoseSrc === variant.img) {
+        if (activeAvatarSrc === variant.img) {
           btn.classList.add('active');
         }
 
         const thumb = document.createElement('img');
         thumb.className = 'pose-thumb';
         thumb.alt = variant.label;
-        loadCleanCharacterSrc(variant.img, (cleanSrc) => { thumb.src = cleanSrc; });
+        thumb.src = variant.img;
 
         const label = document.createElement('span');
         label.textContent = variant.label;
@@ -1394,28 +1418,17 @@
         btn.appendChild(thumb);
         btn.appendChild(label);
 
-        const applyVariant = (ev) => {
-          ev.preventDefault();
+        let handled = false;
+        const pickPose = (ev) => {
           ev.stopPropagation();
-          activeRawPoseSrc = variant.img;
-          activeAvatarSrc = variant.img;
-          const heroImg = slotEl.querySelector('.slot-hero-img');
-          if (heroImg) heroImg.src = variant.img;
-          document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
-            av.src = variant.img;
-          });
-          loadCleanCharacterSrc(variant.img, (cleanSrc) => {
-            activeAvatarSrc = cleanSrc;
-            if (heroImg) heroImg.src = cleanSrc;
-            document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
-              av.src = cleanSrc;
-            });
-          });
+          if (handled) return;
+          handled = true;
+          applyVariantImageToRoom(variant.img);
           closePoseDropdown();
+          setTimeout(() => { handled = false; }, 250);
         };
 
-        btn.addEventListener('pointerdown', applyVariant);
-        btn.addEventListener('click', applyVariant);
+        btn.addEventListener('click', pickPose);
         poseDropdown.appendChild(btn);
       });
 
@@ -1504,7 +1517,6 @@
 
     function confirmCharacterSelection() {
       selectedCharacter = characters[currentCharIndex];
-      activeRawPoseSrc = selectedCharacter.avatar;
       activeAvatarSrc = selectedCharacter.avatar;
       roomParticipants = [{ ...selectedCharacter, isSelf: true }];
       slotCenterPct = 50;
