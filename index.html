@@ -1360,6 +1360,11 @@
         return;
       }
 
+      // Keep at most one active message bubble on screen at a time
+      chatBox.querySelectorAll('.msg-row').forEach(el => {
+        if (!el.classList.contains('draft-msg')) el.remove();
+      });
+
       if (!draftRow) {
         draftRow = document.createElement('div');
         draftRow.className = 'msg-row user-msg draft-msg';
@@ -1396,7 +1401,7 @@
     }
 
     // ==============================================
-    // ROB BOT CONFIG & 8 ACCURATE Q&A PAIRS
+    // ROB BOT CONFIG & 8 ACCURATE Q&A PAIRS (EVERY 6s)
     // ==============================================
     const ROB_BOT_FILE = 'Rob_Bot.png';
     const ROB_BOT_NAME = 'Rob Bot';
@@ -2275,16 +2280,13 @@
         clearTimeout(autoBotHideTimer);
         autoBotHideTimer = null;
       }
-      document.querySelectorAll('#chat-messages .msg-row.auto-bot-msg').forEach(el => el.remove());
+      document.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
     }
 
     function showSingleTimedBotQABubble(questionStr, answerStr, isAutoCycle = false) {
       const chatBox = document.getElementById('chat-messages');
-      if (isAutoCycle) {
-        clearExistingAutoBotBubble();
-      } else {
-        chatBox.querySelectorAll('#chat-messages .msg-row.auto-bot-msg').forEach(el => el.remove());
-      }
+      // Always clear any existing bubble so only ONE message is on screen at a time
+      clearExistingAutoBotBubble();
 
       const row = document.createElement('div');
       row.className = isAutoCycle ? 'msg-row bot-msg auto-bot-msg' : 'msg-row bot-msg';
@@ -2316,14 +2318,13 @@
       const botSlot = planetHeroesLineup.querySelector('.rob-bot-slot');
       triggerSlotJump(botSlot);
 
-      if (isAutoCycle) {
-        autoBotHideTimer = setTimeout(() => {
-          row.classList.add('fading-out');
-          setTimeout(() => {
-            if (row.parentNode) row.remove();
-          }, 240);
-        }, 4000);
-      }
+      // Remove bubble before next 6s cycle message arrives
+      autoBotHideTimer = setTimeout(() => {
+        row.classList.add('fading-out');
+        setTimeout(() => {
+          if (row.parentNode) row.remove();
+        }, 250);
+      }, 5500);
     }
 
     function startAutoRobBotLoop() {
@@ -2334,7 +2335,7 @@
         autoBotIndex = (autoBotIndex + 1) % robBotQA.length;
       };
       pushNextQA();
-      autoBotCycleTimer = setInterval(pushNextQA, 4000);
+      autoBotCycleTimer = setInterval(pushNextQA, 6000);
     }
 
     function confirmCharacterSelection() {
@@ -2361,6 +2362,8 @@
 
     function appendHeroMessage(text) {
       const chatBox = document.getElementById('chat-messages');
+      clearExistingAutoBotBubble();
+
       const row = document.createElement('div');
       row.className = 'msg-row hero-msg';
 
@@ -2376,19 +2379,13 @@
       row.appendChild(img);
       row.appendChild(bubble);
       chatBox.appendChild(row);
-    }
 
-    function appendUserMessage(text) {
-      const chatBox = document.getElementById('chat-messages');
-      const row = document.createElement('div');
-      row.className = 'msg-row user-msg';
-
-      const bubble = document.createElement('div');
-      bubble.className = 'msg-bubble';
-      bubble.textContent = text;
-
-      row.appendChild(bubble);
-      chatBox.appendChild(row);
+      autoBotHideTimer = setTimeout(() => {
+        row.classList.add('fading-out');
+        setTimeout(() => {
+          if (row.parentNode) row.remove();
+        }, 250);
+      }, 5500);
     }
 
     function sendMessage(e) {
@@ -2397,12 +2394,7 @@
       const text = input.value.trim();
       if (!text) return;
 
-      const chatBox = document.getElementById('chat-messages');
-      const draftRow = chatBox.querySelector('.msg-row.user-msg.draft-msg');
-      if (draftRow) draftRow.remove();
-
       input.value = '';
-      appendUserMessage(text);
 
       if (chatTargetIsBot) {
         const matched = findRobBotAnswer(text);
@@ -2420,6 +2412,9 @@
         triggerSlotJump(activeSlot);
         appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
       }
+
+      // Restart 6-second cycle cleanly after user message
+      startAutoRobBotLoop();
       lockStationaryLayout();
     }
 
