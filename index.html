@@ -802,7 +802,7 @@
       height: 30px;
       object-fit: contain;
       border-radius: 6px;
-      background: rgba(30, 41, 59, 0.85);
+      background: transparent;
       pointer-events: none;
     }
 
@@ -1282,10 +1282,6 @@
     const cleanedCache = {};
 
     function loadCleanCharacterSrc(src, callback) {
-      if (/_front\.png$/i.test(src) || /_back\.png$/i.test(src)) {
-        callback(src);
-        return;
-      }
       if (cleanedCache[src]) {
         callback(cleanedCache[src]);
         return;
@@ -1305,11 +1301,12 @@
           const imgData = ctx.getImageData(0, 0, w, h);
           const data = imgData.data;
 
-          const isDarkOpaque = (idx) =>
-            data[idx + 3] > 220 && data[idx] < 24 && data[idx + 1] < 24 && data[idx + 2] < 24;
+          // Detect outer solid black box pixels connected to edges
+          const isOuterBlack = (idx) =>
+            data[idx + 3] > 200 && data[idx] < 32 && data[idx + 1] < 32 && data[idx + 2] < 32;
 
           const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
-          const hasBlackBg = corners.some(isDarkOpaque);
+          const hasBlackBg = corners.some(isOuterBlack);
 
           if (!hasBlackBg) {
             cleanedCache[src] = src;
@@ -1319,23 +1316,23 @@
 
           const visited = new Uint8Array(w * h);
           const queue = [];
-          const pushIfDark = (x, y) => {
+          const pushIfBlack = (x, y) => {
             const p = y * w + x;
             if (visited[p]) return;
             const i = p * 4;
-            if (isDarkOpaque(i)) {
+            if (isOuterBlack(i)) {
               visited[p] = 1;
               queue.push(p);
             }
           };
 
           for (let x = 0; x < w; x++) {
-            pushIfDark(x, 0);
-            pushIfDark(x, h - 1);
+            pushIfBlack(x, 0);
+            pushIfBlack(x, h - 1);
           }
           for (let y = 0; y < h; y++) {
-            pushIfDark(0, y);
-            pushIfDark(w - 1, y);
+            pushIfBlack(0, y);
+            pushIfBlack(w - 1, y);
           }
 
           let head = 0;
@@ -1345,10 +1342,10 @@
             data[i + 3] = 0;
             const x = p % w;
             const y = (p - x) / w;
-            if (x > 0) pushIfDark(x - 1, y);
-            if (x < w - 1) pushIfDark(x + 1, y);
-            if (y > 0) pushIfDark(x, y - 1);
-            if (y < h - 1) pushIfDark(x, y + 1);
+            if (x > 0) pushIfBlack(x - 1, y);
+            if (x < w - 1) pushIfBlack(x + 1, y);
+            if (y > 0) pushIfBlack(x, y - 1);
+            if (y < h - 1) pushIfBlack(x, y + 1);
           }
 
           ctx.putImageData(imgData, 0, 0);
@@ -1473,18 +1470,20 @@
     }
 
     function applyVariantImageToRoom(variantImg) {
-      activeAvatarSrc = variantImg;
-      const slotEl = planetHeroesLineup.querySelector('.planet-hero-slot');
-      if (slotEl) {
-        const heroImg = slotEl.querySelector('.slot-hero-img');
-        if (heroImg) {
-          heroImg.style.display = 'block';
-          heroImg.style.opacity = '1';
-          heroImg.src = variantImg;
+      loadCleanCharacterSrc(variantImg, (cleanSrc) => {
+        activeAvatarSrc = cleanSrc;
+        const slotEl = planetHeroesLineup.querySelector('.planet-hero-slot');
+        if (slotEl) {
+          const heroImg = slotEl.querySelector('.slot-hero-img');
+          if (heroImg) {
+            heroImg.style.display = 'block';
+            heroImg.style.opacity = '1';
+            heroImg.src = cleanSrc;
+          }
         }
-      }
-      document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
-        av.src = variantImg;
+        document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
+          av.src = cleanSrc;
+        });
       });
     }
 
@@ -1558,14 +1557,16 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pose-option-btn';
-        if (activeAvatarSrc === variant.img) {
-          btn.classList.add('active');
-        }
 
         const thumb = document.createElement('img');
         thumb.className = 'pose-thumb';
         thumb.alt = variant.label;
-        thumb.src = variant.img;
+        loadCleanCharacterSrc(variant.img, (cleanSrc) => {
+          thumb.src = cleanSrc;
+          if (activeAvatarSrc === cleanSrc || activeAvatarSrc === variant.img) {
+            btn.classList.add('active');
+          }
+        });
 
         const label = document.createElement('span');
         label.textContent = variant.label;
