@@ -1254,6 +1254,10 @@
     };
     let currentPlanetSize = 'small';
 
+    function getActiveScaleValue() {
+      return planetSizeScales[currentPlanetSize] || 1;
+    }
+
     function openSideDrawer(e) {
       if (e) e.stopPropagation();
       closePoseDropdown();
@@ -1279,8 +1283,9 @@
       planetSizeSubmenu.classList.toggle('open');
     }
 
+    // Applies the chosen Planet Size to ALL characters in the room simultaneously
     function applyCharacterScaleToSlots() {
-      const scaleVal = planetSizeScales[currentPlanetSize] || 1;
+      const scaleVal = getActiveScaleValue();
       document.querySelectorAll('.planet-hero-slot').forEach(slot => {
         slot.style.setProperty('--char-scale', scaleVal);
       });
@@ -1643,8 +1648,9 @@
 
     function buildPlanetHeroesLineup() {
       planetHeroesLineup.innerHTML = '';
-      const scaleVal = planetSizeScales[currentPlanetSize] || 1;
+      const scaleVal = getActiveScaleValue();
 
+      // 1) Rob Bot always standing on the left side of this chatroom
       const botSlot = document.createElement('div');
       botSlot.className = 'planet-hero-slot rob-bot-slot';
       botSlot.dataset.charName = ROB_BOT_NAME;
@@ -1680,6 +1686,7 @@
       botSlot.appendChild(botImg);
       planetHeroesLineup.appendChild(botSlot);
 
+      // 2) User & Room Characters sharing the exact same Planet Size scale
       const total = roomParticipants.length;
       roomParticipants.forEach((charItem, idx) => {
         const slot = document.createElement('div');
@@ -1731,6 +1738,8 @@
         slot.appendChild(img);
         planetHeroesLineup.appendChild(slot);
       });
+
+      applyCharacterScaleToSlots();
     }
 
     window.addPlayerToPlanetRoom = function(characterName) {
