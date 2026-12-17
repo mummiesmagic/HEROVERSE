@@ -129,7 +129,7 @@
       display: block;
     }
 
-    /* Exact Outer-Line Glow SVG for Green Hero (face ke andar nahi aayega) */
+    /* Tight Outer-Line Glow SVG locked to Green Hero contour */
     #hero-outline-svg {
       position: absolute;
       top: 0;
@@ -142,12 +142,12 @@
 
     .green-edge-glow {
       fill: none;
-      stroke: #66ff7a;
-      stroke-width: 1.1;
+      stroke: #72ff86;
+      stroke-width: 5.5;
       stroke-linecap: round;
       stroke-linejoin: round;
-      filter: drop-shadow(0 0 4px #4dff64) drop-shadow(0 0 9px #22ff44);
-      animation: outlineBlink 2.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 4px #4dff64) drop-shadow(0 0 9px #22e554);
+      animation: outlineBlink 2.8s ease-in-out infinite;
     }
 
     #login-canvas {
@@ -273,8 +273,8 @@
 
     /* Slow blinking light-green outline glow */
     @keyframes outlineBlink {
-      0%, 100% { opacity: 0.12; }
-      50% { opacity: 0.9; }
+      0%, 100% { opacity: 0.1; }
+      50% { opacity: 0.85; }
     }
   </style>
 </head>
@@ -303,28 +303,32 @@
         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}else{this.style.display='none';}"
       />
 
-      <!-- Green Hero outer edge glow only (head, shoulders, hand, cape) -->
-      <svg id="hero-outline-svg" viewBox="0 0 100 177.7" preserveAspectRatio="none">
+      <!-- Tight contour outer-line glow around Green Hero only -->
+      <svg id="hero-outline-svg" viewBox="0 0 1000 1778" preserveAspectRatio="xMidYMid slice">
+        <!-- Hair top & right side down to right shoulder/arm -->
         <path class="green-edge-glow" d="
-          M 41 92
-          Q 42 81 51 77
-          Q 60 75 65 82
-          Q 68 89 65 98
-          Q 64 103 68 107
-          Q 75 113 76 123
-          Q 77 132 76 141
+          M 442 795
+          C 448 732 496 710 554 714
+          C 596 717 616 745 606 785
+          C 602 802 606 818 622 835
+          C 665 878 688 945 696 1020
+          C 702 1075 725 1110 765 1138
+          C 796 1160 806 1192 794 1222
+          C 782 1250 755 1265 726 1262
         " />
+        <!-- Left cape edge -->
         <path class="green-edge-glow" d="
-          M 0 107
-          Q 14 103 24 98
-          Q 33 93 41 94
+          M 432 820
+          C 375 842 325 876 285 918
+          C 220 985 135 1030 12 1068
         " />
+        <!-- Pointing right hand outer edge -->
         <path class="green-edge-glow" d="
-          M 22 108
-          Q 28 100 37 100
-          Q 43 102 42 110
-          Q 41 118 33 121
-          Q 25 123 22 116
+          M 255 1045
+          C 272 992 318 966 368 972
+          C 412 978 434 1012 426 1056
+          C 418 1098 382 1126 336 1124
+          C 295 1122 262 1094 255 1058
         " />
       </svg>
 
@@ -409,7 +413,6 @@
       speed: Math.random() * 0.03 + 0.012
     }));
 
-    // Sky stars on split2.png
     const loginSkyStars = Array.from({ length: 24 }, () => ({
       x: Math.random() * width,
       y: Math.random() * (height * 0.45),
@@ -418,7 +421,6 @@
       speed: Math.random() * 0.032 + 0.01
     }));
 
-    // Extra bright sparkles right on HERO VERSE logo letters (no box)
     const logoSparkles = [
       { rx: 0.28, ry: 0.19, size: 3.1, alpha: 0.2, speed: 0.032 },
       { rx: 0.48, ry: 0.17, size: 2.8, alpha: 0.7, speed: 0.028 },
@@ -444,7 +446,6 @@
     }, 1400);
 
     function animate() {
-      // Splash canvas
       sCtx.clearRect(0, 0, width, height);
       splashStars.forEach(s => {
         s.alpha += s.speed;
@@ -474,7 +475,6 @@
         sCtx.stroke();
       }
 
-      // Login canvas (sparkles only, no box)
       lCtx.clearRect(0, 0, width, height);
       loginSkyStars.forEach(s => {
         s.alpha += s.speed;
