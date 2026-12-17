@@ -327,24 +327,24 @@
       box-shadow: 0 0 24px rgba(254, 240, 138, 1);
     }
 
-    /* Clickable Red Button below Character for Selection */
+    /* Small Clickable Red Circle Button right on Name Banner below Character */
     #select-char-btn {
       position: absolute;
-      bottom: 7.5%;
+      top: 66.5%;
       left: 50%;
-      transform: translateX(-50%);
-      padding: 11px 34px;
-      min-width: 170px;
-      border-radius: 999px;
-      border: 2px solid #fca5a5;
-      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #fecaca;
+      background: radial-gradient(circle at 32% 30%, #ff6b6b 0%, #dc2626 62%, #991b1b 100%);
       color: #ffffff;
-      font-size: 14.5px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.75), 0 5px 14px rgba(0, 0, 0, 0.55);
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.85), 0 3px 8px rgba(0, 0, 0, 0.6);
       z-index: 32;
       cursor: pointer;
       touch-action: manipulation;
@@ -352,8 +352,8 @@
     }
 
     #select-char-btn:active {
-      transform: translateX(-50%) scale(0.94);
-      box-shadow: 0 0 26px rgba(248, 113, 113, 1);
+      transform: translate(-50%, -50%) scale(0.88);
+      box-shadow: 0 0 22px rgba(248, 113, 113, 1);
     }
 
     /* ======================================== */
@@ -808,15 +808,15 @@
         <img id="char-layout-img" src="Johny_lay.png" alt="Character Layout" />
         <div id="char-missing-note">
           <strong id="missing-char-title">JOHNY</strong>
-          <span id="missing-char-file">Johny_lay.png</span> repo me load nahi hui. Arrows se next character dekhein ya red SELECT button dabayein.
+          <span id="missing-char-file">Johny_lay.png</span> repo me load nahi hui. Arrows se next character dekhein ya red circle button dabayein.
         </div>
 
         <!-- 2 Clickable Yellow Arrow Buttons on Left & Right -->
         <button id="prev-char-btn" class="yellow-arrow-btn" type="button" aria-label="Previous Character" onclick="prevCharacter()">&#9664;</button>
         <button id="next-char-btn" class="yellow-arrow-btn" type="button" aria-label="Next Character" onclick="nextCharacter()">&#9654;</button>
 
-        <!-- Clickable Red Button below Character to Select & Open Chatroom -->
-        <button id="select-char-btn" type="button" onclick="confirmCharacterSelection()">SELECT</button>
+        <!-- Small Clickable Red Circle Button on Name Banner below Character -->
+        <button id="select-char-btn" type="button" aria-label="Select Character" onclick="confirmCharacterSelection()">&#10003;</button>
       </div>
     </div>
 
@@ -1031,7 +1031,6 @@
     const missingCharTitle = document.getElementById('missing-char-title');
     const missingCharFile = document.getElementById('missing-char-file');
     const charCounterBadge = document.getElementById('char-counter-badge');
-    const selectCharBtn = document.getElementById('select-char-btn');
     const poseDropdown = document.getElementById('pose-dropdown');
     const tapPoseHint = document.getElementById('tap-pose-hint');
     const planetCharWrap = document.getElementById('planet-character-wrap');
@@ -1042,7 +1041,6 @@
       charCounterBadge.textContent = `${item.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
       missingCharTitle.textContent = item.name.toUpperCase();
       missingCharFile.textContent = item.layout;
-      selectCharBtn.textContent = `SELECT ${item.name.toUpperCase()}`;
 
       charLayoutImg.style.opacity = '1';
       charLayoutImg.style.display = 'block';
