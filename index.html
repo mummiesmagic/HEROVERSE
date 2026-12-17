@@ -24,7 +24,6 @@
       align-items: center;
     }
 
-    /* Main Mobile Container */
     #app-container {
       position: relative;
       width: 100%;
@@ -39,7 +38,6 @@
       align-items: center;
     }
 
-    /* Screens */
     .screen {
       position: absolute;
       top: 0;
@@ -191,20 +189,8 @@
       top: 79.8%;
     }
 
-    #btn-create-account:hover,
-    #btn-create-account:focus {
-      box-shadow: 0 0 18px rgba(74, 222, 128, 0.75);
-      outline: none;
-    }
-
     #btn-login {
       top: 87.3%;
-    }
-
-    #btn-login:hover,
-    #btn-login:focus {
-      box-shadow: 0 0 18px rgba(59, 130, 246, 0.75);
-      outline: none;
     }
 
     /* ======================================== */
@@ -236,6 +222,7 @@
       opacity: 1;
       transition: opacity 0.18s ease;
       z-index: 2;
+      pointer-events: none;
     }
 
     #char-missing-note {
@@ -268,7 +255,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 8;
+      z-index: 25;
       pointer-events: none;
     }
 
@@ -307,22 +294,23 @@
     /* Invisible Hotspots directly over image's left & right yellow arrows */
     .img-arrow-hotspot {
       position: absolute;
-      top: 39.2%;
-      width: 14.5%;
-      height: 8.5%;
+      top: 36%;
+      width: 22%;
+      height: 18%;
       background: transparent;
       border: none;
-      border-radius: 14px;
+      border-radius: 16px;
       cursor: pointer;
-      z-index: 8;
+      z-index: 30;
+      touch-action: manipulation;
     }
 
     #prev-char-btn {
-      left: 8.2%;
+      left: 0%;
     }
 
     #next-char-btn {
-      right: 8.2%;
+      right: 0%;
     }
 
     .img-arrow-hotspot:active {
@@ -332,17 +320,18 @@
     /* Invisible Hotspot directly over image's SELECT button */
     #select-char-btn {
       position: absolute;
-      top: 76.2%;
-      left: 24%;
-      width: 52%;
-      height: 6.2%;
+      top: 83%;
+      left: 16%;
+      width: 68%;
+      height: 11%;
       border-radius: 999px;
       border: none;
       background: transparent;
       color: transparent;
       font-size: 1px;
-      z-index: 8;
+      z-index: 30;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     #select-char-btn:active {
@@ -384,7 +373,6 @@
       pointer-events: none;
     }
 
-    /* Planet Surface Horizon & Ground */
     .planet-surface-ground {
       position: absolute;
       left: -8%;
@@ -422,7 +410,6 @@
       pointer-events: none;
     }
 
-    /* Top bar over Planet Sky */
     .planet-top-bar {
       position: relative;
       z-index: 12;
@@ -453,7 +440,6 @@
       font-weight: 700;
     }
 
-    /* Floating Chat Messages over Sky/Space */
     #chat-messages {
       position: relative;
       z-index: 10;
@@ -516,7 +502,6 @@
       border-bottom-right-radius: 4px;
     }
 
-    /* Movable & Jumpable Character on Planet Surface */
     #planet-character-wrap {
       position: absolute;
       left: 50%;
@@ -576,7 +561,6 @@
       white-space: nowrap;
     }
 
-    /* Special Character Front/Back Dropdown */
     #pose-dropdown {
       display: none;
       position: absolute;
@@ -631,7 +615,6 @@
       background: rgba(30, 41, 59, 0.85);
     }
 
-    /* Compact Chat Input Bar at Bottom */
     .chat-input-bar {
       position: relative;
       z-index: 15;
@@ -723,7 +706,6 @@
       transform: scale(0.95);
     }
 
-    /* Keyframes */
     @keyframes splashIntro {
       0% { opacity: 0; transform: scale(1.14); }
       100% { opacity: 1; transform: scale(1); }
@@ -792,7 +774,6 @@
         <div class="chest-logo-glow"></div>
         <canvas id="login-canvas"></canvas>
 
-        <!-- Clickable Buttons mapped to split2.png -->
         <button id="btn-create-account" class="btn-hotspot" type="button" aria-label="Create Account" onclick="openScreen('create-account-page')"></button>
         <button id="btn-login" class="btn-hotspot" type="button" aria-label="Login" onclick="openScreen('login-form-page')"></button>
       </div>
@@ -812,7 +793,7 @@
           <span id="missing-char-file">Johny_lay.png</span> repo me load nahi hui. Arrows se next character dekhein ya SELECT dabayein.
         </div>
 
-        <!-- Invisible Hotspots aligned with image's left & right yellow arrows -->
+        <!-- Generous Invisible Hotspots aligned with image's yellow arrows -->
         <button id="prev-char-btn" class="img-arrow-hotspot" type="button" aria-label="Previous Character" onclick="prevCharacter()"></button>
         <button id="next-char-btn" class="img-arrow-hotspot" type="button" aria-label="Next Character" onclick="nextCharacter()"></button>
 
@@ -838,11 +819,9 @@
 
         <div id="chat-messages"></div>
 
-        <!-- Planet Surface Ground (Double tap anywhere to leap jump character there) -->
         <div id="planet-ground" class="planet-surface-ground"></div>
         <div class="planet-hint-pill">Double tap hero to jump • Double tap ground to leap</div>
 
-        <!-- Selected Character Standing on Planet Surface -->
         <div id="planet-character-wrap">
           <span id="tap-pose-hint" class="tap-pose-hint">Tap: View • 2x Tap: Jump</span>
           <div id="pose-dropdown"></div>
@@ -871,7 +850,6 @@
   <script>
     const container = document.getElementById('app-container');
     const loginStage = document.getElementById('login-stage');
-    const charStage = document.getElementById('char-stage');
     const planetStage = document.getElementById('planet-stage');
 
     function openScreen(targetId) {
@@ -956,6 +934,88 @@
     let currentCharIndex = 0;
     let selectedCharacter = characters[0];
     let activeAvatarSrc = characters[0].avatar;
+    const cleanedCache = {};
+
+    // Automatic Black-Box Background Remover (flood-fill from outer edges)
+    function loadCleanCharacterSrc(src, callback) {
+      if (cleanedCache[src]) {
+        callback(cleanedCache[src]);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+
+          // Check if corner pixels are solid opaque black (i.e. has black box)
+          const isDarkOpaque = (idx) =>
+            data[idx + 3] > 220 && data[idx] < 24 && data[idx + 1] < 24 && data[idx + 2] < 24;
+
+          const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+          const hasBlackBg = corners.some(isDarkOpaque);
+
+          if (!hasBlackBg) {
+            cleanedCache[src] = src;
+            callback(src);
+            return;
+          }
+
+          // Flood fill from all 4 borders to erase connected black background pixels only
+          const visited = new Uint8Array(w * h);
+          const queue = [];
+          const pushIfDark = (x, y) => {
+            const p = y * w + x;
+            if (visited[p]) return;
+            const i = p * 4;
+            if (isDarkOpaque(i)) {
+              visited[p] = 1;
+              queue.push(p);
+            }
+          };
+
+          for (let x = 0; x < w; x++) {
+            pushIfDark(x, 0);
+            pushIfDark(x, h - 1);
+          }
+          for (let y = 0; y < h; y++) {
+            pushIfDark(0, y);
+            pushIfDark(w - 1, y);
+          }
+
+          let head = 0;
+          while (head < queue.length) {
+            const p = queue[head++];
+            const i = p * 4;
+            data[i + 3] = 0; // make transparent
+            const x = p % w;
+            const y = (p - x) / w;
+            if (x > 0) pushIfDark(x - 1, y);
+            if (x < w - 1) pushIfDark(x + 1, y);
+            if (y > 0) pushIfDark(x, y - 1);
+            if (y < h - 1) pushIfDark(x, y + 1);
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+          const cleanUrl = c.toDataURL('image/png');
+          cleanedCache[src] = cleanUrl;
+          callback(cleanUrl);
+        } catch (err) {
+          callback(src);
+        }
+      };
+      img.onerror = () => callback(src);
+      img.src = src;
+    }
 
     const charLayoutImg = document.getElementById('char-layout-img');
     const charMissingNote = document.getElementById('char-missing-note');
@@ -1013,12 +1073,14 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pose-option-btn';
-        if (activeAvatarSrc === variant.img) btn.classList.add('active');
+        if (activeAvatarSrc === variant.img || activeAvatarSrc === cleanedCache[variant.img]) {
+          btn.classList.add('active');
+        }
 
         const thumb = document.createElement('img');
         thumb.className = 'pose-thumb';
-        thumb.src = variant.img;
         thumb.alt = variant.label;
+        loadCleanCharacterSrc(variant.img, (cleanSrc) => { thumb.src = cleanSrc; });
 
         const label = document.createElement('span');
         label.textContent = variant.label;
@@ -1027,7 +1089,7 @@
         btn.appendChild(label);
         btn.onclick = (e) => {
           e.stopPropagation();
-          selectCharacterPose(variant.img, variant.label);
+          selectCharacterPose(variant.img);
         };
         poseDropdown.appendChild(btn);
       });
@@ -1043,11 +1105,13 @@
       poseDropdown.classList.remove('open');
     }
 
-    function selectCharacterPose(imgSrc, labelText) {
-      activeAvatarSrc = imgSrc;
-      document.getElementById('chat-selected-hero-img').src = imgSrc;
-      document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
-        av.src = imgSrc;
+    function selectCharacterPose(imgSrc) {
+      loadCleanCharacterSrc(imgSrc, (cleanSrc) => {
+        activeAvatarSrc = cleanSrc;
+        document.getElementById('chat-selected-hero-img').src = cleanSrc;
+        document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
+          av.src = cleanSrc;
+        });
       });
       closePoseDropdown();
     }
@@ -1082,7 +1146,7 @@
       function step(now) {
         const t = Math.min(1, (now - startTime) / duration);
         const ease = 1 - Math.pow(1 - t, 2);
-        const arcLift = Math.sin(t * Math.PI) * 7.5; // uchal kar arc jump
+        const arcLift = Math.sin(t * Math.PI) * 7.5;
 
         charXPercent = startX + dx * ease;
         charBottomPercent = startBottom + dy * ease + arcLift;
@@ -1104,7 +1168,6 @@
       jumpAnimFrame = requestAnimationFrame(step);
     }
 
-    // Double tap on character -> jump in place; Single tap on Angel/Jack -> dropdown
     let lastHeroTap = 0;
     let singleTapTimer = null;
 
@@ -1118,16 +1181,13 @@
         clearTimeout(singleTapTimer);
         closePoseDropdown();
         triggerJumpInPlace();
-      } else {
-        if (selectedCharacter.variants && selectedCharacter.variants.length > 0) {
-          singleTapTimer = setTimeout(() => {
-            togglePoseDropdown();
-          }, 240);
-        }
+      } else if (selectedCharacter.variants && selectedCharacter.variants.length > 0) {
+        singleTapTimer = setTimeout(() => {
+          togglePoseDropdown();
+        }, 240);
       }
     });
 
-    // Double tap anywhere on planet surface -> character leaps to that spot
     let lastGroundTap = 0;
     function handleSurfaceDoubleTap(clientX, clientY) {
       const now = Date.now();
@@ -1151,7 +1211,6 @@
     planetStage.addEventListener('click', (e) => {
       const rect = planetStage.getBoundingClientRect();
       const relY = (e.clientY - rect.top) / rect.height;
-      // Lower half of stage (planet ground area)
       if (relY > 0.52 && !e.target.closest('#planet-character-wrap') && !e.target.closest('.chat-input-bar')) {
         handleSurfaceDoubleTap(e.clientX, e.clientY);
       } else {
@@ -1161,15 +1220,22 @@
 
     function confirmCharacterSelection() {
       selectedCharacter = characters[currentCharIndex];
-      activeAvatarSrc = selectedCharacter.avatar;
-
       charXPercent = 50;
       charBottomPercent = 13;
       planetCharWrap.style.left = '50%';
       planetCharWrap.style.bottom = '13%';
 
-      document.getElementById('chat-selected-hero-img').src = activeAvatarSrc;
       document.getElementById('chat-hero-name').textContent = selectedCharacter.name.toUpperCase();
+      document.getElementById('chat-selected-hero-img').src = selectedCharacter.avatar;
+      activeAvatarSrc = selectedCharacter.avatar;
+
+      loadCleanCharacterSrc(selectedCharacter.avatar, (cleanSrc) => {
+        activeAvatarSrc = cleanSrc;
+        document.getElementById('chat-selected-hero-img').src = cleanSrc;
+        document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
+          av.src = cleanSrc;
+        });
+      });
 
       buildPoseDropdown(selectedCharacter);
       closePoseDropdown();
