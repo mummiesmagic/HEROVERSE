@@ -24,17 +24,19 @@
       align-items: center;
     }
 
-    /* Main Mobile Container (9:16 Portrait) */
+    /* Main Mobile Container */
     #app-container {
       position: relative;
       width: 100%;
       height: 100%;
       max-width: 500px;
-      aspect-ratio: 9 / 16;
       max-height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at top, #2a0938 0%, #14051c 70%, #0b0210 100%);
+      background: radial-gradient(circle at top, #180b3d 0%, #0d0622 65%, #070314 100%);
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
     /* Screens */
@@ -48,6 +50,9 @@
       visibility: hidden;
       pointer-events: none;
       transition: opacity 0.65s ease-in-out, transform 0.65s ease-in-out;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
     .screen.active {
@@ -115,26 +120,39 @@
     /* SCREEN 2: SPLIT2      */
     /* ===================== */
     #login-screen {
-      transform: scale(1.04);
+      transform: scale(1.03);
+      padding: 4px 0;
     }
 
     #login-screen.active {
       transform: scale(1);
     }
 
+    /* Exact 9:16 stage so image, chest glow & buttons stay aligned without cropping */
+    #login-stage {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
     #login-img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center bottom;
       display: block;
     }
 
     /* Green Hero Middle (Chest) Logo Glow */
     .chest-logo-glow {
       position: absolute;
-      top: 59.5%;
+      top: 61.5%;
       left: 52.8%;
-      width: 14%;
+      width: 13.5%;
       aspect-ratio: 1 / 1;
       transform: translate(-50%, -50%);
       border-radius: 50%;
@@ -205,10 +223,7 @@
     /* ======================================== */
     .sub-page {
       background: radial-gradient(circle at top, #1d1447 0%, #0d0821 70%, #070412 100%);
-      display: flex;
       flex-direction: column;
-      justify-content: center;
-      align-items: center;
       padding: 28px 24px;
       text-align: center;
       color: #ffffff;
@@ -303,21 +318,23 @@
 
     <!-- Screen 2: Auth Landing (split2.png) -->
     <div id="login-screen" class="screen">
-      <img
-        id="login-img"
-        src="split2.png"
-        alt=""
-        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}else{this.style.display='none';}"
-      />
+      <div id="login-stage">
+        <img
+          id="login-img"
+          src="split2.png"
+          alt=""
+          onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}else{this.style.display='none';}"
+        />
 
-      <!-- Pulsing Glow on Green Hero's Chest Logo -->
-      <div class="chest-logo-glow"></div>
+        <!-- Pulsing Glow on Green Hero's Chest Logo -->
+        <div class="chest-logo-glow"></div>
 
-      <canvas id="login-canvas"></canvas>
+        <canvas id="login-canvas"></canvas>
 
-      <!-- Clickable Buttons mapped to split2.png -->
-      <button id="btn-create-account" class="btn-hotspot" type="button" aria-label="Create Account" onclick="openScreen('create-account-page')"></button>
-      <button id="btn-login" class="btn-hotspot" type="button" aria-label="Login" onclick="openScreen('login-form-page')"></button>
+        <!-- Clickable Buttons mapped to split2.png -->
+        <button id="btn-create-account" class="btn-hotspot" type="button" aria-label="Create Account" onclick="openScreen('create-account-page')"></button>
+        <button id="btn-login" class="btn-hotspot" type="button" aria-label="Login" onclick="openScreen('login-form-page')"></button>
+      </div>
     </div>
 
     <!-- Screen 3: Create Account Section (Scene 3 Placeholder) -->
@@ -342,25 +359,29 @@
 
   <script>
     const container = document.getElementById('app-container');
+    const loginStage = document.getElementById('login-stage');
 
     function openScreen(targetId) {
       document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
       const target = document.getElementById(targetId);
       if (target) target.classList.add('active');
+      resize();
     }
 
     // ---- Canvas 1: Splash Screen Stars & Shooting Stars ----
     const splashCanvas = document.getElementById('space-canvas');
     const sCtx = splashCanvas.getContext('2d');
 
-    // ---- Canvas 2: split2.png Sparkling Stars (Sky + HERO VERSE Word) ----
+    // ---- Canvas 2: split2.png Sparkling Stars ----
     const loginCanvas = document.getElementById('login-canvas');
     const lCtx = loginCanvas.getContext('2d');
 
-    let width, height;
+    let width, height, lWidth, lHeight;
     function resize() {
-      width = splashCanvas.width = loginCanvas.width = container.clientWidth || window.innerWidth;
-      height = splashCanvas.height = loginCanvas.height = container.clientHeight || window.innerHeight;
+      width = splashCanvas.width = container.clientWidth || window.innerWidth;
+      height = splashCanvas.height = container.clientHeight || window.innerHeight;
+      lWidth = loginCanvas.width = loginStage.clientWidth || width;
+      lHeight = loginCanvas.height = loginStage.clientHeight || height;
     }
     window.addEventListener('resize', resize);
     resize();
@@ -395,8 +416,8 @@
     }));
 
     const loginSkyStars = Array.from({ length: 24 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * (height * 0.45),
+      rx: Math.random(),
+      ry: Math.random() * 0.45,
       size: Math.random() * 1.9 + 0.8,
       alpha: Math.random(),
       speed: Math.random() * 0.032 + 0.01
@@ -456,17 +477,17 @@
         sCtx.stroke();
       }
 
-      lCtx.clearRect(0, 0, width, height);
+      lCtx.clearRect(0, 0, lWidth, lHeight);
       loginSkyStars.forEach(s => {
         s.alpha += s.speed;
         if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed;
-        drawStar(lCtx, s.x, s.y, s.size * 2, s.size * 0.55, s.alpha, '#e0f7ff', '#7dff9b');
+        drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2, s.size * 0.55, s.alpha, '#e0f7ff', '#7dff9b');
       });
 
       logoSparkles.forEach(s => {
         s.alpha += s.speed;
         if (s.alpha >= 1 || s.alpha <= 0.05) s.speed = -s.speed;
-        drawStar(lCtx, s.rx * width, s.ry * height, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff');
+        drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff');
       });
 
       requestAnimationFrame(animate);
