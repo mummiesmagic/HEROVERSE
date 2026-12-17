@@ -469,7 +469,7 @@
       position: absolute;
       top: 40px;
       right: 0;
-      min-width: 158px;
+      min-width: 168px;
       background: rgba(15, 23, 42, 0.96);
       border: 1.5px solid rgba(56, 189, 248, 0.85);
       border-radius: 14px;
@@ -914,7 +914,7 @@
             <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
             <button id="settings-btn" class="icon-circle-btn" type="button" aria-label="Settings" onclick="toggleSettingsMenu(event)">&#9881;</button>
 
-            <!-- Settings Menu -> Planet Size Dropdown (Small / Medium / Large) -->
+            <!-- Settings Menu -> Planet Size Dropdown (Small / Medium / Large / Extra Large / Ultra Large) -->
             <div id="settings-menu" onclick="event.stopPropagation()">
               <button id="planet-size-toggle" class="settings-item-btn" type="button" onclick="togglePlanetSizeSubmenu()">
                 <span>Planet Size</span>
@@ -931,6 +931,14 @@
                 </button>
                 <button class="size-option-btn" data-size="large" type="button" onclick="setPlanetCharacterSize('large')">
                   <span>Large</span>
+                  <span></span>
+                </button>
+                <button class="size-option-btn" data-size="xlarge" type="button" onclick="setPlanetCharacterSize('xlarge')">
+                  <span>Extra Large</span>
+                  <span></span>
+                </button>
+                <button class="size-option-btn" data-size="ultralarge" type="button" onclick="setPlanetCharacterSize('ultralarge')">
+                  <span>Ultra Large</span>
                   <span></span>
                 </button>
               </div>
@@ -991,12 +999,14 @@
     }
 
     // ==============================================
-    // SETTINGS & PLANET SIZE DROPDOWN (SMALL/MED/LRG)
+    // SETTINGS & PLANET SIZE DROPDOWN (5 SIZES)
     // ==============================================
     const planetSizeScales = {
       small: 1,
       medium: 1.32,
-      large: 1.65
+      large: 1.65,
+      xlarge: 2.0,
+      ultralarge: 2.38
     };
     let currentPlanetSize = 'small';
 
