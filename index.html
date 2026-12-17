@@ -129,7 +129,8 @@
       display: block;
     }
 
-    #login-canvas {
+    /* Exact Outer-Line Glow SVG for Green Hero (face ke andar nahi aayega) */
+    #hero-outline-svg {
       position: absolute;
       top: 0;
       left: 0;
@@ -139,58 +140,24 @@
       z-index: 3;
     }
 
-    /* HERO VERSE Logo Shine Sweep Overlay */
-    .logo-shine-box {
+    .green-edge-glow {
+      fill: none;
+      stroke: #66ff7a;
+      stroke-width: 1.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 4px #4dff64) drop-shadow(0 0 9px #22ff44);
+      animation: outlineBlink 2.6s ease-in-out infinite;
+    }
+
+    #login-canvas {
       position: absolute;
-      top: 14%;
-      left: 14%;
-      width: 72%;
-      height: 22%;
-      overflow: hidden;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 4;
-      border-radius: 16px;
-      mix-blend-mode: screen;
-    }
-
-    .logo-shine-box::after {
-      content: "";
-      position: absolute;
-      top: -20%;
-      left: -120%;
-      width: 55%;
-      height: 140%;
-      background: linear-gradient(
-        115deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(120, 235, 255, 0.15) 35%,
-        rgba(255, 255, 255, 0.65) 50%,
-        rgba(120, 235, 255, 0.15) 65%,
-        rgba(255, 255, 255, 0) 100%
-      );
-      transform: skewX(-20deg);
-      animation: logoSweep 3.2s ease-in-out infinite;
-    }
-
-    /* Green Hero Outer Glow Aura */
-    .green-hero-glow {
-      position: absolute;
-      top: 42%;
-      left: 14%;
-      width: 66%;
-      height: 39%;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 2;
-      background: radial-gradient(
-        circle at 52% 48%,
-        rgba(74, 255, 110, 0.35) 0%,
-        rgba(57, 255, 20, 0.22) 38%,
-        rgba(34, 197, 94, 0.08) 62%,
-        rgba(0, 0, 0, 0) 78%
-      );
-      filter: blur(14px);
-      animation: greenAuraPulse 2.2s ease-in-out infinite alternate;
     }
 
     /* Invisible Clickable Hotspots over split2.png Buttons */
@@ -304,23 +271,10 @@
       50% { opacity: 1; }
     }
 
-    @keyframes logoSweep {
-      0% { left: -120%; }
-      55% { left: 140%; }
-      100% { left: 140%; }
-    }
-
-    @keyframes greenAuraPulse {
-      0% {
-        opacity: 0.55;
-        transform: scale(0.96);
-        filter: blur(12px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1.06);
-        filter: blur(20px);
-      }
+    /* Slow blinking light-green outline glow */
+    @keyframes outlineBlink {
+      0%, 100% { opacity: 0.12; }
+      50% { opacity: 0.9; }
     }
   </style>
 </head>
@@ -342,14 +296,38 @@
 
     <!-- Screen 2: Auth Landing (split2.png) -->
     <div id="login-screen" class="screen">
-      <div class="green-hero-glow"></div>
       <img
         id="login-img"
         src="split2.png"
         alt=""
-        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}"
+        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}else{this.style.display='none';}"
       />
-      <div class="logo-shine-box"></div>
+
+      <!-- Green Hero outer edge glow only (head, shoulders, hand, cape) -->
+      <svg id="hero-outline-svg" viewBox="0 0 100 177.7" preserveAspectRatio="none">
+        <path class="green-edge-glow" d="
+          M 41 92
+          Q 42 81 51 77
+          Q 60 75 65 82
+          Q 68 89 65 98
+          Q 64 103 68 107
+          Q 75 113 76 123
+          Q 77 132 76 141
+        " />
+        <path class="green-edge-glow" d="
+          M 0 107
+          Q 14 103 24 98
+          Q 33 93 41 94
+        " />
+        <path class="green-edge-glow" d="
+          M 22 108
+          Q 28 100 37 100
+          Q 43 102 42 110
+          Q 41 118 33 121
+          Q 25 123 22 116
+        " />
+      </svg>
+
       <canvas id="login-canvas"></canvas>
 
       <!-- Clickable Buttons mapped to split2.png -->
@@ -390,7 +368,7 @@
     const splashCanvas = document.getElementById('space-canvas');
     const sCtx = splashCanvas.getContext('2d');
 
-    // ---- Canvas 2: split2.png Sparkling Stars ----
+    // ---- Canvas 2: split2.png Sparkling Stars (Sky + HERO VERSE Word) ----
     const loginCanvas = document.getElementById('login-canvas');
     const lCtx = loginCanvas.getContext('2d');
 
@@ -417,7 +395,7 @@
       ctx.closePath();
       ctx.fillStyle = color;
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 9;
       ctx.shadowColor = glow;
       ctx.fill();
       ctx.restore();
@@ -431,13 +409,27 @@
       speed: Math.random() * 0.03 + 0.012
     }));
 
-    const loginStars = Array.from({ length: 28 }, () => ({
+    // Sky stars on split2.png
+    const loginSkyStars = Array.from({ length: 24 }, () => ({
       x: Math.random() * width,
-      y: Math.random() * (height * 0.52),
-      size: Math.random() * 2 + 0.9,
+      y: Math.random() * (height * 0.45),
+      size: Math.random() * 1.9 + 0.8,
       alpha: Math.random(),
-      speed: Math.random() * 0.035 + 0.012
+      speed: Math.random() * 0.032 + 0.01
     }));
+
+    // Extra bright sparkles right on HERO VERSE logo letters (no box)
+    const logoSparkles = [
+      { rx: 0.28, ry: 0.19, size: 3.1, alpha: 0.2, speed: 0.032 },
+      { rx: 0.48, ry: 0.17, size: 2.8, alpha: 0.7, speed: 0.028 },
+      { rx: 0.69, ry: 0.19, size: 3.0, alpha: 0.1, speed: 0.036 },
+      { rx: 0.24, ry: 0.26, size: 2.7, alpha: 0.5, speed: 0.025 },
+      { rx: 0.44, ry: 0.28, size: 3.2, alpha: 0.9, speed: 0.030 },
+      { rx: 0.64, ry: 0.26, size: 2.8, alpha: 0.3, speed: 0.034 },
+      { rx: 0.76, ry: 0.28, size: 2.6, alpha: 0.6, speed: 0.027 },
+      { rx: 0.34, ry: 0.33, size: 2.5, alpha: 0.4, speed: 0.035 },
+      { rx: 0.58, ry: 0.33, size: 2.7, alpha: 0.8, speed: 0.029 }
+    ];
 
     const shootingStars = [];
     setInterval(() => {
@@ -482,12 +474,18 @@
         sCtx.stroke();
       }
 
-      // Login canvas (sparkles on split2.png)
+      // Login canvas (sparkles only, no box)
       lCtx.clearRect(0, 0, width, height);
-      loginStars.forEach(s => {
+      loginSkyStars.forEach(s => {
         s.alpha += s.speed;
         if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed;
         drawStar(lCtx, s.x, s.y, s.size * 2, s.size * 0.55, s.alpha, '#e0f7ff', '#7dff9b');
+      });
+
+      logoSparkles.forEach(s => {
+        s.alpha += s.speed;
+        if (s.alpha >= 1 || s.alpha <= 0.05) s.speed = -s.speed;
+        drawStar(lCtx, s.rx * width, s.ry * height, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff');
       });
 
       requestAnimationFrame(animate);
