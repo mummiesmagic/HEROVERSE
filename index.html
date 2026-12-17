@@ -405,7 +405,7 @@
       top: 0;
       bottom: 46px;
       left: 0;
-      width: 220%;
+      width: 240%;
       transform: translateX(0px);
       z-index: 1;
       cursor: grab;
@@ -1037,7 +1037,6 @@
             <span>›</span>
           </button>
 
-          <!-- Settings Option inside Side Menu -->
           <button id="drawer-settings-btn" class="drawer-item-btn" type="button" onclick="toggleDrawerSettings()">
             <span>Settings</span>
             <span>▾</span>
@@ -1301,7 +1300,6 @@
           const imgData = ctx.getImageData(0, 0, w, h);
           const data = imgData.data;
 
-          // Detect outer solid black box pixels connected to edges
           const isOuterBlack = (idx) =>
             data[idx + 3] > 200 && data[idx] < 32 && data[idx + 1] < 32 && data[idx + 2] < 32;
 
@@ -1328,6 +1326,9 @@
 
           for (let x = 0; x < w; x++) {
             pushIfBlack(x, 0);
+            pushIfDarkBottom(x);
+          }
+          function pushIfDarkBottom(x) {
             pushIfBlack(x, h - 1);
           }
           for (let y = 0; y < h; y++) {
@@ -1402,7 +1403,7 @@
     }
 
     // ==============================================
-    // CHATROOM PANNING, DOUBLE-TAP LEAP & DROPDOWN
+    // CHATROOM PANNING, SOLO RETURN & MULTIPLAYER PAN
     // ==============================================
     let worldPanX = 0;
     let isDraggingWorld = false;
@@ -1411,21 +1412,58 @@
     let totalDragDist = 0;
     let slotCenterPct = 50;
     let leapAnimFrame = null;
+    let returnAnimFrame = null;
+
+    function isSoloInRoom() {
+      return roomParticipants.length <= 1;
+    }
+
+    function getTargetPanForCharacter(pct) {
+      const stageW = planetStage.clientWidth || 360;
+      const worldW = planetWorld.clientWidth || stageW * 2.4;
+      const charCenterInWorld = (pct / 100) * worldW;
+      const rawPan = (stageW * 0.5) - charCenterInWorld;
+      const minPan = Math.min(0, stageW - worldW);
+      return Math.max(minPan, Math.min(0, rawPan));
+    }
 
     function clampWorldPan() {
       const stageW = planetStage.clientWidth || 360;
-      const worldW = planetWorld.clientWidth || stageW * 2.2;
+      const worldW = planetWorld.clientWidth || stageW * 2.4;
       const minPan = Math.min(0, stageW - worldW);
       const maxPan = 0;
       worldPanX = Math.max(minPan, Math.min(maxPan, worldPanX));
       planetWorld.style.transform = `translateX(${worldPanX}px)`;
     }
 
+    function smoothReturnToSoloCharacter() {
+      if (!isSoloInRoom()) return;
+      const targetPan = getTargetPanForCharacter(slotCenterPct);
+      const startPan = worldPanX;
+      const diff = targetPan - startPan;
+      if (Math.abs(diff) < 0.5) {
+        worldPanX = targetPan;
+        clampWorldPan();
+        return;
+      }
+      const duration = 320;
+      const startTime = performance.now();
+      if (returnAnimFrame) cancelAnimationFrame(returnAnimFrame);
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        worldPanX = startPan + diff * ease;
+        clampWorldPan();
+        if (t < 1) {
+          returnAnimFrame = requestAnimationFrame(step);
+        }
+      }
+      returnAnimFrame = requestAnimationFrame(step);
+    }
+
     function centerOnSlotPercent(pct) {
-      const stageW = planetStage.clientWidth || 360;
-      const worldW = planetWorld.clientWidth || stageW * 2.2;
-      const charCenterInWorld = (pct / 100) * worldW;
-      worldPanX = (stageW * 0.5) - charCenterInWorld;
+      worldPanX = getTargetPanForCharacter(pct);
       clampWorldPan();
     }
 
@@ -1456,6 +1494,11 @@
         slotEl.style.left = `${slotCenterPct}%`;
         slotEl.style.bottom = `${arcLiftPx}px`;
 
+        if (isSoloInRoom()) {
+          worldPanX = getTargetPanForCharacter(slotCenterPct);
+          clampWorldPan();
+        }
+
         if (t < 1) {
           leapAnimFrame = requestAnimationFrame(step);
         } else {
@@ -1463,6 +1506,9 @@
           slotEl.style.left = `${slotCenterPct}%`;
           slotEl.style.bottom = '0px';
           triggerSlotJump(slotEl);
+          if (isSoloInRoom()) {
+            smoothReturnToSoloCharacter();
+          }
         }
       }
 
@@ -1497,7 +1543,7 @@
         slot.className = 'planet-hero-slot';
         slot.dataset.charName = charItem.name;
         slot.style.setProperty('--char-scale', scaleVal);
-        const initialPct = total === 1 ? slotCenterPct : 20 + (idx / (total - 1)) * 60;
+        const initialPct = total === 1 ? slotCenterPct : 18 + (idx / (total - 1)) * 64;
         if (idx === 0) slotCenterPct = initialPct;
         slot.style.left = `${initialPct}%`;
 
@@ -1609,6 +1655,7 @@
     }
 
     function startPan(clientX) {
+      if (returnAnimFrame) cancelAnimationFrame(returnAnimFrame);
       isDraggingWorld = true;
       dragStartX = clientX;
       dragStartPan = worldPanX;
@@ -1628,7 +1675,11 @@
       isDraggingWorld = false;
       if (totalDragDist <= 8 && typeof clientX === 'number') {
         handleScreenDoubleTap(clientX);
+      } else if (isSoloInRoom()) {
+        // Solo in room: screen returns to user's character
+        smoothReturnToSoloCharacter();
       }
+      // When other characters are present in room, stay where user panned
     }
 
     planetStage.addEventListener('touchstart', (e) => {
@@ -1636,7 +1687,6 @@
         e.target.closest('.chat-input-bar') ||
         e.target.closest('.planet-top-bar') ||
         e.target.closest('#pose-dropdown') ||
-        e.target.closest('.planet-hero-slot') ||
         e.target.closest('#side-drawer')
       ) return;
       closePoseDropdown();
@@ -1659,7 +1709,6 @@
         e.target.closest('.chat-input-bar') ||
         e.target.closest('.planet-top-bar') ||
         e.target.closest('#pose-dropdown') ||
-        e.target.closest('.planet-hero-slot') ||
         e.target.closest('#side-drawer')
       ) return;
       closePoseDropdown();
@@ -1760,7 +1809,7 @@
       height = splashCanvas.height = container.clientHeight || window.innerHeight;
       lWidth = loginCanvas.width = loginStage.clientWidth || width;
       lHeight = loginCanvas.height = loginStage.clientHeight || height;
-      pWidth = planetCanvas.width = planetWorld.clientWidth || (width * 2.2);
+      pWidth = planetCanvas.width = planetWorld.clientWidth || (width * 2.4);
       pHeight = planetCanvas.height = planetWorld.clientHeight || height;
       clampWorldPan();
     }
