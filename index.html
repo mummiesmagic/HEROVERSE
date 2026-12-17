@@ -355,7 +355,7 @@
     }
 
     /* ======================================== */
-    /* SCREEN 4: PLANET SURFACE CHATROOM + PAN   */
+    /* SCREEN 4: CHATROOM WITH Backlo1.png + FX */
     /* ======================================== */
     #chat-window-page {
       background: #070514;
@@ -374,23 +374,11 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background:
-        radial-gradient(circle at 22% 18%, rgba(168, 85, 247, 0.28), transparent 42%),
-        radial-gradient(circle at 80% 24%, rgba(56, 189, 248, 0.25), transparent 45%),
-        linear-gradient(180deg, #070414 0%, #120933 52%, #1d1247 66%, #0b071d 100%);
+      background: radial-gradient(circle at top, #180b3d 0%, #0d0622 65%, #070314 100%);
       touch-action: none;
     }
 
-    #planet-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* Wide Pannable Planet World */
+    /* Wide Pannable World with Backlo1.png Background */
     #planet-world {
       position: absolute;
       top: 0;
@@ -398,7 +386,7 @@
       left: 0;
       width: 220%;
       transform: translateX(0px);
-      z-index: 2;
+      z-index: 1;
       cursor: grab;
     }
 
@@ -406,21 +394,25 @@
       cursor: grabbing;
     }
 
-    .planet-surface-ground {
+    #chat-bg-img {
       position: absolute;
-      left: -4%;
-      right: -4%;
-      bottom: 0;
-      height: 36%;
-      border-top-left-radius: 55% 26%;
-      border-top-right-radius: 55% 26%;
-      background:
-        radial-gradient(ellipse at 18% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 12%),
-        radial-gradient(ellipse at 48% 46%, rgba(0, 0, 0, 0.34) 0%, transparent 16%),
-        radial-gradient(ellipse at 78% 38%, rgba(0, 0, 0, 0.38) 0%, transparent 15%),
-        linear-gradient(180deg, #5b469c 0%, #3b2a73 36%, #23184a 75%, #130c2b 100%);
-      border-top: 2px solid rgba(167, 139, 250, 0.58);
-      box-shadow: 0 -8px 28px rgba(124, 58, 237, 0.35), inset 0 8px 18px rgba(255, 255, 255, 0.12);
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      display: block;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Canvas for Sparkling Stars & Shooting Stars over Backlo1.png */
+    #planet-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
       pointer-events: none;
     }
 
@@ -432,7 +424,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: linear-gradient(180deg, rgba(7, 4, 20, 0.85) 0%, rgba(7, 4, 20, 0.2) 100%);
+      background: linear-gradient(180deg, rgba(7, 4, 20, 0.78) 0%, rgba(7, 4, 20, 0.12) 100%);
       pointer-events: none;
     }
 
@@ -445,7 +437,7 @@
       font-weight: 800;
       color: #ffffff;
       letter-spacing: 0.6px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
     }
 
     #chat-messages {
@@ -510,7 +502,14 @@
       border-bottom-right-radius: 4px;
     }
 
-    /* Active Characters in Room (starts with only your selected character) */
+    /* Active Characters anchored directly on top edge of chatbox bar */
+    #planet-heroes-lineup {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
     .planet-hero-slot {
       position: absolute;
       bottom: 0px;
@@ -523,6 +522,7 @@
       justify-content: flex-end;
       z-index: 8;
       cursor: pointer;
+      pointer-events: auto;
     }
 
     .ground-shadow {
@@ -796,11 +796,9 @@
       </div>
     </div>
 
-    <!-- Screen 4: Planet Surface Chatroom with Left/Right Panning & Selected Hero -->
+    <!-- Screen 4: Chatroom with Backlo1.png Background + Sparkling & Shooting Stars -->
     <div id="chat-window-page" class="screen">
       <div id="planet-stage">
-        <canvas id="planet-canvas"></canvas>
-
         <div class="planet-top-bar">
           <div id="chat-hero-name" class="planet-hero-title">JOHNY</div>
           <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
@@ -808,9 +806,15 @@
 
         <div id="chat-messages"></div>
 
-        <!-- Wide Pannable Planet World -->
+        <!-- Wide Pannable World with Backlo1.png Background & Star Animations -->
         <div id="planet-world">
-          <div class="planet-surface-ground"></div>
+          <img
+            id="chat-bg-img"
+            src="Backlo1.png"
+            alt=""
+            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='backlo1.png';}"
+          />
+          <canvas id="planet-canvas"></canvas>
           <div id="planet-heroes-lineup"></div>
           <div id="pose-dropdown"></div>
         </div>
@@ -916,7 +920,6 @@
     let currentCharIndex = 0;
     let selectedCharacter = characters[0];
     let activeAvatarSrc = characters[0].avatar;
-    // Only characters actively present in the planet room (starts with your selected character)
     let roomParticipants = [{ ...characters[0], isSelf: true }];
     const cleanedCache = {};
 
@@ -1040,7 +1043,7 @@
     }
 
     // ==============================================
-    // PLANET ROOM PARTICIPANTS, LEFT/RIGHT PAN & JUMP
+    // CHATROOM PARTICIPANTS, LEFT/RIGHT PAN & JUMP
     // ==============================================
     let worldPanX = 0;
     let isDraggingWorld = false;
@@ -1117,7 +1120,6 @@
       });
     }
 
-    // Helper available if multiplayer/other users join the room later
     window.addPlayerToPlanetRoom = function(characterName) {
       const found = characters.find(c => c.name.toLowerCase() === String(characterName).toLowerCase());
       if (!found) return;
@@ -1291,7 +1293,7 @@
     renderCharacterCarousel();
 
     // ==============================================
-    // CANVAS ANIMATIONS (SPLIT1, SPLIT2 & PLANET SKY)
+    // CANVAS ANIMATIONS (SPLIT1, SPLIT2 & Backlo1.png)
     // ==============================================
     const splashCanvas = document.getElementById('space-canvas');
     const sCtx = splashCanvas.getContext('2d');
@@ -1308,8 +1310,8 @@
       height = splashCanvas.height = container.clientHeight || window.innerHeight;
       lWidth = loginCanvas.width = loginStage.clientWidth || width;
       lHeight = loginCanvas.height = loginStage.clientHeight || height;
-      pWidth = planetCanvas.width = planetStage.clientWidth || width;
-      pHeight = planetCanvas.height = planetStage.clientHeight || height;
+      pWidth = planetCanvas.width = planetWorld.clientWidth || (width * 2.2);
+      pHeight = planetCanvas.height = planetWorld.clientHeight || height;
       clampWorldPan();
     }
     window.addEventListener('resize', resize);
@@ -1352,12 +1354,13 @@
       speed: Math.random() * 0.032 + 0.01
     }));
 
-    const planetSkyStars = Array.from({ length: 36 }, () => ({
+    // Sparkling stars across Backlo1.png sky
+    const planetSkyStars = Array.from({ length: 56 }, () => ({
       rx: Math.random(),
-      ry: Math.random() * 0.62,
-      size: Math.random() * 1.8 + 0.7,
+      ry: Math.random() * 0.72,
+      size: Math.random() * 2.1 + 0.8,
       alpha: Math.random(),
-      speed: Math.random() * 0.028 + 0.01
+      speed: Math.random() * 0.032 + 0.012
     }));
 
     const logoSparkles = [
@@ -1383,6 +1386,19 @@
         alpha: 1
       });
     }, 1400);
+
+    // Shooting stars moving left/right across Backlo1.png
+    const chatShootingStars = [];
+    setInterval(() => {
+      const fromLeft = Math.random() > 0.5;
+      chatShootingStars.push({
+        x: fromLeft ? -25 : pWidth + 25,
+        y: Math.random() * (pHeight * 0.55),
+        vx: fromLeft ? (Math.random() * 7 + 5) : -(Math.random() * 7 + 5),
+        vy: (Math.random() - 0.35) * 3.2,
+        alpha: 1
+      });
+    }, 1300);
 
     function animate() {
       sCtx.clearRect(0, 0, width, height);
@@ -1427,12 +1443,35 @@
         drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff');
       });
 
+      // Backlo1.png canvas: sparkling stars + shooting stars
       pCtx.clearRect(0, 0, pWidth, pHeight);
       planetSkyStars.forEach(s => {
         s.alpha += s.speed;
-        if (s.alpha >= 1 || s.alpha <= 0.1) s.speed = -s.speed;
-        drawStar(pCtx, s.rx * pWidth, s.ry * pHeight, s.size * 2, s.size * 0.55, s.alpha, '#fff7cc', '#c4b5fd');
+        if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed;
+        drawStar(pCtx, s.rx * pWidth, s.ry * pHeight, s.size * 2.2, s.size * 0.55, s.alpha, '#fff7cc', '#7dd3fc');
       });
+
+      for (let i = chatShootingStars.length - 1; i >= 0; i--) {
+        const st = chatShootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.alpha -= 0.012;
+        if (st.alpha <= 0) {
+          chatShootingStars.splice(i, 1);
+          continue;
+        }
+        const grad = pCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+        grad.addColorStop(0, `rgba(255, 240, 170, ${st.alpha})`);
+        grad.addColorStop(0.5, `rgba(56, 189, 248, ${st.alpha * 0.65})`);
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        pCtx.beginPath();
+        pCtx.strokeStyle = grad;
+        pCtx.lineWidth = 3;
+        pCtx.lineCap = 'round';
+        pCtx.moveTo(st.x, st.y);
+        pCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+        pCtx.stroke();
+      }
 
       requestAnimationFrame(animate);
     }
