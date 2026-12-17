@@ -810,27 +810,41 @@
       z-index: 10;
     }
 
-    /* Pet grounded along the same bottom ground line above the chatbox */
+    /* Pet slot rendered in front of character along the ground line */
     .pet-hero-slot {
       --char-scale: 1;
+      --pet-lift: 0px;
       position: absolute;
       bottom: 0px;
       transform: translateX(-50%);
-      width: 66px;
-      height: 58px;
+      width: 68px;
+      height: 62px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      z-index: 17;
+      z-index: 22;
       cursor: pointer;
       pointer-events: auto;
+    }
+
+    .pet-hero-slot.flying-pet {
+      --pet-lift: 28px;
+    }
+
+    .pet-hero-slot.flying-pet .pet-hero-img {
+      animation: petHoverFloat 1.8s ease-in-out infinite alternate;
     }
 
     .pet-hero-slot .ground-shadow {
       bottom: 0px;
       width: calc(44px * var(--char-scale));
       height: 8px;
+    }
+
+    .pet-hero-slot.flying-pet .ground-shadow {
+      opacity: 0.45;
+      transform: scale(0.82);
     }
 
     .pet-hero-img {
@@ -841,7 +855,7 @@
       object-fit: contain;
       object-position: bottom center;
       transform-origin: bottom center;
-      transform: scale(var(--char-scale));
+      transform: translateY(calc(-1 * var(--pet-lift))) scale(var(--char-scale));
       filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
       pointer-events: none;
     }
@@ -850,7 +864,7 @@
     #pet-remove-dropdown {
       display: none;
       position: absolute;
-      bottom: 72px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
       min-width: 124px;
@@ -1111,6 +1125,11 @@
       40% { transform: scale(0.55); opacity: 0.3; }
       100% { transform: scale(1); opacity: 0.75; }
     }
+
+    @keyframes petHoverFloat {
+      0% { transform: translateY(calc(-1 * var(--pet-lift))) scale(var(--char-scale)); }
+      100% { transform: translateY(calc(-1 * var(--pet-lift) - 7px)) scale(var(--char-scale)); }
+    }
   </style>
 </head>
 <body>
@@ -1209,28 +1228,28 @@
                 <img class="pet-choice-thumb" src="Superdog.png" alt="Superdog" />
                 <span>Superdog</span>
               </span>
-              <span>Right</span>
+              <span>Fly Right</span>
             </button>
             <button class="pet-choice-btn" data-pet="Batdog" type="button" onclick="selectPetForRoom('Batdog')">
               <span class="pet-choice-left">
                 <img class="pet-choice-thumb" src="Batdog.png" alt="Batdog" />
                 <span>Batdog</span>
               </span>
-              <span>Right</span>
+              <span>Ground Right</span>
             </button>
             <button class="pet-choice-btn" data-pet="Catmeow" type="button" onclick="selectPetForRoom('Catmeow')">
               <span class="pet-choice-left">
                 <img class="pet-choice-thumb" src="Catmeow.png" alt="Catmeow" />
                 <span>Catmeow</span>
               </span>
-              <span>Right</span>
+              <span>Fly Right</span>
             </button>
             <button class="pet-choice-btn" data-pet="Boltdog" type="button" onclick="selectPetForRoom('Boltdog')">
               <span class="pet-choice-left">
                 <img class="pet-choice-thumb" src="Boltdog.png" alt="Boltdog" />
                 <span>Boltdog</span>
               </span>
-              <span>Left</span>
+              <span>Ground Left</span>
             </button>
           </div>
 
@@ -1411,11 +1430,12 @@
     const planetSizeSubmenu = document.getElementById('planet-size-submenu');
     const drawerInfoBanner = document.getElementById('drawer-info-banner');
 
+    // Superdog & Catmeow fly on right side; Batdog stands grounded on right side; Boltdog stands grounded on left side
     const petCatalog = {
-      Superdog: { name: 'Superdog', img: 'Superdog.png', side: 'right' },
-      Batdog: { name: 'Batdog', img: 'Batdog.png', side: 'right' },
-      Catmeow: { name: 'Catmeow', img: 'Catmeow.png', side: 'right' },
-      Boltdog: { name: 'Boltdog', img: 'Boltdog.png', side: 'left' }
+      Superdog: { name: 'Superdog', img: 'Superdog.png', side: 'right', flies: true },
+      Catmeow: { name: 'Catmeow', img: 'Catmeow.png', side: 'right', flies: true },
+      Batdog: { name: 'Batdog', img: 'Batdog.png', side: 'right', flies: false },
+      Boltdog: { name: 'Boltdog', img: 'Boltdog.png', side: 'left', flies: false }
     };
     let activeRoomPet = null;
 
@@ -1744,7 +1764,8 @@
       const petSlot = planetHeroesLineup.querySelector('.pet-hero-slot');
       const petDrop = document.getElementById('pet-remove-dropdown');
       if (!petSlot || !activeRoomPet) return;
-      const offsetPct = activeRoomPet.side === 'left' ? -4.8 : 4.8;
+      // Boltdog -> left side in front of feet; Superdog/Batdog/Catmeow -> right side
+      const offsetPct = activeRoomPet.side === 'left' ? -4.2 : 4.2;
       const petPct = slotCenterPct + offsetPct;
       petSlot.style.left = `${petPct}%`;
       if (petDrop) petDrop.style.left = `${petPct}%`;
@@ -1759,11 +1780,11 @@
       if (!activeRoomPet) return;
 
       const petSlot = document.createElement('div');
-      petSlot.className = 'pet-hero-slot';
+      petSlot.className = activeRoomPet.flies ? 'pet-hero-slot flying-pet' : 'pet-hero-slot';
       petSlot.dataset.petName = activeRoomPet.name;
       petSlot.style.setProperty('--char-scale', getActiveScaleValue());
 
-      const offsetPct = activeRoomPet.side === 'left' ? -4.8 : 4.8;
+      const offsetPct = activeRoomPet.side === 'left' ? -4.2 : 4.2;
       const petPct = slotCenterPct + offsetPct;
       petSlot.style.left = `${petPct}%`;
 
