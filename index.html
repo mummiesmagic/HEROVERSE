@@ -804,12 +804,12 @@
       </div>
     </div>
 
-    <!-- Screen 3: Character Layout Carousel (9 Characters) -->
+    <!-- Screen 3: Character Layout Carousel (8 Characters) -->
     <div id="create-account-page" class="screen">
       <div id="char-stage">
         <div class="char-top-bar">
           <button class="mini-pill-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
-          <div id="char-counter-badge" class="char-name-badge">JOHNY (1 / 9)</div>
+          <div id="char-counter-badge" class="char-name-badge">JOHNY (1 / 8)</div>
         </div>
 
         <img id="char-layout-img" src="Johny_lay.png" alt="Character Layout" />
@@ -892,7 +892,7 @@
     }
 
     // ==============================================
-    // 9 CHARACTERS LIST + SPECIAL DROPDOWN VARIANTS
+    // 8 CHARACTERS LIST + SPECIAL DROPDOWN VARIANTS
     // ==============================================
     const characters = [
       {
@@ -912,12 +912,6 @@
         layout: 'Sylvia_lay.png',
         avatar: 'Sylvia.png',
         greeting: 'Hello! Main Sylvia hu. Left ya right double tap karo, main uchal kar wahan aa jaungi!'
-      },
-      {
-        name: 'Nix',
-        layout: 'Nix_lay.png',
-        avatar: 'Nix.png',
-        greeting: 'Yo! Main Nix hu. Ready to leap across the planet in HERO VERSE!'
       },
       {
         name: 'Jason',
@@ -964,7 +958,6 @@
     let activeAvatarSrc = characters[0].avatar;
     const cleanedCache = {};
 
-    // Automatic Black-Box Background Remover (flood-fill from outer edges)
     function loadCleanCharacterSrc(src, callback) {
       if (cleanedCache[src]) {
         callback(cleanedCache[src]);
