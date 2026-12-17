@@ -377,7 +377,7 @@
     }
 
     /* ======================================== */
-    /* SCREEN 4: CHATROOM + SIDE DRAWER MENU    */
+    /* SCREEN 4: CHATROOM + ROB BOT + DRAWER    */
     /* ======================================== */
     #chat-window-page {
       background: #070514;
@@ -453,6 +453,17 @@
       align-items: center;
       gap: 7px;
       pointer-events: auto;
+    }
+
+    .chat-target-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.75);
+      color: #bae6fd;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* Portrait Side Drawer Menu */
@@ -635,7 +646,7 @@
       z-index: 14;
       flex: 1;
       width: 100%;
-      max-height: 34%;
+      max-height: 36%;
       overflow-y: auto;
       padding: 6px 12px;
       display: flex;
@@ -648,10 +659,11 @@
       display: flex;
       align-items: flex-end;
       gap: 7px;
-      max-width: 84%;
+      max-width: 88%;
     }
 
-    .msg-row.hero-msg {
+    .msg-row.hero-msg,
+    .msg-row.bot-msg {
       align-self: flex-start;
     }
 
@@ -661,33 +673,58 @@
     }
 
     .msg-mini-avatar {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       object-fit: contain;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(250, 204, 21, 0.75);
       flex-shrink: 0;
     }
 
+    .bot-msg .msg-mini-avatar {
+      border-color: rgba(56, 189, 248, 0.9);
+      background: rgba(12, 74, 110, 0.85);
+    }
+
     .msg-bubble {
-      padding: 7px 11px;
+      padding: 8px 12px;
       border-radius: 14px;
       font-size: 12.5px;
-      line-height: 1.35;
+      line-height: 1.4;
       word-break: break-word;
       backdrop-filter: blur(6px);
     }
 
     .hero-msg .msg-bubble {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.3);
       color: #f8fafc;
       border-bottom-left-radius: 4px;
     }
 
+    .bot-msg .msg-bubble {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+    }
+
+    .bot-qa-q {
+      display: block;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 3px;
+    }
+
+    .bot-qa-a {
+      display: block;
+      color: #f8fafc;
+    }
+
     .user-msg .msg-bubble {
-      background: rgba(2, 132, 199, 0.86);
+      background: rgba(2, 132, 199, 0.88);
       color: #ffffff;
       border-bottom-right-radius: 4px;
     }
@@ -714,6 +751,11 @@
       z-index: 8;
       cursor: pointer;
       pointer-events: auto;
+    }
+
+    .planet-hero-slot.rob-bot-slot {
+      left: 16%;
+      z-index: 9;
     }
 
     .ground-shadow {
@@ -994,12 +1036,13 @@
       </div>
     </div>
 
-    <!-- Screen 4: Chatroom with 3-Line Side Drawer Menu & Planet Size -->
+    <!-- Screen 4: Chatroom with Rob_Bot.png + 3-Line Side Drawer Menu -->
     <div id="chat-window-page" class="screen">
       <div id="planet-stage">
         <div class="planet-top-bar">
           <button id="hamburger-menu-btn" class="hamburger-btn" type="button" aria-label="Menu" onclick="openSideDrawer(event)">&#9776;</button>
           <div class="planet-top-actions">
+            <button id="chat-target-toggle" class="chat-target-pill" type="button" onclick="toggleChatTarget()">Chat: Rob Bot</button>
             <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
           </div>
         </div>
@@ -1100,7 +1143,7 @@
         <div id="pose-dropdown" onclick="event.stopPropagation()"></div>
 
         <form class="chat-input-bar" onsubmit="sendMessage(event)">
-          <input id="chat-input" type="text" placeholder="Message..." autocomplete="off" />
+          <input id="chat-input" type="text" placeholder="Ask Rob Bot in English..." autocomplete="off" />
           <button id="send-btn" type="submit">Send</button>
         </form>
       </div>
@@ -1123,6 +1166,62 @@
     const planetStage = document.getElementById('planet-stage');
     const planetWorld = document.getElementById('planet-world');
     const planetHeroesLineup = document.getElementById('planet-heroes-lineup');
+
+    // ==============================================
+    // ROB BOT CONFIG & 8 ACCURATE Q&A PAIRS
+    // ==============================================
+    const ROB_BOT_FILE = 'Rob_Bot.png';
+    const ROB_BOT_NAME = 'Rob Bot';
+    const robBotQA = [
+      {
+        q: 'What is Hero Verse ?',
+        a: 'Hero Verse is a unique social chat and play app , where users can chat , play mini games , interact with other users , a unique world. Thanks for your cooperation'
+      },
+      {
+        q: 'How to use send private messages ?',
+        a: 'Click 3 dot menu line, after that click on Private messages , click search button, search the user whom you want to text , then click on its username , beside their username you can see  \'Send Private message" button. Thanks for your cooperation'
+      },
+      {
+        q: 'How can I move my Character?',
+        a: 'Swipe the screen with fingers , select users characters and type your messages. Thanks for your cooperation'
+      },
+      {
+        q: 'How to change Hero or character?',
+        a: 'On every chatroom there top on screen have a option "Change Hero" , click on that button and you can select any base characters from our menu. Thanks for your cooperation'
+      },
+      {
+        q: 'How to visit my profile ?',
+        a: 'Click on top 3 dot lines , thej click on Profile. There you can edit. Make a beautiful profile for your friends. Thanks for your cooperation'
+      },
+      {
+        q: 'How to get a pet?',
+        a: 'Click on top 3 dot lines , then click on pets option. There you can see many pets . Choose from there and give them your love. Thanks for your cooperation'
+      },
+      {
+        q: 'What is Auras?',
+        a: 'Auras are every characters background Soul , which makes you feel royal. Thanks for your cooperation'
+      },
+      {
+        q: 'What\'s are in the Shop?',
+        a: 'In the shop there you can get costumes , pets , Chests , Gifts cars. Thanks for your cooperation'
+      }
+    ];
+
+    let robBotCleanAvatar = '';
+    let autoBotIndex = 0;
+    let autoBotTimer = null;
+    let chatTargetIsBot = true;
+
+    function resolveRobBotAvatar(callback) {
+      if (robBotCleanAvatar) {
+        callback(robBotCleanAvatar);
+        return;
+      }
+      loadCleanCharacterSrc(ROB_BOT_FILE, (cleanSrc) => {
+        robBotCleanAvatar = cleanSrc;
+        callback(robBotCleanAvatar);
+      });
+    }
 
     function openScreen(targetId) {
       document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
@@ -1282,7 +1381,7 @@
 
     function loadCleanCharacterSrc(src, callback) {
       if (cleanedCache[src]) {
-        callback(cleanedCache[src]);
+        callback(cleanedCache[src], true);
         return;
       }
       const img = new Image();
@@ -1308,7 +1407,7 @@
 
           if (!hasBlackBg) {
             cleanedCache[src] = src;
-            callback(src);
+            callback(src, true);
             return;
           }
 
@@ -1326,9 +1425,6 @@
 
           for (let x = 0; x < w; x++) {
             pushIfBlack(x, 0);
-            pushIfDarkBottom(x);
-          }
-          function pushIfDarkBottom(x) {
             pushIfBlack(x, h - 1);
           }
           for (let y = 0; y < h; y++) {
@@ -1352,12 +1448,12 @@
           ctx.putImageData(imgData, 0, 0);
           const cleanUrl = c.toDataURL('image/png');
           cleanedCache[src] = cleanUrl;
-          callback(cleanUrl);
+          callback(cleanUrl, true);
         } catch (err) {
-          callback(src);
+          callback(src, true);
         }
       };
-      img.onerror = () => callback(src);
+      img.onerror = () => callback(src, false);
       img.src = src;
     }
 
@@ -1367,6 +1463,18 @@
     const missingCharFile = document.getElementById('missing-char-file');
     const charCounterBadge = document.getElementById('char-counter-badge');
     const poseDropdown = document.getElementById('pose-dropdown');
+    const chatTargetToggle = document.getElementById('chat-target-toggle');
+
+    function updateChatTargetLabel() {
+      chatTargetToggle.textContent = chatTargetIsBot
+        ? `Chat: ${ROB_BOT_NAME}`
+        : `Chat: ${selectedCharacter.name}`;
+    }
+
+    function toggleChatTarget() {
+      chatTargetIsBot = !chatTargetIsBot;
+      updateChatTargetLabel();
+    }
 
     function renderCharacterCarousel() {
       const item = characters[currentCharIndex];
@@ -1403,7 +1511,7 @@
     }
 
     // ==============================================
-    // CHATROOM PANNING, SOLO RETURN & MULTIPLAYER PAN
+    // CHATROOM PANNING, ROB BOT & 5s AUTO Q&A
     // ==============================================
     let worldPanX = 0;
     let isDraggingWorld = false;
@@ -1518,7 +1626,7 @@
     function applyVariantImageToRoom(variantImg) {
       loadCleanCharacterSrc(variantImg, (cleanSrc) => {
         activeAvatarSrc = cleanSrc;
-        const slotEl = planetHeroesLineup.querySelector('.planet-hero-slot');
+        const slotEl = planetHeroesLineup.querySelector(`.planet-hero-slot[data-char-name="${selectedCharacter.name}"]`);
         if (slotEl) {
           const heroImg = slotEl.querySelector('.slot-hero-img');
           if (heroImg) {
@@ -1527,7 +1635,7 @@
             heroImg.src = cleanSrc;
           }
         }
-        document.querySelectorAll('#chat-messages .msg-mini-avatar').forEach(av => {
+        document.querySelectorAll(`#chat-messages .msg-row.hero-msg .msg-mini-avatar`).forEach(av => {
           av.src = cleanSrc;
         });
       });
@@ -1535,15 +1643,50 @@
 
     function buildPlanetHeroesLineup() {
       planetHeroesLineup.innerHTML = '';
-      const total = roomParticipants.length;
       const scaleVal = planetSizeScales[currentPlanetSize] || 1;
 
+      const botSlot = document.createElement('div');
+      botSlot.className = 'planet-hero-slot rob-bot-slot';
+      botSlot.dataset.charName = ROB_BOT_NAME;
+      botSlot.style.setProperty('--char-scale', scaleVal);
+
+      const botShadow = document.createElement('div');
+      botShadow.className = 'ground-shadow';
+
+      const botImg = document.createElement('img');
+      botImg.className = 'slot-hero-img';
+      botImg.alt = ROB_BOT_NAME;
+      resolveRobBotAvatar((botSrc) => {
+        botImg.src = botSrc;
+      });
+
+      let botLastTap = 0;
+      botSlot.addEventListener('click', (e) => {
+        if (totalDragDist > 8) return;
+        e.stopPropagation();
+        closeSideDrawer();
+        closePoseDropdown();
+        chatTargetIsBot = true;
+        updateChatTargetLabel();
+
+        const now = Date.now();
+        if (now - botLastTap < 320) {
+          triggerSlotJump(botSlot);
+        }
+        botLastTap = now;
+      });
+
+      botSlot.appendChild(botShadow);
+      botSlot.appendChild(botImg);
+      planetHeroesLineup.appendChild(botSlot);
+
+      const total = roomParticipants.length;
       roomParticipants.forEach((charItem, idx) => {
         const slot = document.createElement('div');
         slot.className = 'planet-hero-slot';
         slot.dataset.charName = charItem.name;
         slot.style.setProperty('--char-scale', scaleVal);
-        const initialPct = total === 1 ? slotCenterPct : 18 + (idx / (total - 1)) * 64;
+        const initialPct = total === 1 ? slotCenterPct : 34 + (idx / (total - 1)) * 52;
         if (idx === 0) slotCenterPct = initialPct;
         slot.style.left = `${initialPct}%`;
 
@@ -1565,6 +1708,8 @@
           if (totalDragDist > 8) return;
           e.stopPropagation();
           closeSideDrawer();
+          chatTargetIsBot = false;
+          updateChatTargetLabel();
 
           const now = Date.now();
           const isDoubleTap = (now - lastTap) < 320;
@@ -1646,7 +1791,7 @@
         closePoseDropdown();
         const worldRect = planetWorld.getBoundingClientRect();
         const targetPct = ((clientX - worldRect.left) / worldRect.width) * 100;
-        const primarySlot = planetHeroesLineup.querySelector('.planet-hero-slot');
+        const primarySlot = planetHeroesLineup.querySelector('.planet-hero-slot:not(.rob-bot-slot)');
         leapSlotToWorldPercent(primarySlot, targetPct);
         lastScreenDoubleTap = 0;
       } else {
@@ -1676,10 +1821,8 @@
       if (totalDragDist <= 8 && typeof clientX === 'number') {
         handleScreenDoubleTap(clientX);
       } else if (isSoloInRoom()) {
-        // Solo in room: screen returns to user's character
         smoothReturnToSoloCharacter();
       }
-      // When other characters are present in room, stay where user panned
     }
 
     planetStage.addEventListener('touchstart', (e) => {
@@ -1719,11 +1862,87 @@
     window.addEventListener('mousemove', (e) => movePan(e.clientX));
     window.addEventListener('mouseup', (e) => endPan(e.clientX));
 
+    function normalizeQuestionKey(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function findRobBotAnswer(questionText) {
+      const norm = normalizeQuestionKey(questionText);
+      const matchers = [
+        { idx: 0, keys: ['what is hero verse', 'hero verse'] },
+        { idx: 1, keys: ['how to use send private messages', 'send private messages', 'private messages'] },
+        { idx: 2, keys: ['how can i move my character', 'move my character', 'move character'] },
+        { idx: 3, keys: ['how to change hero or character', 'change hero', 'change character'] },
+        { idx: 4, keys: ['how to visit my profile', 'visit my profile', 'my profile', 'profile'] },
+        { idx: 5, keys: ['how to get a pet', 'get a pet', 'pet'] },
+        { idx: 6, keys: ['what is auras', 'auras', 'aura'] },
+        { idx: 7, keys: ['what s are in the shop', 'whats are in the shop', 'what is in the shop', 'in the shop', 'shop'] }
+      ];
+
+      for (const m of matchers) {
+        if (m.keys.some(k => norm.includes(k))) {
+          return robBotQA[m.idx];
+        }
+      }
+      return null;
+    }
+
+    function appendRobBotQABubble(questionStr, answerStr) {
+      const chatBox = document.getElementById('chat-messages');
+      const row = document.createElement('div');
+      row.className = 'msg-row bot-msg';
+
+      const img = document.createElement('img');
+      img.className = 'msg-mini-avatar';
+      img.alt = ROB_BOT_NAME;
+      resolveRobBotAvatar((botSrc) => {
+        img.src = botSrc;
+      });
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+
+      const qSpan = document.createElement('span');
+      qSpan.className = 'bot-qa-q';
+      qSpan.textContent = `Q: ${questionStr}`;
+
+      const aSpan = document.createElement('span');
+      aSpan.className = 'bot-qa-a';
+      aSpan.textContent = `A: ${answerStr}`;
+
+      bubble.appendChild(qSpan);
+      bubble.appendChild(aSpan);
+      row.appendChild(img);
+      row.appendChild(bubble);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const botSlot = planetHeroesLineup.querySelector('.rob-bot-slot');
+      triggerSlotJump(botSlot);
+    }
+
+    function startAutoRobBotLoop() {
+      if (autoBotTimer) clearInterval(autoBotTimer);
+      const pushNextQA = () => {
+        const pair = robBotQA[autoBotIndex % robBotQA.length];
+        appendRobBotQABubble(pair.q, pair.a);
+        autoBotIndex = (autoBotIndex + 1) % robBotQA.length;
+      };
+      pushNextQA();
+      autoBotTimer = setInterval(pushNextQA, 5000);
+    }
+
     function confirmCharacterSelection() {
       selectedCharacter = characters[currentCharIndex];
       activeAvatarSrc = selectedCharacter.avatar;
       roomParticipants = [{ ...selectedCharacter, isSelf: true }];
       slotCenterPct = 50;
+      chatTargetIsBot = true;
+      updateChatTargetLabel();
 
       loadCleanCharacterSrc(selectedCharacter.avatar, (cleanSrc) => {
         activeAvatarSrc = cleanSrc;
@@ -1731,6 +1950,7 @@
         const chatBox = document.getElementById('chat-messages');
         chatBox.innerHTML = '';
         appendHeroMessage(selectedCharacter.greeting);
+        startAutoRobBotLoop();
       });
 
       buildPlanetHeroesLineup();
@@ -1781,12 +2001,25 @@
       appendUserMessage(text);
       input.value = '';
 
-      const activeSlot = document.querySelector(`.planet-hero-slot[data-char-name="${selectedCharacter.name}"]`);
-      triggerSlotJump(activeSlot);
-
-      setTimeout(() => {
-        appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
-      }, 450);
+      if (chatTargetIsBot) {
+        const matched = findRobBotAnswer(text);
+        setTimeout(() => {
+          if (matched) {
+            appendRobBotQABubble(text, matched.a);
+          } else {
+            appendRobBotQABubble(
+              text,
+              'Please ask about Hero Verse features like What is Hero Verse ?, How to use send private messages ?, How can I move my Character?, How to change Hero or character?, How to visit my profile ?, How to get a pet?, What is Auras?, or What\'s are in the Shop?. Thanks for your cooperation'
+            );
+          }
+        }, 350);
+      } else {
+        const activeSlot = document.querySelector(`.planet-hero-slot[data-char-name="${selectedCharacter.name}"]`);
+        triggerSlotJump(activeSlot);
+        setTimeout(() => {
+          appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
+        }, 450);
+      }
     }
 
     renderCharacterCarousel();
