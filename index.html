@@ -662,23 +662,24 @@
       animation: shadowShrink 0.48s cubic-bezier(0.22, 0.85, 0.36, 1);
     }
 
-    /* Special Character Front/Back Dropdown */
+    /* Special Character Front/Back Dropdown (direct child of #planet-stage so pan/drag never blocks clicks) */
     #pose-dropdown {
       display: none;
       position: absolute;
-      bottom: 170px;
+      top: 50%;
       left: 50%;
-      transform: translateX(-50%);
-      min-width: 175px;
+      transform: translate(-50%, -50%);
+      min-width: 190px;
       background: rgba(15, 23, 42, 0.98);
-      border: 1.5px solid rgba(250, 204, 21, 0.95);
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+      border: 2px solid rgba(250, 204, 21, 0.95);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9);
       backdrop-filter: blur(8px);
-      z-index: 50;
+      z-index: 999;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
+      pointer-events: auto;
       touch-action: manipulation;
     }
 
@@ -688,31 +689,32 @@
 
     .pose-option-btn {
       width: 100%;
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
       color: #f8fafc;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      pointer-events: auto;
       touch-action: manipulation;
     }
 
     .pose-option-btn:hover,
     .pose-option-btn.active {
-      background: rgba(250, 204, 21, 0.25);
+      background: rgba(250, 204, 21, 0.28);
       border-color: rgba(250, 204, 21, 0.95);
       color: #fde047;
     }
 
     .pose-thumb {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       object-fit: contain;
       border-radius: 6px;
       background: rgba(30, 41, 59, 0.85);
@@ -916,7 +918,6 @@
             <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
             <button id="settings-btn" class="icon-circle-btn" type="button" aria-label="Settings" onclick="toggleSettingsMenu(event)">&#9881;</button>
 
-            <!-- Settings Menu -> Planet Size Dropdown -->
             <div id="settings-menu" onclick="event.stopPropagation()">
               <button id="planet-size-toggle" class="settings-item-btn" type="button" onclick="togglePlanetSizeSubmenu()">
                 <span>Planet Size</span>
@@ -960,8 +961,10 @@
           />
           <canvas id="planet-canvas"></canvas>
           <div id="planet-heroes-lineup"></div>
-          <div id="pose-dropdown" onclick="event.stopPropagation()"></div>
         </div>
+
+        <!-- Pose Dropdown placed directly inside #planet-stage above everything -->
+        <div id="pose-dropdown" onclick="event.stopPropagation()"></div>
 
         <form class="chat-input-bar" onsubmit="sendMessage(event)">
           <input id="chat-input" type="text" placeholder="Message..." autocomplete="off" />
@@ -1124,7 +1127,6 @@
     const cleanedCache = {};
 
     function loadCleanCharacterSrc(src, callback) {
-      // Keep variant front/back PNGs untouched so nothing gets erased
       if (/_front\.png$/i.test(src) || /_back\.png$/i.test(src)) {
         callback(src);
         return;
@@ -1301,7 +1303,6 @@
         slotCenterPct = startPct + dxPct * ease;
         slotEl.style.left = `${slotCenterPct}%`;
         slotEl.style.bottom = `${arcLiftPx}px`;
-        poseDropdown.style.left = `${slotCenterPct}%`;
 
         if (t < 1) {
           leapAnimFrame = requestAnimationFrame(step);
@@ -1309,7 +1310,6 @@
           slotCenterPct = clampedPct;
           slotEl.style.left = `${slotCenterPct}%`;
           slotEl.style.bottom = '0px';
-          poseDropdown.style.left = `${slotCenterPct}%`;
           triggerSlotJump(slotEl);
         }
       }
@@ -1319,7 +1319,7 @@
 
     function applyVariantImageToRoom(variantImg) {
       activeAvatarSrc = variantImg;
-      const slotEl = planetHeroesLineup.querySelector(`[data-char-name="${selectedCharacter.name}"]`);
+      const slotEl = planetHeroesLineup.querySelector('.planet-hero-slot');
       if (slotEl) {
         const heroImg = slotEl.querySelector('.slot-hero-img');
         if (heroImg) {
@@ -1377,7 +1377,7 @@
           } else if (charItem.variants && charItem.variants.length > 0) {
             clearTimeout(tapTimer);
             tapTimer = setTimeout(() => {
-              openPoseDropdownForSlot(slot, charItem);
+              openPoseDropdownForSlot(charItem);
             }, 120);
           }
         });
@@ -1397,7 +1397,7 @@
       }
     };
 
-    function openPoseDropdownForSlot(slotEl, character) {
+    function openPoseDropdownForSlot(character) {
       poseDropdown.innerHTML = '';
       character.variants.forEach((variant) => {
         const btn = document.createElement('button');
@@ -1418,21 +1418,18 @@
         btn.appendChild(thumb);
         btn.appendChild(label);
 
-        let handled = false;
-        const pickPose = (ev) => {
+        const selectThisPose = (ev) => {
+          ev.preventDefault();
           ev.stopPropagation();
-          if (handled) return;
-          handled = true;
           applyVariantImageToRoom(variant.img);
           closePoseDropdown();
-          setTimeout(() => { handled = false; }, 250);
         };
 
-        btn.addEventListener('click', pickPose);
+        btn.addEventListener('touchend', selectThisPose, { passive: false });
+        btn.addEventListener('click', selectThisPose);
         poseDropdown.appendChild(btn);
       });
 
-      poseDropdown.style.left = `${slotCenterPct}%`;
       poseDropdown.classList.add('open');
     }
 
@@ -1496,6 +1493,7 @@
     }, { passive: true });
 
     planetStage.addEventListener('touchend', (e) => {
+      if (e.target.closest('#pose-dropdown')) return;
       const tx = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : undefined;
       endPan(tx);
     });
