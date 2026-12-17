@@ -810,10 +810,10 @@
       z-index: 10;
     }
 
-    /* Grounded pets flush against bottom: 0px ground line in front of character feet */
+    /* Flying pets (Superdog & Catmeow) on right side */
     .pet-hero-slot {
       --char-scale: 1;
-      --pet-lift: 0px;
+      --pet-lift: 22px;
       position: absolute;
       bottom: 0px;
       transform: translateX(-50%);
@@ -825,11 +825,7 @@
       pointer-events: auto;
     }
 
-    .pet-hero-slot.flying-pet {
-      --pet-lift: 22px;
-    }
-
-    .pet-hero-slot.flying-pet .pet-hero-img {
+    .pet-hero-slot .pet-hero-img {
       animation: petHoverFloat 1.8s ease-in-out infinite alternate;
     }
 
@@ -837,14 +833,10 @@
       position: absolute;
       bottom: 0px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) scale(0.84);
       width: calc(56px * var(--char-scale));
       height: 9px;
-    }
-
-    .pet-hero-slot.flying-pet .ground-shadow {
       opacity: 0.42;
-      transform: translateX(-50%) scale(0.84);
     }
 
     .pet-hero-img {
@@ -1218,7 +1210,7 @@
             <span>›</span>
           </button>
 
-          <!-- Pets Option with 4 Dropdown Pets -->
+          <!-- Pets Option with Available Pets -->
           <button id="drawer-pets-btn" class="drawer-item-btn" type="button" onclick="toggleDrawerPets()">
             <span>Pets</span>
             <span>▾</span>
@@ -1237,20 +1229,6 @@
                 <span>Catmeow</span>
               </span>
               <span>Fly Right</span>
-            </button>
-            <button class="pet-choice-btn" data-pet="Batdog" type="button" onclick="selectPetForRoom('Batdog')">
-              <span class="pet-choice-left">
-                <img class="pet-choice-thumb" src="Batdog.png" alt="Batdog" />
-                <span>Batdog</span>
-              </span>
-              <span>Foot Right</span>
-            </button>
-            <button class="pet-choice-btn" data-pet="Boltdog" type="button" onclick="selectPetForRoom('Boltdog')">
-              <span class="pet-choice-left">
-                <img class="pet-choice-thumb" src="Boltdog.png" alt="Boltdog" />
-                <span>Boltdog</span>
-              </span>
-              <span>Foot Center</span>
             </button>
           </div>
 
@@ -1433,9 +1411,7 @@
 
     const petCatalog = {
       Superdog: { name: 'Superdog', img: 'Superdog.png', side: 'right', flies: true },
-      Catmeow: { name: 'Catmeow', img: 'Catmeow.png', side: 'right', flies: true },
-      Batdog: { name: 'Batdog', img: 'Batdog.png', side: 'right', flies: false },
-      Boltdog: { name: 'Boltdog', img: 'Boltdog.png', side: 'center', flies: false }
+      Catmeow: { name: 'Catmeow', img: 'Catmeow.png', side: 'right', flies: true }
     };
     let activeRoomPet = null;
 
@@ -1760,11 +1736,7 @@
       }
     }
 
-    function getPetOffsetPercent(petObj) {
-      if (!petObj) return 3.6;
-      // Boltdog -> at character feet center; Batdog -> at character right foot; Superdog/Catmeow -> fly right
-      if (petObj.name === 'Boltdog') return 0.2;
-      if (petObj.name === 'Batdog') return 3.6;
+    function getPetOffsetPercent() {
       return 7.2;
     }
 
@@ -1772,7 +1744,7 @@
       const petSlot = planetHeroesLineup.querySelector('.pet-hero-slot');
       const petDrop = document.getElementById('pet-remove-dropdown');
       if (!petSlot || !activeRoomPet) return;
-      const petPct = slotCenterPct + getPetOffsetPercent(activeRoomPet);
+      const petPct = slotCenterPct + getPetOffsetPercent();
       petSlot.style.left = `${petPct}%`;
       if (petDrop) petDrop.style.left = `${petPct}%`;
     }
@@ -1786,11 +1758,11 @@
       if (!activeRoomPet) return;
 
       const petSlot = document.createElement('div');
-      petSlot.className = activeRoomPet.flies ? 'pet-hero-slot flying-pet' : 'pet-hero-slot';
+      petSlot.className = 'pet-hero-slot';
       petSlot.dataset.petName = activeRoomPet.name;
       petSlot.style.setProperty('--char-scale', getActiveScaleValue());
 
-      const petPct = slotCenterPct + getPetOffsetPercent(activeRoomPet);
+      const petPct = slotCenterPct + getPetOffsetPercent();
       petSlot.style.left = `${petPct}%`;
 
       const shadow = document.createElement('div');
