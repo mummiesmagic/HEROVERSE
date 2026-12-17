@@ -400,7 +400,6 @@
       touch-action: none;
     }
 
-    /* Extended pannable world with extra space on both left and right */
     #planet-world {
       position: absolute;
       top: 0;
@@ -744,6 +743,7 @@
 
     .planet-hero-slot {
       --char-scale: 1;
+      --slot-z: 10;
       position: absolute;
       bottom: 0px;
       left: 50%;
@@ -754,23 +754,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      z-index: 9;
+      z-index: var(--slot-z);
       cursor: pointer;
       pointer-events: auto;
     }
 
-    /* Rob Bot on left side; user's own character always renders in front */
     .planet-hero-slot.rob-bot-slot {
-      left: 34%;
-      z-index: 9;
-    }
-
-    .planet-hero-slot.user-hero-slot {
-      z-index: 12;
-    }
-
-    .planet-hero-slot.other-user-slot {
-      z-index: 10;
+      left: 43%;
     }
 
     .ground-shadow {
@@ -1533,16 +1523,30 @@
     }
 
     // ==============================================
-    // CHATROOM PANNING, FRONT/BACK DEPTH & 4s Q&A
+    // CHATROOM PANNING, JUMP & SWIPE DEPTH SWAP
     // ==============================================
     let worldPanX = 0;
     let isDraggingWorld = false;
     let dragStartX = 0;
     let dragStartPan = 0;
     let totalDragDist = 0;
-    let slotCenterPct = 56;
+    let slotCenterPct = 52;
     let leapAnimFrame = null;
     let returnAnimFrame = null;
+    let userInFrontOfOther = true;
+
+    function applyCharacterDepthOrder() {
+      const userSlot = planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot');
+      const otherSlots = planetHeroesLineup.querySelectorAll('.planet-hero-slot.other-user-slot, .planet-hero-slot.rob-bot-slot');
+
+      if (userInFrontOfOther) {
+        if (userSlot) userSlot.style.setProperty('--slot-z', '16');
+        otherSlots.forEach(s => s.style.setProperty('--slot-z', '10'));
+      } else {
+        if (userSlot) userSlot.style.setProperty('--slot-z', '10');
+        otherSlots.forEach(s => s.style.setProperty('--slot-z', '16'));
+      }
+    }
 
     function isSoloInRoom() {
       return roomParticipants.length <= 1;
@@ -1551,9 +1555,8 @@
     function getPanBounds() {
       const stageW = planetStage.clientWidth || 360;
       const worldW = planetWorld.clientWidth || stageW * 3.2;
-      // Allow panning left past Rob Bot and right across room characters
-      const maxPan = stageW * 0.42;
-      const minPan = Math.min(-stageW * 0.35, stageW - worldW - stageW * 0.42);
+      const maxPan = stageW * 0.45;
+      const minPan = Math.min(-stageW * 0.4, stageW - worldW - stageW * 0.45);
       return { minPan, maxPan };
     }
 
@@ -1562,7 +1565,7 @@
       const worldW = planetWorld.clientWidth || stageW * 3.2;
       const worldLeftOffset = planetWorld.offsetLeft || (-stageW * 0.65);
       const charCenterOnScreen = worldLeftOffset + (pct / 100) * worldW;
-      const rawPan = (stageW * 0.52) - charCenterOnScreen;
+      const rawPan = (stageW * 0.54) - charCenterOnScreen;
       const { minPan, maxPan } = getPanBounds();
       return Math.max(minPan, Math.min(maxPan, rawPan));
     }
@@ -1612,9 +1615,9 @@
       setTimeout(() => slotEl.classList.remove('jumping'), 500);
     }
 
-    function leapSlotToWorldPercent(slotEl, targetPct) {
+    function leapSlotToWorldPercent(slotEl, targetPct, shouldReturnSolo = true) {
       if (!slotEl) return;
-      const clampedPct = Math.max(44, Math.min(88, targetPct));
+      const clampedPct = Math.max(38, Math.min(88, targetPct));
       const startPct = slotCenterPct;
       const dxPct = clampedPct - startPct;
       const duration = 420;
@@ -1643,7 +1646,7 @@
           slotEl.style.left = `${slotCenterPct}%`;
           slotEl.style.bottom = '0px';
           triggerSlotJump(slotEl);
-          if (isSoloInRoom()) {
+          if (isSoloInRoom() && shouldReturnSolo) {
             smoothReturnToSoloCharacter();
           }
         }
@@ -1674,7 +1677,7 @@
       planetHeroesLineup.innerHTML = '';
       const scaleVal = getActiveScaleValue();
 
-      // 1) Rob Bot on left side (behind user character when overlapping)
+      // 1) Rob Bot on left side
       const botSlot = document.createElement('div');
       botSlot.className = 'planet-hero-slot rob-bot-slot';
       botSlot.dataset.charName = ROB_BOT_NAME;
@@ -1710,7 +1713,7 @@
       botSlot.appendChild(botImg);
       planetHeroesLineup.appendChild(botSlot);
 
-      // 2) User & Room Characters spaced clearly so each character is visible on swipe
+      // 2) User & Room Characters
       const total = roomParticipants.length;
       roomParticipants.forEach((charItem, idx) => {
         const isSelfSlot = charItem.name === selectedCharacter.name && idx === 0;
@@ -1723,7 +1726,7 @@
 
         const initialPct = total === 1
           ? slotCenterPct
-          : 56 + (idx / Math.max(1, total - 1)) * 28;
+          : 52 + (idx / Math.max(1, total - 1)) * 28;
         if (isSelfSlot) slotCenterPct = initialPct;
         slot.style.left = `${initialPct}%`;
 
@@ -1769,6 +1772,7 @@
         planetHeroesLineup.appendChild(slot);
       });
 
+      applyCharacterDepthOrder();
       applyCharacterScaleToSlots();
     }
 
@@ -1831,7 +1835,7 @@
         const worldRect = planetWorld.getBoundingClientRect();
         const targetPct = ((clientX - worldRect.left) / worldRect.width) * 100;
         const primarySlot = planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot');
-        leapSlotToWorldPercent(primarySlot, targetPct);
+        leapSlotToWorldPercent(primarySlot, targetPct, true);
         lastScreenDoubleTap = 0;
       } else {
         lastScreenDoubleTap = now;
@@ -1857,7 +1861,16 @@
     function endPan(clientX) {
       if (!isDraggingWorld) return;
       isDraggingWorld = false;
-      if (totalDragDist <= 8 && typeof clientX === 'number') {
+
+      if (totalDragDist > 16) {
+        // Alternate front/back overlap between user's character and other characters on left/right swipe
+        userInFrontOfOther = !userInFrontOfOther;
+        applyCharacterDepthOrder();
+
+        const userSlot = planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot');
+        const nextPct = slotCenterPct + (worldPanX > dragStartPan ? -7 : 7);
+        leapSlotToWorldPercent(userSlot, nextPct, isSoloInRoom());
+      } else if (totalDragDist <= 8 && typeof clientX === 'number') {
         handleScreenDoubleTap(clientX);
       } else if (isSoloInRoom()) {
         smoothReturnToSoloCharacter();
@@ -1999,7 +2012,8 @@
       selectedCharacter = characters[currentCharIndex];
       activeAvatarSrc = selectedCharacter.avatar;
       roomParticipants = [{ ...selectedCharacter, isSelf: true }];
-      slotCenterPct = 56;
+      slotCenterPct = 52;
+      userInFrontOfOther = true;
       chatTargetIsBot = true;
       updateChatTargetLabel();
 
