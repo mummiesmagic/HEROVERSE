@@ -46,18 +46,15 @@
       left: 0;
       width: 100%;
       height: 100%;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.65s ease-in-out, transform 0.65s ease-in-out;
-      display: flex;
+      display: none;
       justify-content: center;
       align-items: center;
+      transition: opacity 0.45s ease-in-out, transform 0.45s ease-in-out;
     }
 
     .screen.active {
+      display: flex;
       opacity: 1;
-      visibility: visible;
       pointer-events: auto;
       z-index: 5;
     }
@@ -98,7 +95,7 @@
       transform: translateX(-50%);
       padding: 10px 24px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       border: 1.5px solid rgba(56, 189, 248, 0.9);
       color: #ffffff;
       font-size: 14px;
@@ -120,12 +117,7 @@
     /* SCREEN 2: SPLIT2      */
     /* ===================== */
     #login-screen {
-      transform: scale(1.03);
       padding: 4px 0;
-    }
-
-    #login-screen.active {
-      transform: scale(1);
     }
 
     #login-stage {
@@ -226,9 +218,11 @@
 
     #char-stage {
       position: relative;
+      width: 100%;
       height: 100%;
-      max-width: 100%;
+      max-width: 500px;
       aspect-ratio: 9 / 16;
+      max-height: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -241,7 +235,31 @@
       object-fit: contain;
       object-position: center;
       display: block;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+      z-index: 2;
+    }
+
+    #char-missing-note {
+      display: none;
+      position: relative;
+      z-index: 3;
+      max-width: 76%;
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px dashed rgba(250, 204, 21, 0.8);
+      color: #f8fafc;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    #char-missing-note strong {
+      display: block;
+      font-size: 18px;
+      color: #fde047;
+      margin-bottom: 6px;
     }
 
     .char-top-bar {
@@ -252,7 +270,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 7;
+      z-index: 8;
       pointer-events: none;
     }
 
@@ -260,8 +278,8 @@
       pointer-events: auto;
       padding: 7px 14px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1.5px solid rgba(250, 204, 21, 0.8);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(250, 204, 21, 0.85);
       color: #fde047;
       font-size: 12px;
       font-weight: 700;
@@ -278,8 +296,8 @@
     .char-name-badge {
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1.5px solid rgba(56, 189, 248, 0.75);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(56, 189, 248, 0.8);
       color: #e0f2fe;
       font-size: 12px;
       font-weight: 700;
@@ -295,8 +313,8 @@
       width: 48px;
       height: 64px;
       border-radius: 16px;
-      border: 2px solid rgba(254, 240, 138, 0.9);
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.35) 0%, rgba(202, 138, 4, 0.14) 75%, rgba(0, 0, 0, 0) 100%);
+      border: 2px solid rgba(254, 240, 138, 0.92);
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.38) 0%, rgba(202, 138, 4, 0.16) 75%, rgba(0, 0, 0, 0) 100%);
       color: #facc15;
       font-size: 26px;
       font-weight: 900;
@@ -304,9 +322,9 @@
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      z-index: 7;
+      z-index: 8;
       text-shadow: 0 0 10px rgba(250, 204, 21, 0.95), 0 2px 5px #000;
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.4);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
       animation: arrowGlow 1.8s ease-in-out infinite alternate;
     }
 
@@ -331,16 +349,16 @@
       min-height: 48px;
       height: 6.5%;
       border-radius: 999px;
-      border: 2px solid rgba(250, 204, 21, 0.92);
-      background: linear-gradient(180deg, rgba(250, 204, 21, 0.24) 0%, rgba(234, 179, 8, 0.12) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.95);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.28) 0%, rgba(234, 179, 8, 0.14) 100%);
       color: #ffffff;
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
       text-shadow: 0 0 10px rgba(250, 204, 21, 0.95), 0 2px 6px #000;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
-      z-index: 7;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.5);
+      z-index: 8;
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
@@ -463,7 +481,6 @@
       letter-spacing: 0.4px;
     }
 
-    /* Special Character Front/Back Dropdown */
     #pose-dropdown {
       display: none;
       position: absolute;
@@ -752,6 +769,10 @@
         </div>
 
         <img id="char-layout-img" src="Johny_lay.png" alt="Character Layout" />
+        <div id="char-missing-note">
+          <strong id="missing-char-title">JOHNY</strong>
+          <span id="missing-char-file">Johny_lay.png</span> repo me load nahi hui. Arrows se next character dekhein ya SELECT dabayein.
+        </div>
 
         <!-- Left & Right Yellow Arrows -->
         <button id="prev-char-btn" class="nav-arrow-btn" type="button" aria-label="Previous Character" onclick="prevCharacter()">&#10094;</button>
@@ -823,6 +844,9 @@
       const target = document.getElementById(targetId);
       if (target) target.classList.add('active');
       closePoseDropdown();
+      if (targetId === 'create-account-page') {
+        renderCharacterCarousel();
+      }
       resize();
     }
 
@@ -899,6 +923,9 @@
     let activeAvatarSrc = characters[0].avatar;
 
     const charLayoutImg = document.getElementById('char-layout-img');
+    const charMissingNote = document.getElementById('char-missing-note');
+    const missingCharTitle = document.getElementById('missing-char-title');
+    const missingCharFile = document.getElementById('missing-char-file');
     const charCounterBadge = document.getElementById('char-counter-badge');
     const selectCharBtn = document.getElementById('select-char-btn');
     const poseDropdown = document.getElementById('pose-dropdown');
@@ -906,15 +933,27 @@
 
     function renderCharacterCarousel() {
       const item = characters[currentCharIndex];
-      charLayoutImg.style.opacity = '0.35';
-      setTimeout(() => {
-        charLayoutImg.src = item.layout;
-        charLayoutImg.onload = () => { charLayoutImg.style.opacity = '1'; };
-        charLayoutImg.onerror = () => { charLayoutImg.style.opacity = '1'; };
-      }, 90);
-
       charCounterBadge.textContent = `${item.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
       selectCharBtn.textContent = `SELECT ${item.name.toUpperCase()}`;
+      missingCharTitle.textContent = item.name.toUpperCase();
+      missingCharFile.textContent = item.layout;
+
+      charLayoutImg.style.opacity = '1';
+      charLayoutImg.style.display = 'block';
+      charMissingNote.style.display = 'none';
+
+      charLayoutImg.onload = () => {
+        charLayoutImg.style.display = 'block';
+        charLayoutImg.style.opacity = '1';
+        charMissingNote.style.display = 'none';
+      };
+
+      charLayoutImg.onerror = () => {
+        charLayoutImg.style.display = 'none';
+        charMissingNote.style.display = 'block';
+      };
+
+      charLayoutImg.src = `${item.layout}?cb=${Date.now()}`;
     }
 
     function nextCharacter() {
