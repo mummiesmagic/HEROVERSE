@@ -30,7 +30,7 @@
 
     #app-container {
       position: fixed;
-      top: 0;
+      top: 0px;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
@@ -990,11 +990,13 @@
     }
 
     .chat-input-bar {
-      position: absolute;
-      bottom: 0;
-      left: 0;
+      position: fixed;
+      bottom: 0px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 80;
       width: 100%;
+      max-width: 500px;
       height: 46px;
       padding: 5px 10px;
       background: rgba(15, 23, 42, 0.95);
@@ -1335,18 +1337,36 @@
     const planetHeroesLineup = document.getElementById('planet-heroes-lineup');
     const chatInputEl = document.getElementById('chat-input');
 
-    // Lock viewport height on initial load so mobile keyboard opening never shifts the stage up
+    // Lock viewport height on load and prevent browser viewport shift when keyboard opens
     const initialViewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
     document.documentElement.style.setProperty('--locked-vh', `${initialViewportHeight}px`);
 
-    let isKeyboardOpen = false;
-    chatInputEl.addEventListener('focus', () => {
-      isKeyboardOpen = true;
-    });
-    chatInputEl.addEventListener('blur', () => {
-      isKeyboardOpen = false;
+    function lockScreenPosition() {
       window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      container.style.top = '0px';
+      container.style.height = `${initialViewportHeight}px`;
+    }
+
+    chatInputEl.addEventListener('focus', () => {
+      lockScreenPosition();
+      setTimeout(lockScreenPosition, 60);
+      setTimeout(lockScreenPosition, 220);
     });
+
+    chatInputEl.addEventListener('blur', () => {
+      lockScreenPosition();
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        lockScreenPosition();
+      });
+      window.visualViewport.addEventListener('scroll', () => {
+        lockScreenPosition();
+      });
+    }
 
     // ==============================================
     // ROB BOT CONFIG & 8 ACCURATE Q&A PAIRS
@@ -2357,6 +2377,7 @@
         chatBox.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
         appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
       }
+      lockScreenPosition();
     }
 
     renderCharacterCarousel();
@@ -2375,7 +2396,7 @@
 
     let width, height, lWidth, lHeight, pWidth, pHeight;
     function resize() {
-      if (isKeyboardOpen) return;
+      lockScreenPosition();
       width = splashCanvas.width = container.clientWidth || window.innerWidth;
       height = splashCanvas.height = initialViewportHeight;
       lWidth = loginCanvas.width = loginStage.clientWidth || width;
