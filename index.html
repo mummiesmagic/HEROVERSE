@@ -278,15 +278,16 @@
       transform: scale(0.95);
     }
 
-    .icon-circle-btn {
+    .hamburger-btn {
       pointer-events: auto;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+      width: 36px;
+      height: 34px;
+      border-radius: 10px;
       background: rgba(15, 23, 42, 0.82);
-      border: 1.5px solid rgba(56, 189, 248, 0.85);
-      color: #e0f2fe;
-      font-size: 15px;
+      border: 1.5px solid rgba(250, 204, 21, 0.85);
+      color: #fde047;
+      font-size: 18px;
+      font-weight: 900;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -295,8 +296,8 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     }
 
-    .icon-circle-btn:active {
-      transform: scale(0.92);
+    .hamburger-btn:active {
+      transform: scale(0.93);
     }
 
     .char-name-badge {
@@ -376,7 +377,7 @@
     }
 
     /* ======================================== */
-    /* SCREEN 4: CHATROOM WITH Backlo1.png + FX */
+    /* SCREEN 4: CHATROOM + SIDE DRAWER MENU    */
     /* ======================================== */
     #chat-window-page {
       background: #070514;
@@ -437,7 +438,7 @@
 
     .planet-top-bar {
       position: relative;
-      z-index: 25;
+      z-index: 30;
       padding: 10px 12px;
       display: flex;
       align-items: center;
@@ -452,47 +453,123 @@
       align-items: center;
       gap: 7px;
       pointer-events: auto;
-      position: relative;
     }
 
-    .planet-hero-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: 0.6px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-    }
-
-    #settings-menu {
+    /* Portrait Side Drawer Menu */
+    #side-drawer-backdrop {
       display: none;
       position: absolute;
-      top: 40px;
-      right: 0;
-      min-width: 168px;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1.5px solid rgba(56, 189, 248, 0.85);
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(8px);
-      z-index: 45;
-      flex-direction: column;
-      gap: 4px;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 60;
     }
 
-    #settings-menu.open {
+    #side-drawer-backdrop.open {
+      display: block;
+    }
+
+    #side-drawer {
+      position: absolute;
+      top: 0;
+      left: -76%;
+      width: 72%;
+      max-width: 280px;
+      height: calc(100% - 46px);
+      background: linear-gradient(180deg, rgba(16, 20, 48, 0.98) 0%, rgba(9, 11, 28, 0.99) 100%);
+      border-right: 1.5px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 10px 0 32px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 70;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    #side-drawer.open {
+      left: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .drawer-header span {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fde047;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .drawer-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .drawer-item-btn:hover,
+    .drawer-item-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #7dd3fc;
+    }
+
+    #drawer-settings-panel {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    #drawer-settings-panel.open {
       display: flex;
     }
 
-    .settings-item-btn {
+    .planet-size-label-btn {
       width: 100%;
       padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(255, 255, 255, 0.05);
-      color: #f8fafc;
+      border-radius: 9px;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.14);
+      color: #fde047;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       text-align: left;
       cursor: pointer;
       display: flex;
@@ -500,21 +577,13 @@
       align-items: center;
     }
 
-    .settings-item-btn:hover,
-    .settings-item-btn.active {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: rgba(56, 189, 248, 0.8);
-      color: #7dd3fc;
-    }
-
     #planet-size-submenu {
       display: none;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       padding: 4px;
-      border-radius: 10px;
-      background: rgba(2, 6, 23, 0.78);
-      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.92);
     }
 
     #planet-size-submenu.open {
@@ -542,6 +611,23 @@
       background: rgba(250, 204, 21, 0.22);
       border-color: rgba(250, 204, 21, 0.85);
       color: #fde047;
+    }
+
+    #drawer-info-banner {
+      display: none;
+      margin-top: 4px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    #drawer-info-banner.open {
+      display: block;
     }
 
     #chat-messages {
@@ -662,7 +748,6 @@
       animation: shadowShrink 0.48s cubic-bezier(0.22, 0.85, 0.36, 1);
     }
 
-    /* Special Character Front/Back Dropdown (direct child of #planet-stage so pan/drag never blocks clicks) */
     #pose-dropdown {
       display: none;
       position: absolute;
@@ -676,7 +761,7 @@
       padding: 8px;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9);
       backdrop-filter: blur(8px);
-      z-index: 999;
+      z-index: 55;
       flex-direction: column;
       gap: 6px;
       pointer-events: auto;
@@ -723,7 +808,7 @@
 
     .chat-input-bar {
       position: relative;
-      z-index: 20;
+      z-index: 80;
       width: 100%;
       height: 46px;
       padding: 5px 10px;
@@ -909,45 +994,95 @@
       </div>
     </div>
 
-    <!-- Screen 4: Chatroom with Backlo1.png + Settings -> Planet Size Dropdown -->
+    <!-- Screen 4: Chatroom with 3-Line Side Drawer Menu & Planet Size -->
     <div id="chat-window-page" class="screen">
       <div id="planet-stage">
         <div class="planet-top-bar">
-          <div id="chat-hero-name" class="planet-hero-title">JOHNY</div>
+          <button id="hamburger-menu-btn" class="hamburger-btn" type="button" aria-label="Menu" onclick="openSideDrawer(event)">&#9776;</button>
           <div class="planet-top-actions">
             <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
-            <button id="settings-btn" class="icon-circle-btn" type="button" aria-label="Settings" onclick="toggleSettingsMenu(event)">&#9881;</button>
-
-            <div id="settings-menu" onclick="event.stopPropagation()">
-              <button id="planet-size-toggle" class="settings-item-btn" type="button" onclick="togglePlanetSizeSubmenu()">
-                <span>Planet Size</span>
-                <span>▾</span>
-              </button>
-              <div id="planet-size-submenu">
-                <button class="size-option-btn selected" data-size="small" type="button" onclick="setPlanetCharacterSize('small')">
-                  <span>Small</span>
-                  <span>✓</span>
-                </button>
-                <button class="size-option-btn" data-size="medium" type="button" onclick="setPlanetCharacterSize('medium')">
-                  <span>Medium</span>
-                  <span></span>
-                </button>
-                <button class="size-option-btn" data-size="large" type="button" onclick="setPlanetCharacterSize('large')">
-                  <span>Large</span>
-                  <span></span>
-                </button>
-                <button class="size-option-btn" data-size="xlarge" type="button" onclick="setPlanetCharacterSize('xlarge')">
-                  <span>Extra Large</span>
-                  <span></span>
-                </button>
-                <button class="size-option-btn" data-size="ultralarge" type="button" onclick="setPlanetCharacterSize('ultralarge')">
-                  <span>Ultra Large</span>
-                  <span></span>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
+
+        <!-- Side Drawer Backdrop & Portrait Drawer -->
+        <div id="side-drawer-backdrop" onclick="closeSideDrawer()"></div>
+        <aside id="side-drawer" onclick="event.stopPropagation()">
+          <div class="drawer-header">
+            <span>HERO VERSE</span>
+            <button class="drawer-close-btn" type="button" aria-label="Close Menu" onclick="closeSideDrawer()">✕</button>
+          </div>
+
+          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Profile')">
+            <span>Profile</span>
+            <span>›</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Private Messages')">
+            <span>Private Messages</span>
+            <span>›</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Friends')">
+            <span>Friends</span>
+            <span>›</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Pets')">
+            <span>Pets</span>
+            <span>›</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Auras')">
+            <span>Auras</span>
+            <span>›</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Shop')">
+            <span>Shop</span>
+            <span>›</span>
+          </button>
+
+          <!-- Settings Option inside Side Menu -->
+          <button id="drawer-settings-btn" class="drawer-item-btn" type="button" onclick="toggleDrawerSettings()">
+            <span>Settings</span>
+            <span>▾</span>
+          </button>
+
+          <div id="drawer-settings-panel">
+            <button id="planet-size-toggle" class="planet-size-label-btn" type="button" onclick="togglePlanetSizeSubmenu()">
+              <span>Planet Size</span>
+              <span>▾</span>
+            </button>
+            <div id="planet-size-submenu" class="open">
+              <button class="size-option-btn selected" data-size="small" type="button" onclick="setPlanetCharacterSize('small')">
+                <span>Small</span>
+                <span>✓</span>
+              </button>
+              <button class="size-option-btn" data-size="medium" type="button" onclick="setPlanetCharacterSize('medium')">
+                <span>Medium</span>
+                <span></span>
+              </button>
+              <button class="size-option-btn" data-size="large" type="button" onclick="setPlanetCharacterSize('large')">
+                <span>Large</span>
+                <span></span>
+              </button>
+              <button class="size-option-btn" data-size="xlarge" type="button" onclick="setPlanetCharacterSize('xlarge')">
+                <span>Extra Large</span>
+                <span></span>
+              </button>
+              <button class="size-option-btn" data-size="ultralarge" type="button" onclick="setPlanetCharacterSize('ultralarge')">
+                <span>Ultra Large</span>
+                <span></span>
+              </button>
+            </div>
+          </div>
+
+          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Help')">
+            <span>Help</span>
+            <span>›</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="exitToLoginScreen()">
+            <span>Exit</span>
+            <span>↪</span>
+          </button>
+
+          <div id="drawer-info-banner"></div>
+        </aside>
 
         <div id="chat-messages"></div>
 
@@ -963,7 +1098,6 @@
           <div id="planet-heroes-lineup"></div>
         </div>
 
-        <!-- Pose Dropdown placed directly inside #planet-stage above everything -->
         <div id="pose-dropdown" onclick="event.stopPropagation()"></div>
 
         <form class="chat-input-bar" onsubmit="sendMessage(event)">
@@ -996,7 +1130,7 @@
       const target = document.getElementById(targetId);
       if (target) target.classList.add('active');
       closePoseDropdown();
-      closeSettingsMenu();
+      closeSideDrawer();
       if (targetId === 'create-account-page') {
         renderCharacterCarousel();
       }
@@ -1004,8 +1138,15 @@
     }
 
     // ==============================================
-    // SETTINGS & PLANET SIZE DROPDOWN (5 SIZES)
+    // SIDE DRAWER MENU, SETTINGS & PLANET SIZE
     // ==============================================
+    const sideDrawer = document.getElementById('side-drawer');
+    const sideDrawerBackdrop = document.getElementById('side-drawer-backdrop');
+    const drawerSettingsBtn = document.getElementById('drawer-settings-btn');
+    const drawerSettingsPanel = document.getElementById('drawer-settings-panel');
+    const planetSizeSubmenu = document.getElementById('planet-size-submenu');
+    const drawerInfoBanner = document.getElementById('drawer-info-banner');
+
     const planetSizeScales = {
       small: 1,
       medium: 1.32,
@@ -1015,25 +1156,29 @@
     };
     let currentPlanetSize = 'small';
 
-    const settingsMenu = document.getElementById('settings-menu');
-    const planetSizeSubmenu = document.getElementById('planet-size-submenu');
-    const planetSizeToggle = document.getElementById('planet-size-toggle');
-
-    function toggleSettingsMenu(e) {
-      e.stopPropagation();
+    function openSideDrawer(e) {
+      if (e) e.stopPropagation();
       closePoseDropdown();
-      settingsMenu.classList.toggle('open');
-      planetSizeSubmenu.classList.add('open');
-      planetSizeToggle.classList.add('active');
+      sideDrawer.classList.add('open');
+      sideDrawerBackdrop.classList.add('open');
     }
 
-    function closeSettingsMenu() {
-      settingsMenu.classList.remove('open');
+    function closeSideDrawer() {
+      sideDrawer.classList.remove('open');
+      sideDrawerBackdrop.classList.remove('open');
+    }
+
+    function toggleDrawerSettings() {
+      const willOpen = !drawerSettingsPanel.classList.contains('open');
+      drawerSettingsPanel.classList.toggle('open', willOpen);
+      drawerSettingsBtn.classList.toggle('active', willOpen);
+      if (willOpen) {
+        planetSizeSubmenu.classList.add('open');
+      }
     }
 
     function togglePlanetSizeSubmenu() {
       planetSizeSubmenu.classList.toggle('open');
-      planetSizeToggle.classList.toggle('active');
     }
 
     function applyCharacterScaleToSlots() {
@@ -1055,7 +1200,17 @@
         if (checkSpan) checkSpan.textContent = isSel ? '✓' : '';
       });
 
-      closeSettingsMenu();
+      closeSideDrawer();
+    }
+
+    function selectDrawerSection(sectionName) {
+      drawerInfoBanner.textContent = `${sectionName} (${selectedCharacter.name})`;
+      drawerInfoBanner.classList.add('open');
+    }
+
+    function exitToLoginScreen() {
+      closeSideDrawer();
+      openScreen('login-screen');
     }
 
     // ==============================================
@@ -1364,7 +1519,7 @@
         slot.addEventListener('click', (e) => {
           if (totalDragDist > 8) return;
           e.stopPropagation();
-          closeSettingsMenu();
+          closeSideDrawer();
 
           const now = Date.now();
           const isDoubleTap = (now - lastTap) < 320;
@@ -1437,7 +1592,6 @@
       poseDropdown.classList.remove('open');
     }
 
-    // Double-tap anywhere on the panned screen -> character leaps to that exact spot
     let lastScreenDoubleTap = 0;
     function handleScreenDoubleTap(clientX) {
       const now = Date.now();
@@ -1481,10 +1635,11 @@
         e.target.closest('.chat-input-bar') ||
         e.target.closest('.planet-top-bar') ||
         e.target.closest('#pose-dropdown') ||
-        e.target.closest('.planet-hero-slot')
+        e.target.closest('.planet-hero-slot') ||
+        e.target.closest('#side-drawer')
       ) return;
       closePoseDropdown();
-      closeSettingsMenu();
+      closeSideDrawer();
       if (e.touches && e.touches[0]) startPan(e.touches[0].clientX);
     }, { passive: true });
 
@@ -1503,10 +1658,11 @@
         e.target.closest('.chat-input-bar') ||
         e.target.closest('.planet-top-bar') ||
         e.target.closest('#pose-dropdown') ||
-        e.target.closest('.planet-hero-slot')
+        e.target.closest('.planet-hero-slot') ||
+        e.target.closest('#side-drawer')
       ) return;
       closePoseDropdown();
-      closeSettingsMenu();
+      closeSideDrawer();
       startPan(e.clientX);
     });
 
@@ -1518,8 +1674,6 @@
       activeAvatarSrc = selectedCharacter.avatar;
       roomParticipants = [{ ...selectedCharacter, isSelf: true }];
       slotCenterPct = 50;
-
-      document.getElementById('chat-hero-name').textContent = selectedCharacter.name.toUpperCase();
 
       loadCleanCharacterSrc(selectedCharacter.avatar, (cleanSrc) => {
         activeAvatarSrc = cleanSrc;
