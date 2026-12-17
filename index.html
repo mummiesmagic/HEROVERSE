@@ -768,9 +768,16 @@
     }
 
     .user-msg .msg-bubble {
-      background: rgba(2, 132, 199, 0.88);
+      background: rgba(2, 132, 199, 0.92);
       color: #ffffff;
       border-bottom-right-radius: 4px;
+      border: 1px solid rgba(125, 211, 252, 0.55);
+    }
+
+    .user-msg.draft-msg .msg-bubble {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px dashed rgba(56, 189, 248, 0.85);
+      color: #bae6fd;
     }
 
     #planet-heroes-lineup {
@@ -983,7 +990,7 @@
       pointer-events: none;
     }
 
-    /* Fixed bottom bar so screen never shifts up-down on typing */
+    /* Always pinned at bottom: 0px so chatbox never jumps up over characters */
     .chat-input-bar {
       position: absolute;
       bottom: 0px;
@@ -1333,7 +1340,9 @@
     const initialViewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
     document.documentElement.style.setProperty('--locked-vh', `${initialViewportHeight}px`);
 
-    function lockScreenPosition() {
+    let isKeyboardOpen = false;
+
+    function lockStationaryLayout() {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -1341,15 +1350,50 @@
       container.style.height = `${initialViewportHeight}px`;
     }
 
+    function updateLiveDraftBubble() {
+      const chatBox = document.getElementById('chat-messages');
+      const val = chatInputEl.value;
+      let draftRow = chatBox.querySelector('.msg-row.user-msg.draft-msg');
+
+      if (!val.trim()) {
+        if (draftRow) draftRow.remove();
+        return;
+      }
+
+      if (!draftRow) {
+        draftRow = document.createElement('div');
+        draftRow.className = 'msg-row user-msg draft-msg';
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        draftRow.appendChild(bubble);
+        chatBox.appendChild(draftRow);
+      }
+      draftRow.querySelector('.msg-bubble').textContent = `Typing: ${val}`;
+    }
+
+    chatInputEl.addEventListener('input', () => {
+      updateLiveDraftBubble();
+      lockStationaryLayout();
+    });
+
     chatInputEl.addEventListener('focus', () => {
-      lockScreenPosition();
-      setTimeout(lockScreenPosition, 60);
-      setTimeout(lockScreenPosition, 220);
+      isKeyboardOpen = true;
+      updateLiveDraftBubble();
+      lockStationaryLayout();
+      setTimeout(lockStationaryLayout, 60);
+      setTimeout(lockStationaryLayout, 220);
     });
 
     chatInputEl.addEventListener('blur', () => {
-      lockScreenPosition();
+      isKeyboardOpen = false;
+      const draftRow = document.querySelector('#chat-messages .msg-row.user-msg.draft-msg');
+      if (draftRow) draftRow.remove();
+      lockStationaryLayout();
     });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('scroll', lockStationaryLayout);
+    }
 
     // ==============================================
     // ROB BOT CONFIG & 8 ACCURATE Q&A PAIRS
@@ -2239,7 +2283,7 @@
       if (isAutoCycle) {
         clearExistingAutoBotBubble();
       } else {
-        chatBox.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
+        chatBox.querySelectorAll('#chat-messages .msg-row.auto-bot-msg').forEach(el => el.remove());
       }
 
       const row = document.createElement('div');
@@ -2334,13 +2378,31 @@
       chatBox.appendChild(row);
     }
 
+    function appendUserMessage(text) {
+      const chatBox = document.getElementById('chat-messages');
+      const row = document.createElement('div');
+      row.className = 'msg-row user-msg';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = text;
+
+      row.appendChild(bubble);
+      chatBox.appendChild(row);
+    }
+
     function sendMessage(e) {
       e.preventDefault();
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
 
+      const chatBox = document.getElementById('chat-messages');
+      const draftRow = chatBox.querySelector('.msg-row.user-msg.draft-msg');
+      if (draftRow) draftRow.remove();
+
       input.value = '';
+      appendUserMessage(text);
 
       if (chatTargetIsBot) {
         const matched = findRobBotAnswer(text);
@@ -2356,11 +2418,9 @@
       } else {
         const activeSlot = document.querySelector('.planet-hero-slot.user-hero-slot');
         triggerSlotJump(activeSlot);
-        const chatBox = document.getElementById('chat-messages');
-        chatBox.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
         appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
       }
-      lockScreenPosition();
+      lockStationaryLayout();
     }
 
     renderCharacterCarousel();
@@ -2379,7 +2439,8 @@
 
     let width, height, lWidth, lHeight, pWidth, pHeight;
     function resize() {
-      lockScreenPosition();
+      lockStationaryLayout();
+      if (isKeyboardOpen) return;
       width = splashCanvas.width = container.clientWidth || window.innerWidth;
       height = splashCanvas.height = initialViewportHeight;
       lWidth = loginCanvas.width = loginStage.clientWidth || width;
