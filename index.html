@@ -128,7 +128,6 @@
       transform: scale(1);
     }
 
-    /* Exact 9:16 stage so image, chest glow & buttons stay aligned without cropping */
     #login-stage {
       position: relative;
       height: 100%;
@@ -147,7 +146,6 @@
       display: block;
     }
 
-    /* Green Hero Middle (Chest) Logo Glow */
     .chest-logo-glow {
       position: absolute;
       top: 61.5%;
@@ -180,7 +178,6 @@
       z-index: 4;
     }
 
-    /* Invisible Clickable Hotspots over split2.png Buttons */
     .btn-hotspot {
       position: absolute;
       left: 11.5%;
@@ -219,9 +216,420 @@
     }
 
     /* ======================================== */
-    /* SCREEN 3 & 4: CREATE ACCOUNT / LOGIN     */
+    /* SCREEN 3: CHARACTER SELECTION CAROUSEL   */
     /* ======================================== */
-    .sub-page {
+    #create-account-page {
+      background: radial-gradient(circle at top, #1b1144 0%, #0b061d 75%, #060312 100%);
+      flex-direction: column;
+      padding: 6px 0;
+    }
+
+    #char-stage {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #char-layout-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .char-top-bar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .mini-pill-btn {
+      pointer-events: auto;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(250, 204, 21, 0.8);
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .char-name-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(56, 189, 248, 0.75);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+    }
+
+    .nav-arrow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 64px;
+      border-radius: 16px;
+      border: 2px solid rgba(254, 240, 138, 0.9);
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.35) 0%, rgba(202, 138, 4, 0.14) 75%, rgba(0, 0, 0, 0) 100%);
+      color: #facc15;
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 7;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.95), 0 2px 5px #000;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.4);
+      animation: arrowGlow 1.8s ease-in-out infinite alternate;
+    }
+
+    #prev-char-btn {
+      left: 3%;
+    }
+
+    #next-char-btn {
+      right: 3%;
+    }
+
+    .nav-arrow-btn:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    #select-char-btn {
+      position: absolute;
+      bottom: 5.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 62%;
+      min-height: 48px;
+      height: 6.5%;
+      border-radius: 999px;
+      border: 2px solid rgba(250, 204, 21, 0.92);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.24) 0%, rgba(234, 179, 8, 0.12) 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.95), 0 2px 6px #000;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+      z-index: 7;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    #select-char-btn:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+
+    /* ======================================== */
+    /* SCREEN 4: CHAT WINDOW + SPECIAL DROPDOWN */
+    /* ======================================== */
+    #chat-window-page {
+      background: radial-gradient(circle at top, #1f124d 0%, #0d0724 70%, #060312 100%);
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+
+    .chat-header {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.88);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .chat-hero-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-avatar-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 2px solid #facc15;
+      background: rgba(30, 41, 59, 0.9);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+      cursor: pointer;
+    }
+
+    #chat-header-avatar {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .chat-title-wrap h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .chat-title-wrap span {
+      font-size: 11px;
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .chat-hero-showcase {
+      position: relative;
+      width: 100%;
+      padding: 12px 16px 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 12;
+    }
+
+    .hero-stage-card {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-click-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    #chat-selected-hero-img {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
+      cursor: pointer;
+      border-radius: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    #chat-selected-hero-img:active {
+      transform: scale(0.95);
+    }
+
+    .tap-pose-hint {
+      display: none;
+      margin-top: 3px;
+      font-size: 10px;
+      color: #fde047;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    /* Special Character Front/Back Dropdown */
+    #pose-dropdown {
+      display: none;
+      position: absolute;
+      top: 90px;
+      left: 0;
+      min-width: 160px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(250, 204, 21, 0.85);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #pose-dropdown.open {
+      display: flex;
+    }
+
+    .pose-option-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pose-option-btn:hover,
+    .pose-option-btn.active {
+      background: rgba(250, 204, 21, 0.2);
+      border-color: rgba(250, 204, 21, 0.8);
+      color: #fde047;
+    }
+
+    .pose-thumb {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .hero-stage-text {
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+
+    .hero-stage-text strong {
+      color: #fde047;
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    #chat-messages {
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 86%;
+    }
+
+    .msg-row.hero-msg {
+      align-self: flex-start;
+    }
+
+    .msg-row.user-msg {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-mini-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(250, 204, 21, 0.7);
+      flex-shrink: 0;
+    }
+
+    .msg-bubble {
+      padding: 9px 13px;
+      border-radius: 15px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .hero-msg .msg-bubble {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+      border-bottom-left-radius: 4px;
+    }
+
+    .user-msg .msg-bubble {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-input-bar {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.94);
+      border-top: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      gap: 8px;
+    }
+
+    #chat-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(30, 41, 59, 0.9);
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #chat-input:focus {
+      border-color: #38bdf8;
+    }
+
+    #send-btn {
+      padding: 0 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #send-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ======================================== */
+    /* SCREEN 5: LOGIN FORM SECTION             */
+    /* ======================================== */
+    #login-form-page {
       background: radial-gradient(circle at top, #1d1447 0%, #0d0821 70%, #070412 100%);
       flex-direction: column;
       padding: 28px 24px;
@@ -238,10 +646,6 @@
       padding: 28px 22px;
       backdrop-filter: blur(8px);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    .sub-card.create-theme {
-      border-color: rgba(74, 222, 128, 0.6);
     }
 
     .sub-card h2 {
@@ -298,6 +702,11 @@
         transform: translate(-50%, -50%) scale(1.18);
       }
     }
+
+    @keyframes arrowGlow {
+      0% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.3); }
+      100% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.75); }
+    }
   </style>
 </head>
 <body>
@@ -325,10 +734,7 @@
           alt=""
           onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}else{this.style.display='none';}"
         />
-
-        <!-- Pulsing Glow on Green Hero's Chest Logo -->
         <div class="chest-logo-glow"></div>
-
         <canvas id="login-canvas"></canvas>
 
         <!-- Clickable Buttons mapped to split2.png -->
@@ -337,16 +743,66 @@
       </div>
     </div>
 
-    <!-- Screen 3: Create Account Section (Scene 3 Placeholder) -->
-    <div id="create-account-page" class="screen sub-page">
-      <div class="sub-card create-theme">
-        <h2>Create Account</h2>
-        <p>Yeh alag Create Account section hai. Scene 3 ka layout aur signup fields hum yahan set karenge.</p>
-        <button class="back-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
+    <!-- Screen 3: Character Layout Carousel (9 Characters) -->
+    <div id="create-account-page" class="screen">
+      <div id="char-stage">
+        <div class="char-top-bar">
+          <button class="mini-pill-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
+          <div id="char-counter-badge" class="char-name-badge">JOHNY (1 / 9)</div>
+        </div>
+
+        <img id="char-layout-img" src="Johny_lay.png" alt="Character Layout" />
+
+        <!-- Left & Right Yellow Arrows -->
+        <button id="prev-char-btn" class="nav-arrow-btn" type="button" aria-label="Previous Character" onclick="prevCharacter()">&#10094;</button>
+        <button id="next-char-btn" class="nav-arrow-btn" type="button" aria-label="Next Character" onclick="nextCharacter()">&#10095;</button>
+
+        <!-- SELECT Button at bottom -->
+        <button id="select-char-btn" type="button" onclick="confirmCharacterSelection()">SELECT JOHNY</button>
       </div>
     </div>
 
-    <!-- Screen 4: Login Page Section (Scene 3 Placeholder) -->
+    <!-- Screen 4: Chat Window with Selected Character PNG + Special Dropdown -->
+    <div id="chat-window-page" class="screen">
+      <div class="chat-header">
+        <div class="chat-hero-info">
+          <div class="chat-avatar-box" onclick="togglePoseDropdown(event)">
+            <img id="chat-header-avatar" src="Johny.png" alt="Selected Hero" />
+          </div>
+          <div class="chat-title-wrap">
+            <h3 id="chat-hero-name">JOHNY</h3>
+            <span>● Online in HERO VERSE</span>
+          </div>
+        </div>
+        <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
+      </div>
+
+      <div class="chat-hero-showcase">
+        <div class="hero-stage-card">
+          <div class="hero-click-wrapper">
+            <img id="chat-selected-hero-img" src="Johny.png" alt="Active Character" onclick="togglePoseDropdown(event)" />
+            <span id="tap-pose-hint" class="tap-pose-hint">Tap for View ▾</span>
+
+            <!-- Dropdown ONLY for Angel & Jack -->
+            <div id="pose-dropdown"></div>
+          </div>
+
+          <div class="hero-stage-text">
+            <strong id="chat-hero-banner-title">Johny Selected</strong>
+            <span id="chat-hero-banner-sub">HERO VERSE Chat Room me aapka partner ready hai!</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="chat-messages"></div>
+
+      <form class="chat-input-bar" onsubmit="sendMessage(event)">
+        <input id="chat-input" type="text" placeholder="Message likhein..." autocomplete="off" />
+        <button id="send-btn" type="submit">Send</button>
+      </form>
+    </div>
+
+    <!-- Screen 5: Login Page Section -->
     <div id="login-form-page" class="screen sub-page">
       <div class="sub-card">
         <h2>Login</h2>
@@ -360,19 +816,267 @@
   <script>
     const container = document.getElementById('app-container');
     const loginStage = document.getElementById('login-stage');
+    const charStage = document.getElementById('char-stage');
 
     function openScreen(targetId) {
       document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
       const target = document.getElementById(targetId);
       if (target) target.classList.add('active');
+      closePoseDropdown();
       resize();
     }
 
-    // ---- Canvas 1: Splash Screen Stars & Shooting Stars ----
+    // ==============================================
+    // 9 CHARACTERS LIST + SPECIAL DROPDOWN VARIANTS
+    // ==============================================
+    const characters = [
+      {
+        name: 'Johny',
+        layout: 'Johny_lay.png',
+        avatar: 'Johny.png',
+        greeting: 'Hey! Main Johny hu. HERO VERSE me tumhare saath chat aur play ke liye taiyar hu!'
+      },
+      {
+        name: 'Jennie',
+        layout: 'Jennie_lay.png',
+        avatar: 'Jennie.png',
+        greeting: 'Hi! Main Jennie hu. Chalo HERO VERSE ka naya adventure shuru karte hain!'
+      },
+      {
+        name: 'Sylvia',
+        layout: 'Sylvia_lay.png',
+        avatar: 'Sylvia.png',
+        greeting: 'Hello! Main Sylvia hu. Batao aaj HERO VERSE me kya khelna ya baat karni hai?'
+      },
+      {
+        name: 'Nix',
+        layout: 'Nix_lay.png',
+        avatar: 'Nix.png',
+        greeting: 'Yo! Main Nix hu. Ready for action in HERO VERSE!'
+      },
+      {
+        name: 'Jason',
+        layout: 'Jason_lay.png',
+        avatar: 'Jason.png',
+        greeting: 'Hey there! Main Jason hu. HERO VERSE universe me tumhara swagat hai!'
+      },
+      {
+        name: 'Rose',
+        layout: 'Rose_lay.png',
+        avatar: 'Rose.png',
+        greeting: 'Hi! Main Rose hu. Chalo HERO VERSE me kuch awesome karte hain!'
+      },
+      {
+        name: 'Emily',
+        layout: 'Emily_lay.png',
+        avatar: 'Emily.png',
+        greeting: 'Hello! Main Emily hu. HERO VERSE chatroom me tumse milkar khushi hui!'
+      },
+      {
+        name: 'Angel',
+        layout: 'Angel_lay.png',
+        avatar: 'Angel.png',
+        greeting: 'Hey! Main Angel hu. Mere upar click karke tum Angel Front ya Angel Back view dekh sakte ho!',
+        variants: [
+          { label: 'Angel Front', img: 'Angel_front.png' },
+          { label: 'Angel Back', img: 'Angel_back.png' }
+        ]
+      },
+      {
+        name: 'Jack',
+        layout: 'Jack_lay.png',
+        avatar: 'Jack.png',
+        greeting: 'Yo! Main Jack hu. Mere upar click karke tum Jack Front ya Jack Back view switch kar sakte ho!',
+        variants: [
+          { label: 'Jack Front', img: 'Jack_front.png' },
+          { label: 'Jack Back', img: 'Jack_back.png' }
+        ]
+      }
+    ];
+
+    let currentCharIndex = 0;
+    let selectedCharacter = characters[0];
+    let activeAvatarSrc = characters[0].avatar;
+
+    const charLayoutImg = document.getElementById('char-layout-img');
+    const charCounterBadge = document.getElementById('char-counter-badge');
+    const selectCharBtn = document.getElementById('select-char-btn');
+    const poseDropdown = document.getElementById('pose-dropdown');
+    const tapPoseHint = document.getElementById('tap-pose-hint');
+
+    function renderCharacterCarousel() {
+      const item = characters[currentCharIndex];
+      charLayoutImg.style.opacity = '0.35';
+      setTimeout(() => {
+        charLayoutImg.src = item.layout;
+        charLayoutImg.onload = () => { charLayoutImg.style.opacity = '1'; };
+        charLayoutImg.onerror = () => { charLayoutImg.style.opacity = '1'; };
+      }, 90);
+
+      charCounterBadge.textContent = `${item.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
+      selectCharBtn.textContent = `SELECT ${item.name.toUpperCase()}`;
+    }
+
+    function nextCharacter() {
+      currentCharIndex = (currentCharIndex + 1) % characters.length;
+      renderCharacterCarousel();
+    }
+
+    function prevCharacter() {
+      currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length;
+      renderCharacterCarousel();
+    }
+
+    // Touch swipe support on character layout
+    let touchStartX = 0;
+    charStage.addEventListener('touchstart', (e) => {
+      if (e.changedTouches && e.changedTouches[0]) {
+        touchStartX = e.changedTouches[0].clientX;
+      }
+    }, { passive: true });
+
+    charStage.addEventListener('touchend', (e) => {
+      if (e.changedTouches && e.changedTouches[0]) {
+        const diffX = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diffX) > 45) {
+          if (diffX < 0) nextCharacter();
+          else prevCharacter();
+        }
+      }
+    }, { passive: true });
+
+    function buildPoseDropdown(character) {
+      poseDropdown.innerHTML = '';
+      if (!character.variants || character.variants.length === 0) {
+        tapPoseHint.style.display = 'none';
+        return;
+      }
+
+      tapPoseHint.style.display = 'block';
+      character.variants.forEach((variant) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pose-option-btn';
+        if (activeAvatarSrc === variant.img) btn.classList.add('active');
+
+        const thumb = document.createElement('img');
+        thumb.className = 'pose-thumb';
+        thumb.src = variant.img;
+        thumb.alt = variant.label;
+
+        const label = document.createElement('span');
+        label.textContent = variant.label;
+
+        btn.appendChild(thumb);
+        btn.appendChild(label);
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          selectCharacterPose(variant.img, variant.label);
+        };
+        poseDropdown.appendChild(btn);
+      });
+    }
+
+    function togglePoseDropdown(e) {
+      e.stopPropagation();
+      if (!selectedCharacter.variants || selectedCharacter.variants.length === 0) return;
+      buildPoseDropdown(selectedCharacter);
+      poseDropdown.classList.toggle('open');
+    }
+
+    function closePoseDropdown() {
+      poseDropdown.classList.remove('open');
+    }
+
+    function selectCharacterPose(imgSrc, labelText) {
+      activeAvatarSrc = imgSrc;
+      document.getElementById('chat-header-avatar').src = imgSrc;
+      document.getElementById('chat-selected-hero-img').src = imgSrc;
+      document.getElementById('chat-hero-banner-sub').textContent = `${labelText} active hai.`;
+      closePoseDropdown();
+    }
+
+    document.addEventListener('click', () => closePoseDropdown());
+
+    function confirmCharacterSelection() {
+      selectedCharacter = characters[currentCharIndex];
+      activeAvatarSrc = selectedCharacter.avatar;
+
+      document.getElementById('chat-header-avatar').src = activeAvatarSrc;
+      document.getElementById('chat-selected-hero-img').src = activeAvatarSrc;
+      document.getElementById('chat-hero-name').textContent = selectedCharacter.name.toUpperCase();
+      document.getElementById('chat-hero-banner-title').textContent = `${selectedCharacter.name} Selected`;
+      document.getElementById('chat-hero-banner-sub').textContent =
+        selectedCharacter.variants
+          ? `${selectedCharacter.name} par click karke Front / Back view chunein.`
+          : `Chat window me ${selectedCharacter.name} active hai.`;
+
+      buildPoseDropdown(selectedCharacter);
+      closePoseDropdown();
+
+      const chatBox = document.getElementById('chat-messages');
+      chatBox.innerHTML = '';
+      appendHeroMessage(selectedCharacter.greeting);
+
+      openScreen('chat-window-page');
+    }
+
+    function appendHeroMessage(text) {
+      const chatBox = document.getElementById('chat-messages');
+      const row = document.createElement('div');
+      row.className = 'msg-row hero-msg';
+
+      const img = document.createElement('img');
+      img.className = 'msg-mini-avatar';
+      img.src = activeAvatarSrc;
+      img.alt = selectedCharacter.name;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = text;
+
+      row.appendChild(img);
+      row.appendChild(bubble);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendUserMessage(text) {
+      const chatBox = document.getElementById('chat-messages');
+      const row = document.createElement('div');
+      row.className = 'msg-row user-msg';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = text;
+
+      row.appendChild(bubble);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendUserMessage(text);
+      input.value = '';
+
+      setTimeout(() => {
+        appendHeroMessage(`${selectedCharacter.name}: "${text}" — Badhiya! Chalo HERO VERSE me aage badhte hain.`);
+      }, 500);
+    }
+
+    renderCharacterCarousel();
+
+    // ==============================================
+    // CANVAS ANIMATIONS (SPLIT1 & SPLIT2)
+    // ==============================================
     const splashCanvas = document.getElementById('space-canvas');
     const sCtx = splashCanvas.getContext('2d');
 
-    // ---- Canvas 2: split2.png Sparkling Stars ----
     const loginCanvas = document.getElementById('login-canvas');
     const lCtx = loginCanvas.getContext('2d');
 
