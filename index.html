@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>HERO VERSE - Chat and Play</title>
   <style>
+    :root {
+      --locked-vh: 100vh;
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -14,8 +18,8 @@
     }
 
     body, html {
-      width: 100vw;
-      height: 100dvh;
+      width: 100%;
+      height: var(--locked-vh);
       background-color: #0b0214;
       overflow: hidden;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -31,7 +35,7 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 500px;
-      height: 100dvh;
+      height: var(--locked-vh);
       overflow: hidden;
       background: radial-gradient(circle at top, #180b3d 0%, #0d0622 65%, #070314 100%);
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
@@ -683,7 +687,6 @@
       display: block;
     }
 
-    /* Full unclipped single Q+A bubble at top */
     #chat-messages {
       position: relative;
       z-index: 14;
@@ -986,15 +989,12 @@
       pointer-events: none;
     }
 
-    /* Pinned at bottom so virtual keyboard never shifts the bottom bar up */
     .chat-input-bar {
-      position: fixed;
+      position: absolute;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 0;
       z-index: 80;
       width: 100%;
-      max-width: 500px;
       height: 46px;
       padding: 5px 10px;
       background: rgba(15, 23, 42, 0.95);
@@ -1333,6 +1333,20 @@
     const planetStage = document.getElementById('planet-stage');
     const planetWorld = document.getElementById('planet-world');
     const planetHeroesLineup = document.getElementById('planet-heroes-lineup');
+    const chatInputEl = document.getElementById('chat-input');
+
+    // Lock viewport height on initial load so mobile keyboard opening never shifts the stage up
+    const initialViewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
+    document.documentElement.style.setProperty('--locked-vh', `${initialViewportHeight}px`);
+
+    let isKeyboardOpen = false;
+    chatInputEl.addEventListener('focus', () => {
+      isKeyboardOpen = true;
+    });
+    chatInputEl.addEventListener('blur', () => {
+      isKeyboardOpen = false;
+      window.scrollTo(0, 0);
+    });
 
     // ==============================================
     // ROB BOT CONFIG & 8 ACCURATE Q&A PAIRS
@@ -2361,8 +2375,9 @@
 
     let width, height, lWidth, lHeight, pWidth, pHeight;
     function resize() {
+      if (isKeyboardOpen) return;
       width = splashCanvas.width = container.clientWidth || window.innerWidth;
-      height = splashCanvas.height = container.clientHeight || window.innerHeight;
+      height = splashCanvas.height = initialViewportHeight;
       lWidth = loginCanvas.width = loginStage.clientWidth || width;
       lHeight = loginCanvas.height = loginStage.clientHeight || height;
       pWidth = planetCanvas.width = planetWorld.clientWidth || (width * 3.2);
