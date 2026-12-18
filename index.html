@@ -194,7 +194,6 @@
       <div class="planet-top-bar">
         <button class="hamburger-btn" type="button" onclick="openSideDrawer(event)">&#9776;</button>
         <div class="planet-top-actions">
-          <button id="room-mode-pill" class="chat-target-pill" type="button" onclick="toggleRoomMode()">Mode: Solo</button>
           <button id="session-user-pill" class="chat-target-pill" type="button" onclick="openLoginModal()">Guest</button>
           <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
         </div>
@@ -378,7 +377,7 @@
   const robBotQA = [
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
     { q: 'How to use send private messages ?', a: 'Click menu, Search username, then tap Send Private Messages. Thanks for your cooperation' },
-    { q: 'How can I move my Character?', a: 'Solo mode returns to your hero. Multi mode lets you pan across any user or Rob Bot.' },
+    { q: 'How can I move my Character?', a: 'When alone, swiping returns to your hero. When others or Rob Bot are present, swipe freely.' },
     { q: 'How to change Hero or character?', a: 'Tap Change Hero at the top of the chatroom. Thanks for your cooperation' },
     { q: 'How to get a pet?', a: 'Open Pets inside the menu. Tap the pet in room to remove it.' }
   ];
@@ -390,7 +389,6 @@
   ];
 
   let currentCharIndex = 0, activePetSrc = '';
-  let roomMode = 'solo';
   let botIndex = 0, botTimer = null, botHideTimer = null;
   let pendingReg = { username: '', email: '', recoveryCode: '', revealed: false };
   let otpCountdownInterval = null, activeSession = null;
@@ -398,6 +396,11 @@
 
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
   const keyedDataUrlCache = new Map();
+
+  function hasOtherCharactersInRoom() {
+    const others = document.querySelectorAll('#planet-heroes-lineup .rob-bot-slot, #planet-heroes-lineup .other-user-slot');
+    return others.length > 0;
+  }
 
   function applyPlanetTransform(smooth = false) {
     const world = document.getElementById('planet-world');
@@ -409,13 +412,6 @@
   function applyHeroOffset() {
     const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
     if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`);
-  }
-
-  function toggleRoomMode() {
-    roomMode = roomMode === 'solo' ? 'multi' : 'solo';
-    document.getElementById('room-mode-pill').textContent = roomMode === 'solo' ? 'Mode: Solo' : 'Mode: Multi';
-    renderLineup();
-    if (roomMode === 'solo') { planetPanX = 0; applyPlanetTransform(true); }
   }
 
   function toggleSettingsDrawer() { document.getElementById('drawer-settings-panel')?.classList.toggle('open'); }
@@ -542,9 +538,6 @@
   function renderLineup() {
     const c = characters[currentCharIndex];
     const other = characters[(currentCharIndex + 1) % characters.length];
-    const otherHtml = roomMode === 'multi'
-      ? `<div class="planet-hero-slot other-user-slot"><img class="slot-hero-img" src="${other.avatar}" alt="${other.name}" onerror="this.style.display='none'" /></div>`
-      : '';
     const petHtml = activePetSrc
       ? `<div class="pet-hero-slot" onclick="event.stopPropagation(); openPetActionModal();"><span class="pet-remove-tag">Tap: Remove</span><img class="slot-hero-img" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>`
       : '';
@@ -555,7 +548,7 @@
         <img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
         ${petHtml}
       </div>
-      ${otherHtml}
+      <div class="planet-hero-slot other-user-slot"><img class="slot-hero-img" src="${other.avatar}" alt="${other.name}" onerror="this.style.display='none'" /></div>
     `;
     applyHeroOffset();
     hydrateKeyedImages();
@@ -699,6 +692,7 @@
     new Razorpay({ key: RAZORPAY_KEY_ID, amount: orderData.amount_paise, currency: 'INR', name: 'HERO VERSE', description: `${orderData.coins} GB Coin Top-Up`, order_id: orderData.order_id, handler: async (resp) => { const vRes = await fetch(`${API_AUTH_BASE}/verify-razorpay-payment`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` }, body: JSON.stringify(resp) }); const vData = await vRes.json(); if (vData.ok) { walletState.balance = Number(vData.gb_balance ?? walletState.balance); renderWalletBalanceUI(); } } }).open();
   }
 
+  /* Automatic camera: if alone, snap back to your chosen hero. If bot/other users are present, pan freely. */
   (function initPlanetTouchAndJump() {
     const stage = document.getElementById('planet-stage');
     if (!stage) return;
@@ -717,7 +711,7 @@
       const now = Date.now();
       if (now - lastTap < 320) { triggerJump(); lastTap = 0; } else { lastTap = now; }
 
-      if (e.target.closest('.user-hero-slot') && roomMode === 'solo') {
+      if (e.target.closest('.user-hero-slot') && !hasOtherCharactersInRoom()) {
         mode = 'hero';
         startX = e.clientX - heroOffsetX;
       } else {
@@ -739,7 +733,7 @@
 
     function releaseDrag() {
       if (!mode) return;
-      if (roomMode === 'solo') {
+      if (!hasOtherCharactersInRoom()) {
         heroOffsetX = 0;
         planetPanX = 0;
         applyHeroOffset();
