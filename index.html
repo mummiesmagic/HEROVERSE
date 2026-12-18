@@ -1322,13 +1322,47 @@
         <input
           id="user-search-input"
           type="text"
-          placeholder="Search username (e.g. Johny, Angel, Jack)..."
+          placeholder="Search username..."
           oninput="filterSearchUsers(this.value)"
           autocomplete="off"
           style="width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(30,41,59,0.95);color:#ffffff;font-size:13.5px;outline:none;margin-bottom:12px;"
         />
 
         <div id="search-results-list" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- USER FULL PROFILE MODAL -->
+    <div id="user-profile-modal" class="wallet-modal-backdrop" onclick="closeUserProfileModal()">
+      <div class="wallet-modal-card gold-border" onclick="event.stopPropagation()">
+        <div class="wallet-modal-header">
+          <strong id="profile-modal-title" class="wallet-modal-title">USER PROFILE</strong>
+          <button type="button" class="wallet-close-btn" onclick="closeUserProfileModal()">✕</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(30,41,59,0.9);border:1px solid rgba(56,189,248,0.35);margin-bottom:12px;">
+          <img id="profile-modal-avatar" src="" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:contain;background:#0f172a;border:2px solid #fde047;" />
+          <div>
+            <div id="profile-modal-username" style="font-size:17px;font-weight:800;color:#fde047;"></div>
+            <div id="profile-modal-role" style="font-size:12px;color:#bae6fd;margin-top:2px;"></div>
+            <div id="profile-modal-status" style="font-size:11px;color:#4ade80;margin-top:4px;">Online in HERO VERSE</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:12px;">
+          <div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);">
+            <div style="color:#94a3b8;font-size:10.5px;">Aura</div>
+            <div id="profile-modal-aura" style="font-weight:700;color:#f8fafc;margin-top:2px;">Royal Soul</div>
+          </div>
+          <div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);">
+            <div style="color:#94a3b8;font-size:10.5px;">Pet</div>
+            <div id="profile-modal-pet" style="font-weight:700;color:#f8fafc;margin-top:2px;">Superdog</div>
+          </div>
+        </div>
+
+        <button id="profile-send-pm-btn" type="button" class="wallet-cta-btn" style="margin-top:0;">
+          Send Private Messages
+        </button>
       </div>
     </div>
 
@@ -1562,8 +1596,21 @@
       document.getElementById('topup-modal').classList.remove('open');
     }
 
+    const USER_PROFILES = {
+      Johny: { name: 'Johny', avatar: 'Johny.png', role: 'Hero', aura: 'Solar Pulse', pet: 'Superdog' },
+      Jennie: { name: 'Jennie', avatar: 'Jennie.png', role: 'Hero', aura: 'Starlight Veil', pet: 'Catmeow' },
+      Sylvia: { name: 'Sylvia', avatar: 'Sylvia.png', role: 'Hero', aura: 'Moonlit Grace', pet: 'Catmeow' },
+      Jason: { name: 'Jason', avatar: 'Jason.png', role: 'Hero', aura: 'Titan Flame', pet: 'Superdog' },
+      Rose: { name: 'Rose', avatar: 'Rose.png', role: 'Hero', aura: 'Crimson Bloom', pet: 'Catmeow' },
+      Emily: { name: 'Emily', avatar: 'Emily.png', role: 'Hero', aura: 'Frost Spark', pet: 'Superdog' },
+      Angel: { name: 'Angel', avatar: 'Angel.png', role: 'Hero', aura: 'Celestial Wing', pet: 'Catmeow' },
+      Jack: { name: 'Jack', avatar: 'Jack.png', role: 'Hero', aura: 'Shadow Volt', pet: 'Superdog' },
+      [ROB_BOT_NAME]: { name: ROB_BOT_NAME, avatar: ROB_BOT_FILE, role: 'Guide Bot', aura: 'Cyber Core', pet: 'None' }
+    };
+
     function openSearchUsersModal() {
       closeSideDrawer();
+      closeUserProfileModal();
       const input = document.getElementById('user-search-input');
       if (input) input.value = '';
       filterSearchUsers('');
@@ -1575,31 +1622,54 @@
       document.getElementById('search-users-modal').classList.remove('open');
     }
 
+    function openUserProfileModal(username) {
+      const profile = USER_PROFILES[username];
+      if (!profile) return;
+      closeSearchUsersModal();
+
+      document.getElementById('profile-modal-title').textContent = `${profile.name.toUpperCase()} PROFILE`;
+      document.getElementById('profile-modal-username').textContent = profile.name;
+      document.getElementById('profile-modal-role').textContent = profile.role;
+      document.getElementById('profile-modal-aura').textContent = profile.aura;
+      document.getElementById('profile-modal-pet').textContent = profile.pet;
+
+      const avatarEl = document.getElementById('profile-modal-avatar');
+      avatarEl.alt = profile.name;
+      loadCleanCharacterSrc(profile.avatar, (cleanSrc) => { avatarEl.src = cleanSrc; });
+
+      const pmBtn = document.getElementById('profile-send-pm-btn');
+      pmBtn.onclick = () => { closeUserProfileModal(); sendPrivateMsgFromSearch(profile.name); };
+
+      document.getElementById('user-profile-modal').classList.add('open');
+    }
+
+    function closeUserProfileModal() {
+      document.getElementById('user-profile-modal').classList.remove('open');
+    }
+
     function filterSearchUsers(query) {
       const listEl = document.getElementById('search-results-list');
       const q = String(query || '').trim().toLowerCase();
-      const allUsers = [
-        ...characters.map(c => ({ name: c.name, avatar: c.avatar, role: 'Hero' })),
-        { name: ROB_BOT_NAME, avatar: ROB_BOT_FILE, role: 'Guide Bot' }
-      ];
-      const matches = q ? allUsers.filter(u => u.name.toLowerCase().includes(q)) : allUsers;
 
+      if (!q) {
+        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:16px;">Type a username to search.</div>`;
+        return;
+      }
+
+      const matches = Object.values(USER_PROFILES).filter(u => u.name.toLowerCase().includes(q));
       if (matches.length === 0) {
         listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:12px;">No user found for "${query}"</div>`;
         return;
       }
 
       listEl.innerHTML = matches.map(u => `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(30,41,59,0.88);border:1px solid rgba(148,163,184,0.25);">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${u.avatar}" alt="${u.name}" style="width:32px;height:32px;border-radius:50%;object-fit:contain;background:#0f172a;border:1px solid #fde047;" onerror="this.style.display='none'" />
-            <div>
-              <div style="color:#f8fafc;font-size:13px;font-weight:700;">${u.name}</div>
-              <div style="color:#94a3b8;font-size:10.5px;">${u.role}</div>
-            </div>
-          </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:rgba(30,41,59,0.88);border:1px solid rgba(148,163,184,0.25);">
+          <button type="button" onclick="openUserProfileModal('${u.name}')" style="display:flex;align-items:center;gap:8px;background:none;border:none;color:#f8fafc;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left;padding:0;">
+            <img src="${u.avatar}" alt="${u.name}" style="width:30px;height:30px;border-radius:50%;object-fit:contain;background:#0f172a;border:1px solid #fde047;" onerror="this.style.display='none'" />
+            <span style="text-decoration:underline;text-underline-offset:3px;color:#fde047;">${u.name}</span>
+          </button>
           <button type="button" onclick="sendPrivateMsgFromSearch('${u.name}')" style="padding:6px 10px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">
-            Send Private message
+            Send Private Messages
           </button>
         </div>
       `).join('');
@@ -1607,11 +1677,9 @@
 
     function sendPrivateMsgFromSearch(username) {
       closeSearchUsersModal();
-      if (username === ROB_BOT_NAME) {
-        chatTargetIsBot = true;
-        updateChatTargetLabel();
-      }
-      alert(`Private message chat with ${username} will open here once Supabase messaging is linked.`);
+      closeUserProfileModal();
+      if (username === ROB_BOT_NAME) { chatTargetIsBot = true; updateChatTargetLabel(); }
+      alert(`Private Messages with ${username} will open here once Supabase messaging is linked.`);
     }
 
     async function startRazorpayTopUp(packInr, coins) {
