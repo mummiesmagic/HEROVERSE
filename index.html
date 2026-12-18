@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HERO VERSE - Chat and Play</title>
   <style>
-    :root { --locked-vh: 100dvh; }
+    :root { --locked-vh: 100dvh; --hero-scale: 1; }
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html {
       width: 100%; height: var(--locked-vh); background-color: #0b0214; overflow: hidden;
@@ -104,7 +104,8 @@
       position: absolute; bottom: 6px; width: 128px; height: 152px; pointer-events: auto;
       background: transparent;
       --slot-x: 0px;
-      transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0);
+      transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(var(--hero-scale));
+      transform-origin: bottom center;
     }
     .planet-hero-slot.rob-bot-slot { left: 42%; }
     .planet-hero-slot.user-hero-slot { left: 56%; }
@@ -112,8 +113,8 @@
 
     .pet-hero-slot {
       position: absolute; bottom: 10px; left: 74%; width: 76px; height: 64px;
-      transform: translateX(-50%); pointer-events: auto; background: transparent;
-      cursor: pointer; animation: hvPetBob 2.4s ease-in-out infinite;
+      transform: translateX(-50%) scale(var(--hero-scale)); transform-origin: bottom center;
+      pointer-events: auto; background: transparent; cursor: pointer; animation: hvPetBob 2.4s ease-in-out infinite;
     }
     .pet-remove-tag {
       position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
@@ -121,27 +122,26 @@
       padding: 2px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid #fecaca;
     }
 
-    /* Keep original colors intact; use mix-blend-mode only if canvas keying is skipped */
     .slot-hero-img {
       width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
       background: transparent !important; display: block;
       animation: hvIdleBreath 2.8s ease-in-out infinite;
     }
-    .rob-bot-slot .slot-hero-img { animation-delay: 0.4s; }
+    .rob-bot-slot .slot-hero-img { animation-delay: 0.4s; mix-blend-mode: normal !important; filter: none !important; }
 
     @keyframes hvIdleBreath {
       0%, 100% { transform: translateY(0) scaleY(1); }
       50% { transform: translateY(-4px) scaleY(1.02); }
     }
     @keyframes hvPetBob {
-      0%, 100% { transform: translateX(-50%) translateY(0); }
-      50% { transform: translateX(-50%) translateY(-6px); }
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(var(--hero-scale)); }
+      50% { transform: translateX(-50%) translateY(-6px) scale(var(--hero-scale)); }
     }
     @keyframes hvHeroJump {
-      0%   { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(1); }
-      35%  { transform: translate3d(calc(-50% + var(--slot-x)), -72px, 0) scale(1.06); }
-      65%  { transform: translate3d(calc(-50% + var(--slot-x)), -18px, 0) scale(0.98); }
-      100% { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(1); }
+      0%   { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(var(--hero-scale)); }
+      35%  { transform: translate3d(calc(-50% + var(--slot-x)), -72px, 0) scale(calc(var(--hero-scale) * 1.06)); }
+      65%  { transform: translate3d(calc(-50% + var(--slot-x)), -18px, 0) scale(calc(var(--hero-scale) * 0.98)); }
+      100% { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(var(--hero-scale)); }
     }
     .planet-hero-slot.jumping { animation: hvHeroJump 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important; }
 
@@ -422,6 +422,7 @@
   function setPlanetWorldSize(pct) {
     const val = Number(pct) || 100;
     planetScale = val / 100;
+    document.documentElement.style.setProperty('--hero-scale', String(planetScale));
     document.getElementById('planet-size-label').textContent = `${val}%`;
     applyPlanetTransform(false);
   }
@@ -453,9 +454,8 @@
   function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
   function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
 
-  /* Preserve original colors on Rob Bot and heroes; only key out near-black backgrounds if same-origin canvas is allowed */
   function hydrateKeyedImages() {
-    document.querySelectorAll('#planet-heroes-lineup img.slot-hero-img').forEach((img) => {
+    document.querySelectorAll('#planet-heroes-lineup img.slot-hero-img:not([data-no-key="1"])').forEach((img) => {
       const src = img.getAttribute('data-orig-src') || img.getAttribute('src');
       if (!src) return;
       img.setAttribute('data-orig-src', src);
@@ -550,7 +550,7 @@
       : '';
 
     document.getElementById('planet-heroes-lineup').innerHTML = `
-      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
+      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" data-no-key="1" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
       <div class="planet-hero-slot user-hero-slot">
         <img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
         ${petHtml}
