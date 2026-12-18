@@ -96,7 +96,6 @@
     .hv-input { width: 100%; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #38bdf8; background: #1e293b; color: #fff; font-size: 12.5px; outline: none; }
     .hv-btn { width: 100%; height: 36px; border-radius: 9px; border: none; background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
     .hv-btn.blue { background: linear-gradient(135deg,#0284c7,#0369a1); }
-    .hv-btn.red { background: linear-gradient(135deg,#dc2626,#991b1b); }
     .status-note { font-size: 11px; color: #bae6fd; line-height: 1.35; }
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
@@ -125,17 +124,6 @@
     .planet-hero-slot.user-hero-slot { left: 56%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
     .planet-hero-slot.other-user-slot { left: 68%; }
 
-    .pet-hero-slot {
-      position: absolute; bottom: 8px; left: 74%; width: 76px; height: 64px;
-      transform: translateX(-50%) scale(var(--hero-scale)); transform-origin: bottom center;
-      pointer-events: auto; background: transparent; cursor: pointer; animation: hvPetBob 2.4s ease-in-out infinite;
-    }
-    .pet-remove-tag {
-      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
-      background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 10px; font-weight: 800;
-      padding: 2px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid #fecaca;
-    }
-
     .slot-hero-img {
       width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
       background: transparent !important; display: block;
@@ -154,10 +142,6 @@
     @keyframes hvIdleBreath {
       0%, 100% { transform: translateY(0) scaleY(1); }
       50% { transform: translateY(-4px) scaleY(1.02); }
-    }
-    @keyframes hvPetBob {
-      0%, 100% { transform: translateX(-50%) translateY(0) scale(var(--hero-scale)); }
-      50% { transform: translateX(-50%) translateY(-6px) scale(var(--hero-scale)); }
     }
     @keyframes hvHeroJump {
       0%   { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost))); }
@@ -236,13 +220,6 @@
         <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()"><span>Private Messages</span><span>💬</span></button>
         <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()"><span>Friends</span><span>👥</span></button>
 
-        <button class="drawer-item-btn" type="button" onclick="togglePetsDrawer()"><span>Pets</span><span>▾</span></button>
-        <div id="drawer-pets-panel" class="drawer-dropdown">
-          <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Superdog.png')"><span>Superdog</span><span>Attach</span></button>
-          <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Catmeow.png')"><span>Catmeow</span><span>Attach</span></button>
-          <button class="drawer-item-btn" type="button" onclick="removePetFromRoom()"><span>Remove Pet</span><span>✕</span></button>
-        </div>
-
         <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()"><span>Shop</span><span>🛒</span></button>
 
         <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()">
@@ -284,14 +261,6 @@
         <input id="chat-input" type="text" placeholder="Ask Rob Bot in English..." autocomplete="off" />
         <button id="send-btn" type="submit">Send</button>
       </form>
-    </div>
-  </div>
-
-  <div id="pet-action-modal" class="modal-backdrop" onclick="closePetActionModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div class="drawer-header"><span>PET OPTIONS</span><button class="drawer-close-btn" type="button" onclick="closePetActionModal()">✕</button></div>
-      <div class="status-note">Is pet ko chatroom se remove karna hai?</div>
-      <button class="hv-btn red" type="button" onclick="removePetFromRoom(); closePetActionModal();">Remove Pet</button>
     </div>
   </div>
 
@@ -377,8 +346,7 @@
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
     { q: 'How to use send private messages ?', a: 'Click menu, Search username, then tap Send Private Messages. Thanks for your cooperation' },
     { q: 'How can I move my Character?', a: 'Double-tap anywhere left or right to jump there. Swipe to pan the room.' },
-    { q: 'How to change Hero or character?', a: 'Tap Change Hero at the top and click any Time Capsule to pick SH1-SH5 or SW1-SW5.' },
-    { q: 'How to get a pet?', a: 'Open Pets inside the menu. Tap the pet in room to remove it.' }
+    { q: 'How to change Hero or character?', a: 'Tap Change Hero at the top and click any Time Capsule to pick SH1-SH5 or SW1-SW5.' }
   ];
 
   const GB_PACKS = [
@@ -387,7 +355,7 @@
     { inr: 900, coins: 50 }, { inr: 2500, coins: 100 }, { inr: 5000, coins: 300 }
   ];
 
-  let currentCharIndex = 0, activePetSrc = '';
+  let currentCharIndex = 0;
   let roomOtherUsers = [];
   let botIndex = 0, botTimer = null, botHideTimer = null;
   let activeSession = null;
@@ -434,14 +402,8 @@
   function openSideDrawer(e) { if (e) e.stopPropagation(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
   function toggleRegisterDropdown() { document.getElementById('register-dropdown').classList.toggle('open'); }
-  function togglePetsDrawer() { document.getElementById('drawer-pets-panel').classList.toggle('open'); }
   function openRegisterModal() { openScreen('chat-window-page'); openSideDrawer(); document.getElementById('drawer-settings-panel').classList.add('open'); document.getElementById('register-dropdown').classList.add('open'); }
   function openLoginModal() { openScreen('login-form-page'); }
-
-  function selectPetForRoom(src) { activePetSrc = src; renderLineup(); closeSideDrawer(); }
-  function removePetFromRoom() { activePetSrc = ''; renderLineup(); closeSideDrawer(); }
-  function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
-  function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
 
   function renderCharacterCarousel() {
     const c = characters[currentCharIndex] || characters[0];
@@ -467,15 +429,11 @@
       .filter(u => u && u.avatar)
       .map((u, idx) => `<div class="planet-hero-slot other-user-slot" style="left:${68 + idx * 11}%;"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name || 'User'}" onerror="this.style.display='none'" /></div>`)
       .join('');
-    const petHtml = activePetSrc
-      ? `<div class="pet-hero-slot" onclick="event.stopPropagation(); openPetActionModal();"><span class="pet-remove-tag">Tap: Remove</span><img class="slot-hero-img" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>`
-      : '';
 
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
       <div class="planet-hero-slot user-hero-slot" data-char="${c.name}">
         <img id="user-hero-avatar-img" class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
-        ${petHtml}
       </div>
       ${othersHtml}
     `;
@@ -660,7 +618,7 @@
     }
 
     stage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages, .pet-hero-slot')) return;
+      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
       const now = Date.now();
       if (now - lastTap < 320) { triggerJumpToClientX(e.clientX); lastTap = 0; mode = null; return; }
       lastTap = now;
