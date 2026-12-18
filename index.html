@@ -456,15 +456,17 @@
   function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
   function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
 
-  /* Remove outer connected black box specifically on Angel_front.png and Angel_back.png */
-  function applyAngelEdgeKey(img, src) {
-    if (!img || !ANGEL_VARIANT_SRCS.has(src)) {
+  /* Remove outer black box AND enclosed arm/waist black pockets on Angel_front.png / Angel_back.png */
+  function applyAngelEdgeKey(img, src, forceFresh = false) {
+    const cleanSrc = String(src || '').split('?')[0];
+    if (!img || !ANGEL_VARIANT_SRCS.has(cleanSrc)) {
       img?.classList.remove('angel-keyed');
       return;
     }
     img.classList.add('angel-keyed');
-    if (keyedAngelCache.has(src)) {
-      img.src = keyedAngelCache.get(src);
+    const cacheKey = `${cleanSrc}_v2`;
+    if (!forceFresh && keyedAngelCache.has(cacheKey)) {
+      img.src = keyedAngelCache.get(cacheKey);
       return;
     }
     const probe = new Image();
@@ -484,15 +486,19 @@
         const queue = new Int32Array(w * h);
         let head = 0, tail = 0;
 
+        const isDarkBg = (pos) => {
+          const i = pos * 4;
+          if (px[i + 3] === 0) return false;
+          const r = px[i], g = px[i + 1], b = px[i + 2];
+          return r < 34 && g < 34 && b < 34 && Math.max(r, g, b) - Math.min(r, g, b) < 16;
+        };
+
         const pushIfDark = (x, y) => {
           if (x < 0 || y < 0 || x >= w || y >= h) return;
           const pos = y * w + x;
           if (visited[pos]) return;
           visited[pos] = 1;
-          const i = pos * 4;
-          if (px[i + 3] > 0 && px[i] < 28 && px[i + 1] < 28 && px[i + 2] < 28) {
-            queue[tail++] = pos;
-          }
+          if (isDarkBg(pos)) queue[tail++] = pos;
         };
 
         for (let x = 0; x < w; x++) { pushIfDark(x, 0); pushIfDark(x, h - 1); }
@@ -508,16 +514,27 @@
           pushIfDark(x - 1, y); pushIfDark(x + 1, y); pushIfDark(x, y - 1); pushIfDark(x, y + 1);
         }
 
+        // Also clear enclosed arm-gap black pockets in the mid-torso band (y: 35%-65%, x: 25%-75%)
+        for (let y = Math.floor(h * 0.35); y < Math.floor(h * 0.65); y++) {
+          for (let x = Math.floor(w * 0.25); x < Math.floor(w * 0.75); x++) {
+            const pos = y * w + x;
+            if (!visited[pos] && isDarkBg(pos)) {
+              px[pos * 4 + 3] = 0;
+              changed = true;
+            }
+          }
+        }
+
         if (changed) {
           ctx.putImageData(imgData, 0, 0);
           const url = canvas.toDataURL('image/png');
-          keyedAngelCache.set(src, url);
+          keyedAngelCache.set(cacheKey, url);
           img.src = url;
           img.classList.remove('angel-keyed');
         }
       } catch (_) {}
     };
-    probe.src = src;
+    probe.src = forceFresh ? `${cleanSrc}?cb=${Date.now()}` : cleanSrc;
   }
 
   function toggleSpecialVariants(name) {
@@ -545,7 +562,7 @@
     img.style.display = 'block';
     img.onerror = () => { img.onerror = null; img.src = v.fallback || `${name}.png`; };
     img.src = v.layout;
-    applyAngelEdgeKey(img, v.layout);
+    applyAngelEdgeKey(img, v.layout, true);
     document.getElementById('special-char-dropdown')?.classList.remove('open');
     renderLineup();
   }
@@ -560,7 +577,7 @@
     img.style.display = 'block';
     img.onerror = () => { img.onerror = null; img.src = characters[0].layout; };
     img.src = c.layout;
-    applyAngelEdgeKey(img, c.layout);
+    applyAngelEdgeKey(img, c.layout, false);
 
     const isSpecial = Boolean(SPECIAL_CHAR_VARIANTS[c.name]);
     img.style.cursor = isSpecial ? 'pointer' : 'default';
@@ -599,7 +616,7 @@
       ${othersHtml}
     `;
     const heroImg = document.getElementById('user-hero-avatar-img');
-    if (heroImg) applyAngelEdgeKey(heroImg, c.avatar);
+    if (heroImg) applyAngelEdgeKey(heroImg, c.avatar, false);
     applyHeroOffset();
   }
 
