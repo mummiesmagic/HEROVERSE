@@ -36,8 +36,8 @@
     #btn-login { top: 87.3%; }
 
     #create-account-page, #chat-window-page, #login-form-page { background: radial-gradient(circle at top, #1b1144 0%, #070314 100%); color: #fff; }
-    #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; mix-blend-mode: screen; }
+    #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; isolation: isolate; }
+    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; mix-blend-mode: lighten; background: transparent; }
     .char-top-bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; }
     .mini-pill-btn { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .char-name-badge { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #38bdf8; color: #e0f2fe; font-size: 11.5px; font-weight: 700; }
@@ -57,7 +57,7 @@
       background: #1e293b; color: #fde047; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
     }
 
-    #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+    #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: none; }
     .planet-top-bar { position: relative; z-index: 30; padding: max(10px, env(safe-area-inset-top)) 12px 10px; display: flex; justify-content: space-between; align-items: center; }
     .hamburger-btn { width: 36px; height: 34px; border-radius: 10px; background: rgba(15,23,42,0.85); border: 1.5px solid #facc15; color: #fde047; font-size: 18px; font-weight: 900; cursor: pointer; }
     .planet-top-actions { display: flex; gap: 7px; }
@@ -88,27 +88,27 @@
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
 
-    #chat-messages { position: relative; z-index: 14; padding: 4px 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    #chat-messages { position: relative; z-index: 25; padding: 4px 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
     .msg-row { display: flex; align-items: flex-end; gap: 7px; max-width: 92%; align-self: flex-start; }
-    .msg-mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #0f172a; border: 1px solid #38bdf8; flex-shrink: 0; mix-blend-mode: screen; }
+    .msg-mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #0f172a; border: 1px solid #38bdf8; flex-shrink: 0; mix-blend-mode: lighten; }
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; transition: opacity 0.25s ease; }
     .msg-row.fading-out .msg-bubble { opacity: 0; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
 
-    #planet-world { position: absolute; top: 0; bottom: 46px; left: -65%; width: 320%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; }
+    #planet-world { position: absolute; top: 0; bottom: 46px; left: -65%; width: 320%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; isolation: isolate; }
     #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
-    #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
-    .planet-hero-slot { position: absolute; bottom: 0; width: 128px; height: 152px; transform: translateX(-50%); pointer-events: auto; }
+    #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; isolation: isolate; }
+    .planet-hero-slot { position: absolute; bottom: 0; width: 128px; height: 152px; pointer-events: auto; background: transparent; isolation: isolate; --slot-x: 0px; --slot-y: 0px; transform: translate3d(calc(-50% + var(--slot-x)), var(--slot-y), 0); }
     .planet-hero-slot.rob-bot-slot { left: 43%; }
     .planet-hero-slot.user-hero-slot { left: 57%; }
-    .pet-hero-slot { position: absolute; bottom: 22px; left: 64.2%; width: 104px; height: 82px; transform: translateX(-50%); pointer-events: auto; }
-    .slot-hero-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; mix-blend-mode: screen; }
+    .pet-hero-slot { position: absolute; bottom: 22px; left: 64.2%; width: 104px; height: 82px; transform: translateX(-50%); pointer-events: auto; background: transparent; isolation: isolate; }
+    .slot-hero-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; mix-blend-mode: lighten; background: transparent; display: block; }
 
     @keyframes hvHeroJump {
-      0%   { transform: translateX(-50%) translateY(0) scale(1); }
-      35%  { transform: translateX(-50%) translateY(-58px) scale(1.06); }
-      65%  { transform: translateX(-50%) translateY(-14px) scale(0.98); }
-      100% { transform: translateX(-50%) translateY(0) scale(1); }
+      0%   { transform: translate3d(calc(-50% + var(--slot-x)), var(--slot-y), 0) scale(1); }
+      35%  { transform: translate3d(calc(-50% + var(--slot-x)), calc(var(--slot-y) - 64px), 0) scale(1.06); }
+      65%  { transform: translate3d(calc(-50% + var(--slot-x)), calc(var(--slot-y) - 16px), 0) scale(0.98); }
+      100% { transform: translate3d(calc(-50% + var(--slot-x)), var(--slot-y), 0) scale(1); }
     }
     .planet-hero-slot.jumping { animation: hvHeroJump 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
 
@@ -307,7 +307,7 @@
         <button class="drawer-close-btn" type="button" onclick="closeUserProfileModal()">✕</button>
       </div>
       <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#1e293b;">
-        <img id="profile-modal-avatar" src="" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:contain;background:#0f172a;border:2px solid #fde047;mix-blend-mode:screen;" onerror="this.style.display='none'" />
+        <img id="profile-modal-avatar" src="" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:contain;background:#0f172a;border:2px solid #fde047;mix-blend-mode:lighten;" onerror="this.style.display='none'" />
         <div>
           <div id="profile-modal-username" style="font-size:17px;font-weight:800;color:#fde047;"></div>
           <div id="profile-modal-role" style="font-size:12px;color:#bae6fd;"></div>
@@ -399,10 +399,18 @@
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
 
   let planetPanX = 0, planetPanY = 0, planetScale = 1;
+  let heroOffsetX = 0, heroOffsetY = 0;
 
   function applyPlanetTransform() {
     const world = document.getElementById('planet-world');
     if (world) world.style.transform = `translate3d(${planetPanX}px, ${planetPanY}px, 0) scale(${planetScale})`;
+  }
+  function applyHeroOffset() {
+    const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
+    if (slot) {
+      slot.style.setProperty('--slot-x', `${heroOffsetX}px`);
+      slot.style.setProperty('--slot-y', `${heroOffsetY}px`);
+    }
   }
   function toggleSettingsDrawer() { document.getElementById('drawer-settings-panel')?.classList.toggle('open'); }
   function setPlanetWorldSize(pct) {
@@ -426,6 +434,10 @@
     document.getElementById(id).classList.add('active');
     closeSideDrawer();
     syncViewportLock();
+    if (id === 'chat-window-page') {
+      renderLineup();
+      startBotCycle();
+    }
   }
   function openSideDrawer(e) { if (e) e.stopPropagation(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
@@ -480,7 +492,7 @@
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
   function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
   function selectPetForRoom(src) { activePetSrc = src; renderLineup(); closeSideDrawer(); }
-  function confirmCharacterSelection() { renderLineup(); openScreen('chat-window-page'); startBotCycle(); }
+  function confirmCharacterSelection() { heroOffsetX = 0; heroOffsetY = 0; openScreen('chat-window-page'); }
 
   function renderLineup() {
     const c = characters[currentCharIndex];
@@ -489,6 +501,7 @@
       <div class="planet-hero-slot user-hero-slot"><img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div>
       ${activePetSrc ? `<div class="pet-hero-slot"><img class="slot-hero-img" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>` : ''}
     `;
+    applyHeroOffset();
   }
 
   function showSingleBotQA(pair) {
@@ -717,48 +730,13 @@
     }).open();
   }
 
-  (function initPlanetTouchPan() {
-    const stage = document.getElementById('planet-stage');
-    const world = document.getElementById('planet-world');
-    if (!stage || !world) return;
-    let dragging = false, startX = 0, startY = 0;
-
-    stage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
-      dragging = true;
-      startX = e.clientX - planetPanX;
-      startY = e.clientY - planetPanY;
-    });
-    stage.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      planetPanX = Math.max(-240, Math.min(240, e.clientX - startX));
-      planetPanY = Math.max(-70, Math.min(70, e.clientY - startY));
-      applyPlanetTransform();
-    });
-    stage.addEventListener('pointerup', () => { dragging = false; });
-    stage.addEventListener('pointercancel', () => { dragging = false; });
-
-    stage.addEventListener('touchstart', (e) => {
-      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
-      const t = e.touches[0];
-      dragging = true;
-      startX = t.clientX - planetPanX;
-      startY = t.clientY - planetPanY;
-    }, { passive: true });
-    stage.addEventListener('touchmove', (e) => {
-      if (!dragging) return;
-      const t = e.touches[0];
-      planetPanX = Math.max(-240, Math.min(240, t.clientX - startX));
-      planetPanY = Math.max(-70, Math.min(70, t.clientY - startY));
-      applyPlanetTransform();
-    }, { passive: true });
-    stage.addEventListener('touchend', () => { dragging = false; });
-  })();
-
-  (function initDoubleTapJump() {
+  (function initPlanetTouchAndJump() {
     const stage = document.getElementById('planet-stage');
     if (!stage) return;
+    let mode = null;
+    let startX = 0, startY = 0;
     let lastTap = 0;
+
     function triggerJump() {
       const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
       if (!slot) return;
@@ -766,22 +744,50 @@
       void slot.offsetWidth;
       slot.classList.add('jumping');
     }
-    stage.addEventListener('touchend', (e) => {
-      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop')) return;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
       const now = Date.now();
-      if (now - lastTap < 320) { triggerJump(); lastTap = 0; }
-      else lastTap = now;
-    }, { passive: true });
-    stage.addEventListener('dblclick', (e) => {
-      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop')) return;
-      triggerJump();
+      if (now - lastTap < 320) {
+        triggerJump();
+        lastTap = 0;
+      } else {
+        lastTap = now;
+      }
+
+      if (e.target.closest('.user-hero-slot')) {
+        mode = 'hero';
+        startX = e.clientX - heroOffsetX;
+        startY = e.clientY - heroOffsetY;
+      } else {
+        mode = 'world';
+        startX = e.clientX - planetPanX;
+        startY = e.clientY - planetPanY;
+      }
     });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!mode) return;
+      if (mode === 'hero') {
+        heroOffsetX = Math.max(-160, Math.min(160, e.clientX - startX));
+        heroOffsetY = Math.max(-90, Math.min(20, e.clientY - startY));
+        applyHeroOffset();
+      } else {
+        planetPanX = Math.max(-240, Math.min(240, e.clientX - startX));
+        planetPanY = Math.max(-70, Math.min(70, e.clientY - startY));
+        applyPlanetTransform();
+      }
+    });
+
+    stage.addEventListener('pointerup', () => { mode = null; });
+    stage.addEventListener('pointercancel', () => { mode = null; });
   })();
 
   syncViewportLock();
   renderCharacterCarousel();
   renderLineup();
   renderWalletBalanceUI();
+  startBotCycle();
 </script>
 </body>
 </html>
