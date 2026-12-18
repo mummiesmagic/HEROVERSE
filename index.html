@@ -49,12 +49,12 @@
       position: absolute; top: 73%; left: 50%; transform: translateX(-50%);
       width: min(260px, 80%); background: rgba(15, 23, 42, 0.96);
       border: 1.5px solid #facc15; border-radius: 12px; padding: 8px;
-      display: none; flex-direction: column; gap: 6px; z-index: 40;
+      display: none; flex-direction: column; gap: 6px; z-index: 45;
     }
     #special-char-dropdown.open { display: flex; }
     .special-variant-btn {
-      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #38bdf8;
-      background: #1e293b; color: #fde047; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
+      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #38bdf8;
+      background: #1e293b; color: #fde047; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left;
     }
 
     #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: none; background: #070314; }
@@ -366,14 +366,12 @@
 
   const SPECIAL_CHAR_VARIANTS = {
     Angel: [
-      { label: 'Angel Classic', layout: 'Angel_lay.png', avatar: 'Angel.png' },
-      { label: 'Angel Dawn', layout: 'Angel_dawn_lay.png', avatar: 'Angel.png' },
-      { label: 'Angel Eclipse', layout: 'Angel_eclipse_lay.png', avatar: 'Angel.png' }
+      { label: 'Angel front', layout: 'Angel_front.png', avatar: 'Angel_front.png', fallback: 'Angel.png' },
+      { label: 'Angel back', layout: 'Angel_back.png', avatar: 'Angel_back.png', fallback: 'Angel.png' }
     ],
     Jack: [
-      { label: 'Jack Classic', layout: 'Jack_lay.png', avatar: 'Jack.png' },
-      { label: 'Jack Shadow', layout: 'Jack_shadow_lay.png', avatar: 'Jack.png' },
-      { label: 'Jack Volt', layout: 'Jack_volt_lay.png', avatar: 'Jack.png' }
+      { label: 'Jack front', layout: 'Jack_front.png', avatar: 'Jack_front.png', fallback: 'Jack.png' },
+      { label: 'Jack back', layout: 'Jack_back.png', avatar: 'Jack_back.png', fallback: 'Jack.png' }
     ]
   };
 
@@ -457,9 +455,14 @@
     const box = document.getElementById('special-char-dropdown');
     const list = SPECIAL_CHAR_VARIANTS[name];
     if (!box || !list) return;
-    if (box.classList.contains('open') && box.dataset.forChar === name) { box.classList.remove('open'); return; }
+    if (box.classList.contains('open') && box.dataset.forChar === name) {
+      box.classList.remove('open');
+      return;
+    }
     box.dataset.forChar = name;
-    box.innerHTML = list.map((v, i) => `<button type="button" class="special-variant-btn" onclick="applySpecialVariant('${name}', ${i})">${v.label}</button>`).join('');
+    box.innerHTML = list.map((v, i) =>
+      `<button type="button" class="special-variant-btn" onclick="event.stopPropagation(); applySpecialVariant('${name}', ${i})">${v.label}</button>`
+    ).join('');
     box.classList.add('open');
   }
 
@@ -467,9 +470,11 @@
     const v = SPECIAL_CHAR_VARIANTS[name]?.[idx];
     const c = characters.find(x => x.name === name);
     if (!v || !c) return;
-    c.layout = v.layout; c.avatar = v.avatar;
+    c.layout = v.layout;
+    c.avatar = v.avatar;
     const img = document.getElementById('char-layout-img');
-    img.onerror = () => { img.onerror = null; img.src = c.layout; };
+    img.style.display = 'block';
+    img.onerror = () => { img.onerror = null; img.src = v.fallback || `${name}.png`; };
     img.src = v.layout;
     document.getElementById('special-char-dropdown')?.classList.remove('open');
     renderLineup();
@@ -478,12 +483,26 @@
   function renderCharacterCarousel() {
     const c = characters[currentCharIndex] || characters[0];
     const img = document.getElementById('char-layout-img');
-    document.getElementById('special-char-dropdown')?.classList.remove('open');
+    const stage = document.getElementById('char-stage');
+    const box = document.getElementById('special-char-dropdown');
+    if (box) box.classList.remove('open');
     document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
+    img.style.display = 'block';
     img.onerror = () => { img.onerror = null; img.src = characters[0].layout; };
     img.src = c.layout;
-    img.style.cursor = SPECIAL_CHAR_VARIANTS[c.name] ? 'pointer' : 'default';
-    img.onclick = () => { if (SPECIAL_CHAR_VARIANTS[c.name]) toggleSpecialVariants(c.name); };
+
+    const isSpecial = Boolean(SPECIAL_CHAR_VARIANTS[c.name]);
+    img.style.cursor = isSpecial ? 'pointer' : 'default';
+    img.onclick = (e) => {
+      e.stopPropagation();
+      if (isSpecial) toggleSpecialVariants(c.name);
+    };
+    if (stage) {
+      stage.onclick = (e) => {
+        if (e.target.closest('button, #special-char-dropdown, .char-top-bar')) return;
+        if (isSpecial) toggleSpecialVariants(c.name);
+      };
+    }
   }
 
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
@@ -503,7 +522,7 @@
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
       <div class="planet-hero-slot user-hero-slot" data-char="${c.name}">
-        <img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
+        <img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.onerror=null;this.src='${c.name}.png';" />
         ${petHtml}
       </div>
       ${othersHtml}
