@@ -37,13 +37,25 @@
 
     #create-account-page, #chat-window-page, #login-form-page { background: radial-gradient(circle at top, #1b1144 0%, #070314 100%); color: #fff; }
     #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
+    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; mix-blend-mode: screen; }
     .char-top-bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; }
     .mini-pill-btn { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .char-name-badge { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #38bdf8; color: #e0f2fe; font-size: 11.5px; font-weight: 700; }
     .yellow-arrow-btn { position: absolute; top: 41%; transform: translateY(-50%); width: 46px; height: 54px; border-radius: 14px; border: 2px solid #fef08a; background: #facc15; color: #1e1b4b; font-size: 20px; font-weight: 900; cursor: pointer; z-index: 32; }
     #prev-char-btn { left: 7.5%; } #next-char-btn { right: 7.5%; }
     #select-char-btn { position: absolute; top: 66.5%; left: 50%; transform: translate(-50%,-50%); width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fecaca; background: #dc2626; color: #fff; font-weight: 900; cursor: pointer; z-index: 32; }
+
+    #special-char-dropdown {
+      position: absolute; top: 73%; left: 50%; transform: translateX(-50%);
+      width: min(260px, 80%); background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #facc15; border-radius: 12px; padding: 8px;
+      display: none; flex-direction: column; gap: 6px; z-index: 40;
+    }
+    #special-char-dropdown.open { display: flex; }
+    .special-variant-btn {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #38bdf8;
+      background: #1e293b; color: #fde047; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
+    }
 
     #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
     .planet-top-bar { position: relative; z-index: 30; padding: max(10px, env(safe-area-inset-top)) 12px 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -78,7 +90,7 @@
 
     #chat-messages { position: relative; z-index: 14; padding: 4px 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
     .msg-row { display: flex; align-items: flex-end; gap: 7px; max-width: 92%; align-self: flex-start; }
-    .msg-mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #0f172a; border: 1px solid #38bdf8; flex-shrink: 0; }
+    .msg-mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #0f172a; border: 1px solid #38bdf8; flex-shrink: 0; mix-blend-mode: screen; }
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; transition: opacity 0.25s ease; }
     .msg-row.fading-out .msg-bubble { opacity: 0; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
@@ -90,7 +102,15 @@
     .planet-hero-slot.rob-bot-slot { left: 43%; }
     .planet-hero-slot.user-hero-slot { left: 57%; }
     .pet-hero-slot { position: absolute; bottom: 22px; left: 64.2%; width: 104px; height: 82px; transform: translateX(-50%); pointer-events: auto; }
-    .slot-hero-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
+    .slot-hero-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; mix-blend-mode: screen; }
+
+    @keyframes hvHeroJump {
+      0%   { transform: translateX(-50%) translateY(0) scale(1); }
+      35%  { transform: translateX(-50%) translateY(-58px) scale(1.06); }
+      65%  { transform: translateX(-50%) translateY(-14px) scale(0.98); }
+      100% { transform: translateX(-50%) translateY(0) scale(1); }
+    }
+    .planet-hero-slot.jumping { animation: hvHeroJump 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .chat-input-bar { position: absolute; bottom: 0; left: 0; z-index: 80; width: 100%; height: 46px; padding: 5px 10px; background: rgba(15,23,42,0.95); border-top: 1.5px solid #a78bfa; display: flex; gap: 8px; align-items: center; }
     #chat-input { flex: 1; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid #94a3b8; background: #1e293b; color: #fff; outline: none; }
@@ -128,10 +148,11 @@
         <button class="mini-pill-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
         <div id="char-counter-badge" class="char-name-badge">JOHNY (1 / 8)</div>
       </div>
-      <img id="char-layout-img" src="Johny_lay.png" alt="Character" />
+      <img id="char-layout-img" src="Johny_lay.png" alt="Character" onerror="this.style.display='none'" />
       <button id="prev-char-btn" class="yellow-arrow-btn" type="button" onclick="prevCharacter()">&#9664;</button>
       <button id="next-char-btn" class="yellow-arrow-btn" type="button" onclick="nextCharacter()">&#9654;</button>
       <button id="select-char-btn" type="button" onclick="confirmCharacterSelection()">&#10003;</button>
+      <div id="special-char-dropdown"></div>
     </div>
   </div>
 
@@ -153,23 +174,19 @@
         </div>
 
         <button class="drawer-item-btn" type="button" onclick="closeSideDrawer(); openLoginModal();">
-          <span>Profile</span>
-          <span>›</span>
+          <span>Profile</span><span>›</span>
         </button>
 
         <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()">
-          <span>Private Messages</span>
-          <span>💬</span>
+          <span>Private Messages</span><span>💬</span>
         </button>
 
         <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()">
-          <span>Friends</span>
-          <span>👥</span>
+          <span>Friends</span><span>👥</span>
         </button>
 
         <button class="drawer-item-btn" type="button" onclick="togglePetsDrawer()">
-          <span>Pets</span>
-          <span>▾</span>
+          <span>Pets</span><span>▾</span>
         </button>
         <div id="drawer-pets-panel" class="drawer-dropdown">
           <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Superdog.png')">
@@ -181,8 +198,7 @@
         </div>
 
         <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()">
-          <span>Shop</span>
-          <span>🛒</span>
+          <span>Shop</span><span>🛒</span>
         </button>
 
         <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()">
@@ -199,31 +215,25 @@
         </button>
 
         <button class="drawer-item-btn" type="button" onclick="toggleSettingsDrawer()">
-          <span>Settings</span>
-          <span>▾</span>
+          <span>Settings</span><span>▾</span>
         </button>
         <div id="drawer-settings-panel" class="drawer-dropdown">
           <button class="drawer-item-btn" type="button" onclick="toggleRegisterDropdown()">
-            <span>Register Account</span>
-            <span>▾</span>
+            <span>Register Account</span><span>▾</span>
           </button>
 
           <div id="register-dropdown" class="drawer-dropdown">
             <input id="reg-username" class="hv-input" type="text" placeholder="Username (unique)" autocomplete="off" />
-
             <div class="recovery-row">
               <div id="reg-recovery-display" class="recovery-box">------</div>
               <button id="reg-recovery-toggle" class="square-toggle-btn" type="button" title="Show/Hide Recovery Code" onclick="toggleRecoveryVisibility()">□</button>
             </div>
-
             <button id="reg-start-btn" class="hv-btn blue" type="button" onclick="beginGmailOtpRegistration()">Register Account</button>
-
             <div id="otp-section" style="display:none;flex-direction:column;gap:6px;">
               <input id="reg-otp-input" class="hv-input" type="text" maxlength="6" placeholder="Put OTP code (60s)" autocomplete="off" />
               <button class="hv-btn" type="button" onclick="verifyOtpAndGenerateRecovery()">Verify OTP</button>
               <div id="otp-timer-note" class="status-note"></div>
             </div>
-
             <div id="reg-status-note" class="status-note">Username must be unique. OTP unlocks 6-char recovery code.</div>
           </div>
 
@@ -234,8 +244,7 @@
         </div>
 
         <button class="drawer-item-btn" type="button" onclick="closeSideDrawer(); openScreen('login-screen');">
-          <span>Exit</span>
-          <span>⎋</span>
+          <span>Exit</span><span>⎋</span>
         </button>
       </aside>
 
@@ -253,7 +262,6 @@
     </div>
   </div>
 
-  <!-- LOGIN SCREEN -->
   <div id="login-form-page" class="screen">
     <div class="sub-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -269,7 +277,6 @@
     </div>
   </div>
 
-  <!-- GMAIL PICKER FALLBACK MODAL -->
   <div id="gmail-picker-modal" class="modal-backdrop" onclick="closeGmailPicker()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="drawer-header">
@@ -282,7 +289,6 @@
     </div>
   </div>
 
-  <!-- SEARCH USERS MODAL -->
   <div id="search-users-modal" class="modal-backdrop" onclick="closeSearchUsersModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="drawer-header">
@@ -294,7 +300,6 @@
     </div>
   </div>
 
-  <!-- FULL USER PROFILE MODAL -->
   <div id="user-profile-modal" class="modal-backdrop" onclick="closeUserProfileModal()">
     <div class="modal-card gold-border" onclick="event.stopPropagation()">
       <div class="drawer-header">
@@ -302,7 +307,7 @@
         <button class="drawer-close-btn" type="button" onclick="closeUserProfileModal()">✕</button>
       </div>
       <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#1e293b;">
-        <img id="profile-modal-avatar" src="" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:contain;background:#0f172a;border:2px solid #fde047;" />
+        <img id="profile-modal-avatar" src="" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:contain;background:#0f172a;border:2px solid #fde047;mix-blend-mode:screen;" onerror="this.style.display='none'" />
         <div>
           <div id="profile-modal-username" style="font-size:17px;font-weight:800;color:#fde047;"></div>
           <div id="profile-modal-role" style="font-size:12px;color:#bae6fd;"></div>
@@ -312,7 +317,6 @@
     </div>
   </div>
 
-  <!-- GB WALLET MODAL -->
   <div id="gb-wallet-modal" class="modal-backdrop" onclick="closeWalletModals()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="drawer-header">
@@ -330,7 +334,6 @@
     </div>
   </div>
 
-  <!-- TOP UP ACCOUNT MODAL -->
   <div id="topup-modal" class="modal-backdrop" onclick="closeWalletModals()">
     <div class="modal-card gold-border" onclick="event.stopPropagation()">
       <div class="drawer-header">
@@ -359,6 +362,19 @@
     { name: 'Jack', layout: 'Jack_lay.png', avatar: 'Jack.png', role: 'Hero' }
   ];
 
+  const SPECIAL_CHAR_VARIANTS = {
+    Angel: [
+      { label: 'Angel Classic', layout: 'Angel_lay.png', avatar: 'Angel.png' },
+      { label: 'Angel Dawn', layout: 'Angel_dawn_lay.png', avatar: 'Angel.png' },
+      { label: 'Angel Eclipse', layout: 'Angel_eclipse_lay.png', avatar: 'Angel.png' }
+    ],
+    Jack: [
+      { label: 'Jack Classic', layout: 'Jack_lay.png', avatar: 'Jack.png' },
+      { label: 'Jack Shadow', layout: 'Jack_shadow_lay.png', avatar: 'Jack.png' },
+      { label: 'Jack Volt', layout: 'Jack_volt_lay.png', avatar: 'Jack.png' }
+    ]
+  };
+
   const robBotQA = [
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
     { q: 'How to use send private messages ?', a: 'Click menu, Search username, then tap Send Private Messages. Thanks for your cooperation' },
@@ -386,15 +402,9 @@
 
   function applyPlanetTransform() {
     const world = document.getElementById('planet-world');
-    if (world) {
-      world.style.transform = `translate3d(${planetPanX}px, ${planetPanY}px, 0) scale(${planetScale})`;
-    }
+    if (world) world.style.transform = `translate3d(${planetPanX}px, ${planetPanY}px, 0) scale(${planetScale})`;
   }
-
-  function toggleSettingsDrawer() {
-    document.getElementById('drawer-settings-panel')?.classList.toggle('open');
-  }
-
+  function toggleSettingsDrawer() { document.getElementById('drawer-settings-panel')?.classList.toggle('open'); }
   function setPlanetWorldSize(pct) {
     const val = Number(pct) || 100;
     planetScale = val / 100;
@@ -424,11 +434,49 @@
   function openRegisterModal() { openScreen('chat-window-page'); openSideDrawer(); document.getElementById('drawer-settings-panel').classList.add('open'); document.getElementById('register-dropdown').classList.add('open'); }
   function openLoginModal() { openScreen('login-form-page'); }
 
+  function toggleSpecialVariants(name) {
+    const box = document.getElementById('special-char-dropdown');
+    const list = SPECIAL_CHAR_VARIANTS[name];
+    if (!box || !list) return;
+    if (box.classList.contains('open') && box.dataset.forChar === name) {
+      box.classList.remove('open');
+      return;
+    }
+    box.dataset.forChar = name;
+    box.innerHTML = list.map((v, i) =>
+      `<button type="button" class="special-variant-btn" onclick="applySpecialVariant('${name}', ${i})">${v.label}</button>`
+    ).join('');
+    box.classList.add('open');
+  }
+
+  function applySpecialVariant(name, idx) {
+    const v = SPECIAL_CHAR_VARIANTS[name]?.[idx];
+    const c = characters.find(x => x.name === name);
+    if (!v || !c) return;
+    c.layout = v.layout;
+    c.avatar = v.avatar;
+    const img = document.getElementById('char-layout-img');
+    const fallback = `${name}_lay.png`;
+    img.style.display = 'block';
+    img.onerror = () => { img.onerror = null; img.src = fallback; };
+    img.src = v.layout;
+    document.getElementById('special-char-dropdown')?.classList.remove('open');
+    renderLineup();
+  }
+
   function renderCharacterCarousel() {
     const c = characters[currentCharIndex];
+    const img = document.getElementById('char-layout-img');
+    const box = document.getElementById('special-char-dropdown');
+    if (box) box.classList.remove('open');
     document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / 8)`;
-    document.getElementById('char-layout-img').src = c.layout;
+    img.style.display = 'block';
+    img.onerror = () => { img.onerror = null; img.src = `${c.name}_lay.png`; };
+    img.src = c.layout;
+    img.style.cursor = SPECIAL_CHAR_VARIANTS[c.name] ? 'pointer' : 'default';
+    img.onclick = () => { if (SPECIAL_CHAR_VARIANTS[c.name]) toggleSpecialVariants(c.name); };
   }
+
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
   function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
   function selectPetForRoom(src) { activePetSrc = src; renderLineup(); closeSideDrawer(); }
@@ -481,7 +529,6 @@
     const username = document.getElementById('reg-username').value.trim();
     if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) { setRegNote('Username 3-16 letters/numbers/_ hona chahiye.', 'err'); return; }
     pendingReg.username = username;
-
     if (window.HeroVerseNative && typeof window.HeroVerseNative.pickGmailAccount === 'function') {
       setRegNote('Opening Android Gmail account picker...', 'ok');
       window.HeroVerseNative.pickGmailAccount(username);
@@ -674,7 +721,6 @@
     const stage = document.getElementById('planet-stage');
     const world = document.getElementById('planet-world');
     if (!stage || !world) return;
-
     let dragging = false, startX = 0, startY = 0;
 
     stage.addEventListener('pointerdown', (e) => {
@@ -683,16 +729,53 @@
       startX = e.clientX - planetPanX;
       startY = e.clientY - planetPanY;
     });
-
     stage.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       planetPanX = Math.max(-240, Math.min(240, e.clientX - startX));
       planetPanY = Math.max(-70, Math.min(70, e.clientY - startY));
       applyPlanetTransform();
     });
-
     stage.addEventListener('pointerup', () => { dragging = false; });
     stage.addEventListener('pointercancel', () => { dragging = false; });
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
+      const t = e.touches[0];
+      dragging = true;
+      startX = t.clientX - planetPanX;
+      startY = t.clientY - planetPanY;
+    }, { passive: true });
+    stage.addEventListener('touchmove', (e) => {
+      if (!dragging) return;
+      const t = e.touches[0];
+      planetPanX = Math.max(-240, Math.min(240, t.clientX - startX));
+      planetPanY = Math.max(-70, Math.min(70, t.clientY - startY));
+      applyPlanetTransform();
+    }, { passive: true });
+    stage.addEventListener('touchend', () => { dragging = false; });
+  })();
+
+  (function initDoubleTapJump() {
+    const stage = document.getElementById('planet-stage');
+    if (!stage) return;
+    let lastTap = 0;
+    function triggerJump() {
+      const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
+      if (!slot) return;
+      slot.classList.remove('jumping');
+      void slot.offsetWidth;
+      slot.classList.add('jumping');
+    }
+    stage.addEventListener('touchend', (e) => {
+      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop')) return;
+      const now = Date.now();
+      if (now - lastTap < 320) { triggerJump(); lastTap = 0; }
+      else lastTap = now;
+    }, { passive: true });
+    stage.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop')) return;
+      triggerJump();
+    });
   })();
 
   syncViewportLock();
