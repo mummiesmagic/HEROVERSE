@@ -37,7 +37,8 @@
 
     #create-account-page, #chat-window-page, #login-form-page { background: radial-gradient(circle at top, #1b1144 0%, #070314 100%); color: #fff; }
     #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; background: transparent !important; }
+    #char-layout-img.angel-keyed { mix-blend-mode: lighten; }
     .char-top-bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; }
     .mini-pill-btn { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .char-name-badge { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #38bdf8; color: #e0f2fe; font-size: 11.5px; font-weight: 700; }
@@ -133,6 +134,7 @@
       opacity: 1 !important; mix-blend-mode: normal !important; filter: none !important;
       animation: hvIdleBreath 2.8s ease-in-out infinite;
     }
+    .slot-hero-img.angel-keyed { mix-blend-mode: lighten !important; }
     .rob-bot-slot .slot-hero-img { animation-delay: 0.4s; }
 
     @keyframes hvIdleBreath {
@@ -366,14 +368,17 @@
 
   const SPECIAL_CHAR_VARIANTS = {
     Angel: [
-      { label: 'Angel front', layout: 'Angel_front.png', avatar: 'Angel_front.png', fallback: 'Angel.png' },
-      { label: 'Angel back', layout: 'Angel_back.png', avatar: 'Angel_back.png', fallback: 'Angel.png' }
+      { label: 'Angel front', layout: 'Angel_front.png', avatar: 'Angel_front.png', fallback: 'Angel.png', keyBlack: true },
+      { label: 'Angel back', layout: 'Angel_back.png', avatar: 'Angel_back.png', fallback: 'Angel.png', keyBlack: true }
     ],
     Jack: [
-      { label: 'Jack front', layout: 'Jack_front.png', avatar: 'Jack_front.png', fallback: 'Jack.png' },
-      { label: 'Jack back', layout: 'Jack_back.png', avatar: 'Jack_back.png', fallback: 'Jack.png' }
+      { label: 'Jack front', layout: 'Jack_front.png', avatar: 'Jack_front.png', fallback: 'Jack.png', keyBlack: false },
+      { label: 'Jack back', layout: 'Jack_back.png', avatar: 'Jack_back.png', fallback: 'Jack.png', keyBlack: false }
     ]
   };
+
+  const ANGEL_VARIANT_SRCS = new Set(['Angel_front.png', 'Angel_back.png']);
+  const keyedAngelCache = new Map();
 
   const robBotQA = [
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
@@ -451,6 +456,70 @@
   function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
   function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
 
+  /* Remove outer connected black box specifically on Angel_front.png and Angel_back.png */
+  function applyAngelEdgeKey(img, src) {
+    if (!img || !ANGEL_VARIANT_SRCS.has(src)) {
+      img?.classList.remove('angel-keyed');
+      return;
+    }
+    img.classList.add('angel-keyed');
+    if (keyedAngelCache.has(src)) {
+      img.src = keyedAngelCache.get(src);
+      return;
+    }
+    const probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.onload = () => {
+      try {
+        const w = probe.naturalWidth, h = probe.naturalHeight;
+        if (!w || !h) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(probe, 0, 0);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const px = imgData.data;
+
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0, tail = 0;
+
+        const pushIfDark = (x, y) => {
+          if (x < 0 || y < 0 || x >= w || y >= h) return;
+          const pos = y * w + x;
+          if (visited[pos]) return;
+          visited[pos] = 1;
+          const i = pos * 4;
+          if (px[i + 3] > 0 && px[i] < 28 && px[i + 1] < 28 && px[i + 2] < 28) {
+            queue[tail++] = pos;
+          }
+        };
+
+        for (let x = 0; x < w; x++) { pushIfDark(x, 0); pushIfDark(x, h - 1); }
+        for (let y = 0; y < h; y++) { pushIfDark(0, y); pushIfDark(w - 1, y); }
+
+        let changed = false;
+        while (head < tail) {
+          const pos = queue[head++];
+          px[pos * 4 + 3] = 0;
+          changed = true;
+          const x = pos % w;
+          const y = (pos - x) / w;
+          pushIfDark(x - 1, y); pushIfDark(x + 1, y); pushIfDark(x, y - 1); pushIfDark(x, y + 1);
+        }
+
+        if (changed) {
+          ctx.putImageData(imgData, 0, 0);
+          const url = canvas.toDataURL('image/png');
+          keyedAngelCache.set(src, url);
+          img.src = url;
+          img.classList.remove('angel-keyed');
+        }
+      } catch (_) {}
+    };
+    probe.src = src;
+  }
+
   function toggleSpecialVariants(name) {
     const box = document.getElementById('special-char-dropdown');
     const list = SPECIAL_CHAR_VARIANTS[name];
@@ -476,6 +545,7 @@
     img.style.display = 'block';
     img.onerror = () => { img.onerror = null; img.src = v.fallback || `${name}.png`; };
     img.src = v.layout;
+    applyAngelEdgeKey(img, v.layout);
     document.getElementById('special-char-dropdown')?.classList.remove('open');
     renderLineup();
   }
@@ -490,6 +560,7 @@
     img.style.display = 'block';
     img.onerror = () => { img.onerror = null; img.src = characters[0].layout; };
     img.src = c.layout;
+    applyAngelEdgeKey(img, c.layout);
 
     const isSpecial = Boolean(SPECIAL_CHAR_VARIANTS[c.name]);
     img.style.cursor = isSpecial ? 'pointer' : 'default';
@@ -522,11 +593,13 @@
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
       <div class="planet-hero-slot user-hero-slot" data-char="${c.name}">
-        <img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.onerror=null;this.src='${c.name}.png';" />
+        <img id="user-hero-avatar-img" class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.onerror=null;this.src='${c.name}.png';" />
         ${petHtml}
       </div>
       ${othersHtml}
     `;
+    const heroImg = document.getElementById('user-hero-avatar-img');
+    if (heroImg) applyAngelEdgeKey(heroImg, c.avatar);
     applyHeroOffset();
   }
 
