@@ -76,12 +76,20 @@
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
 
+    #chat-messages { position: relative; z-index: 14; padding: 4px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .msg-row { display: flex; align-items: flex-end; gap: 7px; max-width: 92%; align-self: flex-start; }
+    .msg-mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #0f172a; border: 1px solid #38bdf8; flex-shrink: 0; }
+    .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; transition: opacity 0.25s ease; }
+    .msg-row.fading-out .msg-bubble { opacity: 0; }
+    .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
+
     #planet-world { position: absolute; top: 0; bottom: 46px; left: -65%; width: 320%; z-index: 1; }
     #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
     .planet-hero-slot { position: absolute; bottom: 0; width: 128px; height: 152px; transform: translateX(-50%); pointer-events: auto; }
     .planet-hero-slot.rob-bot-slot { left: 43%; }
     .planet-hero-slot.user-hero-slot { left: 57%; }
+    .pet-hero-slot { position: absolute; bottom: 22px; left: 64.2%; width: 104px; height: 82px; transform: translateX(-50%); pointer-events: auto; }
     .slot-hero-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
 
     .chat-input-bar { position: absolute; bottom: 0; left: 0; z-index: 80; width: 100%; height: 46px; padding: 5px 10px; background: rgba(15,23,42,0.95); border-top: 1.5px solid #a78bfa; display: flex; gap: 8px; align-items: center; }
@@ -91,7 +99,11 @@
     .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 95; background: rgba(2,6,23,0.85); align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { width: 100%; max-width: 360px; background: #0f172a; border: 1.5px solid #38bdf8; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-card.gold-border { border-color: #fde047; }
+    .gb-packs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gb-pack-btn { padding: 10px 6px; border-radius: 11px; border: 1px solid #38bdf8; background: #1e293b; color: #f8fafc; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .sub-card { width: 100%; max-width: 360px; margin: 40px auto 0; background: rgba(255,255,255,0.06); border: 1.5px solid #38bdf8; border-radius: 20px; padding: 24px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .back-btn { padding: 8px 16px; border-radius: 999px; border: 1.5px solid #38bdf8; background: #0f172a; color: #fff; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -164,32 +176,65 @@
           <div id="reg-status-note" class="status-note">Username must be unique. OTP unlocks 6-char recovery code.</div>
         </div>
 
+        <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()">
+          <span>Search</span>
+          <span>🔍</span>
+        </button>
+
+        <button class="drawer-item-btn" type="button" onclick="togglePetsDrawer()">
+          <span>Pets</span>
+          <span>▾</span>
+        </button>
+        <div id="drawer-pets-panel" class="drawer-dropdown">
+          <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Superdog.png')">
+            <span>Superdog</span><span>Fly Right</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Catmeow.png')">
+            <span>Catmeow</span><span>Fly Right</span>
+          </button>
+        </div>
+
+        <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()">
+          <span>GB WALLET</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;color:#fde047;font-weight:800;">
+            <img src="GB.png" alt="GB" style="width:18px;height:18px;object-fit:contain;" onerror="this.style.display='none'" />
+            <span id="drawer-gb-balance">0.00</span>
+          </span>
+        </button>
+
+        <button class="drawer-item-btn" type="button" onclick="openTopUpModal()">
+          <span>TOP UP ACCOUNT</span>
+          <span style="color:#4ade80;font-weight:800;">₹</span>
+        </button>
+
         <button class="drawer-item-btn" type="button" onclick="openLoginModal()">
           <span>Login</span>
           <span>›</span>
         </button>
       </aside>
 
+      <div id="chat-messages"></div>
+
       <div id="planet-world">
         <img id="chat-bg-img" src="Backlo1.png" alt="" onerror="this.style.display='none'" />
         <div id="planet-heroes-lineup"></div>
       </div>
 
-      <form class="chat-input-bar" onsubmit="event.preventDefault(); document.getElementById('chat-input').value='';">
+      <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
         <input id="chat-input" type="text" placeholder="Ask Rob Bot in English..." autocomplete="off" />
         <button id="send-btn" type="submit">Send</button>
       </form>
     </div>
   </div>
 
-  <!-- LOGIN SCREEN / MODAL (Username + Recovery Code) -->
+  <!-- LOGIN SCREEN -->
   <div id="login-form-page" class="screen">
     <div class="sub-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h2>Login</h2>
         <button class="back-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
       </div>
-      <div id="login-dropdown" class="drawer-dropdown open">
+      <div class="drawer-dropdown open">
         <input id="login-username" class="hv-input" type="text" placeholder="Username" autocomplete="off" />
         <input id="login-recovery" class="hv-input" type="password" placeholder="Recovery code" autocomplete="off" />
         <button class="hv-btn" type="button" onclick="loginWithUsernameAndRecovery()">Login</button>
@@ -198,38 +243,118 @@
     </div>
   </div>
 
-  <!-- GMAIL ACCOUNT PICKER MODAL (Web fallback: Gmail email input + quick chips) -->
+  <!-- GMAIL PICKER FALLBACK MODAL -->
   <div id="gmail-picker-modal" class="modal-backdrop" onclick="closeGmailPicker()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="drawer-header">
         <span>Select Gmail Account</span>
         <button class="drawer-close-btn" type="button" onclick="closeGmailPicker()">✕</button>
       </div>
-      <div class="status-note">Browsers cannot read phone Gmail lists directly; pick or enter your Gmail to receive OTP.</div>
+      <div class="status-note">Browsers cannot read phone Gmail lists directly; enter your Gmail to receive OTP.</div>
       <input id="gmail-choice-input" class="hv-input" type="email" placeholder="name@gmail.com" />
       <button class="hv-btn blue" type="button" onclick="confirmGmailAndSendOtp()">Send OTP to Gmail</button>
     </div>
   </div>
 
+  <!-- SEARCH USERS MODAL (BLANK UNTIL TYPED) -->
+  <div id="search-users-modal" class="modal-backdrop" onclick="closeSearchUsersModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <span>SEARCH USERS</span>
+        <button class="drawer-close-btn" type="button" onclick="closeSearchUsersModal()">✕</button>
+      </div>
+      <input id="user-search-input" class="hv-input" type="text" placeholder="Search username..." oninput="filterSearchUsers(this.value)" autocomplete="off" />
+      <div id="search-results-list" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- FULL USER PROFILE MODAL -->
+  <div id="user-profile-modal" class="modal-backdrop" onclick="closeUserProfileModal()">
+    <div class="modal-card gold-border" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <span id="profile-modal-title">USER PROFILE</span>
+        <button class="drawer-close-btn" type="button" onclick="closeUserProfileModal()">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#1e293b;">
+        <img id="profile-modal-avatar" src="" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:contain;background:#0f172a;border:2px solid #fde047;" />
+        <div>
+          <div id="profile-modal-username" style="font-size:17px;font-weight:800;color:#fde047;"></div>
+          <div id="profile-modal-role" style="font-size:12px;color:#bae6fd;"></div>
+        </div>
+      </div>
+      <button id="profile-send-pm-btn" class="hv-btn blue" type="button">Send Private Messages</button>
+    </div>
+  </div>
+
+  <!-- GB WALLET MODAL -->
+  <div id="gb-wallet-modal" class="modal-backdrop" onclick="closeWalletModals()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <span>GB WALLET</span>
+        <button class="drawer-close-btn" type="button" onclick="closeWalletModals()">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#1e293b;">
+        <img src="GB.png" alt="GB" style="width:42px;height:42px;object-fit:contain;" onerror="this.style.display='none'" />
+        <div>
+          <div style="font-size:12px;color:#94a3b8;">Available GB Coins</div>
+          <div id="wallet-modal-balance" style="font-size:22px;font-weight:800;color:#fde047;">0.00</div>
+        </div>
+      </div>
+      <button class="hv-btn" type="button" onclick="closeWalletModals(); openTopUpModal();">+ TOP UP GB COINS</button>
+    </div>
+  </div>
+
+  <!-- TOP UP ACCOUNT MODAL -->
+  <div id="topup-modal" class="modal-backdrop" onclick="closeWalletModals()">
+    <div class="modal-card gold-border" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <span>TOP UP ACCOUNT</span>
+        <button class="drawer-close-btn" type="button" onclick="closeWalletModals()">✕</button>
+      </div>
+      <div id="gb-packs-grid" class="gb-packs-grid"></div>
+    </div>
+  </div>
+
 </div>
 
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-  const API_AUTH_BASE = 'https://YOUR-PROJECT.functions.supabase.co'; // Replace with your backend/Edge Function base URL
+  const API_AUTH_BASE = 'https://YOUR-PROJECT.functions.supabase.co';
+  const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
+
   const characters = [
-    { name: 'Johny', layout: 'Johny_lay.png', avatar: 'Johny.png' },
-    { name: 'Jennie', layout: 'Jennie_lay.png', avatar: 'Jennie.png' },
-    { name: 'Sylvia', layout: 'Sylvia_lay.png', avatar: 'Sylvia.png' },
-    { name: 'Jason', layout: 'Jason_lay.png', avatar: 'Jason.png' },
-    { name: 'Rose', layout: 'Rose_lay.png', avatar: 'Rose.png' },
-    { name: 'Emily', layout: 'Emily_lay.png', avatar: 'Emily.png' },
-    { name: 'Angel', layout: 'Angel_lay.png', avatar: 'Angel.png' },
-    { name: 'Jack', layout: 'Jack_lay.png', avatar: 'Jack.png' }
+    { name: 'Johny', layout: 'Johny_lay.png', avatar: 'Johny.png', role: 'Hero' },
+    { name: 'Jennie', layout: 'Jennie_lay.png', avatar: 'Jennie.png', role: 'Hero' },
+    { name: 'Sylvia', layout: 'Sylvia_lay.png', avatar: 'Sylvia.png', role: 'Hero' },
+    { name: 'Jason', layout: 'Jason_lay.png', avatar: 'Jason.png', role: 'Hero' },
+    { name: 'Rose', layout: 'Rose_lay.png', avatar: 'Rose.png', role: 'Hero' },
+    { name: 'Emily', layout: 'Emily_lay.png', avatar: 'Emily.png', role: 'Hero' },
+    { name: 'Angel', layout: 'Angel_lay.png', avatar: 'Angel.png', role: 'Hero' },
+    { name: 'Jack', layout: 'Jack_lay.png', avatar: 'Jack.png', role: 'Hero' }
   ];
 
-  let currentCharIndex = 0;
-  let pendingReg = { username: '', email: '', otpExpiresAt: 0, recoveryCode: '', revealed: false };
-  let otpCountdownInterval = null;
-  let activeSession = null;
+  const robBotQA = [
+    { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
+    { q: 'How to use send private messages ?', a: 'Click menu, Search username, then tap Send Private Messages. Thanks for your cooperation' },
+    { q: 'How can I move my Character?', a: 'Swipe the screen with fingers and select characters. Thanks for your cooperation' },
+    { q: 'How to change Hero or character?', a: 'Tap Change Hero at the top of the chatroom. Thanks for your cooperation' },
+    { q: 'How to visit my profile ?', a: 'Search a username and tap it to open the full profile. Thanks for your cooperation' },
+    { q: 'How to get a pet?', a: 'Open Pets inside the menu and pick Superdog or Catmeow. Thanks for your cooperation' },
+    { q: 'What is Auras?', a: 'Auras are character background souls. Thanks for your cooperation' },
+    { q: 'What\'s are in the Shop?', a: 'Costumes, pets, chests, and GB Coin top-ups. Thanks for your cooperation' }
+  ];
+
+  const GB_PACKS = [
+    { inr: 30, coins: 1 }, { inr: 60, coins: 2 }, { inr: 100, coins: 3 },
+    { inr: 300, coins: 10 }, { inr: 400, coins: 20 }, { inr: 800, coins: 30 },
+    { inr: 900, coins: 50 }, { inr: 2500, coins: 100 }, { inr: 5000, coins: 300 }
+  ];
+
+  let currentCharIndex = 0, activePetSrc = '';
+  let botIndex = 0, botTimer = null, botHideTimer = null;
+  let pendingReg = { username: '', email: '', recoveryCode: '', revealed: false };
+  let otpCountdownInterval = null, activeSession = null;
+  let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
 
   function openScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -239,24 +364,56 @@
   function openSideDrawer(e) { if (e) e.stopPropagation(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
   function toggleRegisterDropdown() { document.getElementById('register-dropdown').classList.toggle('open'); }
+  function togglePetsDrawer() { document.getElementById('drawer-pets-panel').classList.toggle('open'); }
   function openRegisterModal() { openScreen('chat-window-page'); openSideDrawer(); document.getElementById('register-dropdown').classList.add('open'); }
   function openLoginModal() { openScreen('login-form-page'); }
 
   function renderCharacterCarousel() {
     const c = characters[currentCharIndex];
-    document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1}/8)`;
+    document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / 8)`;
     document.getElementById('char-layout-img').src = c.layout;
   }
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
   function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
 
-  function confirmCharacterSelection() {
+  function selectPetForRoom(src) { activePetSrc = src; renderLineup(); closeSideDrawer(); }
+  function confirmCharacterSelection() { renderLineup(); openScreen('chat-window-page'); startBotCycle(); }
+
+  function renderLineup() {
     const c = characters[currentCharIndex];
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
       <div class="planet-hero-slot user-hero-slot"><img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div>
+      ${activePetSrc ? `<div class="pet-hero-slot"><img class="slot-hero-img" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>` : ''}
     `;
-    openScreen('chat-window-page');
+  }
+
+  function showSingleBotQA(pair) {
+    const box = document.getElementById('chat-messages');
+    if (botHideTimer) clearTimeout(botHideTimer);
+    box.innerHTML = `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${pair.q}</span><span>A: ${pair.a}</span></div></div>`;
+    botHideTimer = setTimeout(() => {
+      const row = box.querySelector('.msg-row');
+      if (row) { row.classList.add('fading-out'); setTimeout(() => { box.innerHTML = ''; }, 250); }
+    }, 5500);
+  }
+
+  function startBotCycle() {
+    if (botTimer) clearInterval(botTimer);
+    const run = () => { showSingleBotQA(robBotQA[botIndex % robBotQA.length]); botIndex = (botIndex + 1) % robBotQA.length; };
+    run();
+    botTimer = setInterval(run, 6000);
+  }
+
+  function sendChatMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById('chat-input');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    const hit = robBotQA.find(x => x.q.toLowerCase().includes(q.toLowerCase()));
+    showSingleBotQA({ q, a: hit ? hit.a : 'Thanks for your cooperation.' });
+    startBotCycle();
   }
 
   function setRegNote(msg, cls = '') {
@@ -267,26 +424,32 @@
 
   function beginGmailOtpRegistration() {
     const username = document.getElementById('reg-username').value.trim();
-    if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) {
-      setRegNote('Username 3-16 letters/numbers/_ hona chahiye.', 'err');
+    if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) { setRegNote('Username 3-16 letters/numbers/_ hona chahiye.', 'err'); return; }
+    pendingReg.username = username;
+
+    if (window.HeroVerseNative && typeof window.HeroVerseNative.pickGmailAccount === 'function') {
+      setRegNote('Opening Android Gmail account picker...', 'ok');
+      window.HeroVerseNative.pickGmailAccount(username);
       return;
     }
-    pendingReg.username = username;
     document.getElementById('gmail-picker-modal').classList.add('open');
   }
+
+  window.onNativeGmailSelected = function (email) {
+    document.getElementById('gmail-choice-input').value = email || '';
+    pendingReg.email = String(email || '').trim().toLowerCase();
+    if (!pendingReg.email.endsWith('@gmail.com')) { setRegNote('Please select a @gmail.com account.', 'err'); return; }
+    confirmGmailAndSendOtp();
+  };
 
   function closeGmailPicker() { document.getElementById('gmail-picker-modal').classList.remove('open'); }
 
   async function confirmGmailAndSendOtp() {
     const email = document.getElementById('gmail-choice-input').value.trim().toLowerCase();
-    if (!email.endsWith('@gmail.com')) {
-      setRegNote('Valid @gmail.com account select karein.', 'err');
-      return;
-    }
+    if (!email.endsWith('@gmail.com')) { setRegNote('Valid @gmail.com account select karein.', 'err'); return; }
     pendingReg.email = email;
     closeGmailPicker();
 
-    // Backend OTP request (required for real Gmail delivery & unique username check)
     if (!API_AUTH_BASE.includes('YOUR-PROJECT')) {
       const res = await fetch(`${API_AUTH_BASE}/request-register-otp`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -295,7 +458,6 @@
       const data = await res.json();
       if (!res.ok) { setRegNote(data.error || 'Registration failed.', 'err'); return; }
     }
-
     startOtpTimer(60);
     setRegNote(`OTP sent to ${email}. Enter within 60s.`, 'ok');
   }
@@ -309,13 +471,8 @@
     note.textContent = `Time left: ${left}s`;
     otpCountdownInterval = setInterval(() => {
       left -= 1;
-      if (left <= 0) {
-        clearInterval(otpCountdownInterval);
-        section.style.display = 'none';
-        setRegNote('60s expired. Register Account dobara dabayein.', 'err');
-      } else {
-        note.textContent = `Time left: ${left}s`;
-      }
+      if (left <= 0) { clearInterval(otpCountdownInterval); section.style.display = 'none'; setRegNote('60s expired. Register Account dobara dabayein.', 'err'); }
+      else note.textContent = `Time left: ${left}s`;
     }, 1000);
   }
 
@@ -327,11 +484,7 @@
     btn.textContent = pendingReg.revealed ? '■' : '□';
   }
 
-  function toggleRecoveryVisibility() {
-    if (!pendingReg.recoveryCode) return;
-    pendingReg.revealed = !pendingReg.revealed;
-    renderRecoveryBox();
-  }
+  function toggleRecoveryVisibility() { if (!pendingReg.recoveryCode) return; pendingReg.revealed = !pendingReg.revealed; renderRecoveryBox(); }
 
   async function verifyOtpAndGenerateRecovery() {
     const otp = document.getElementById('reg-otp-input').value.trim();
@@ -346,25 +499,20 @@
       if (!res.ok) { setRegNote(data.error || 'OTP invalid.', 'err'); return; }
       pendingReg.recoveryCode = data.recovery_code;
     } else {
-      // Local preview code (replace with server-generated code for production)
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      pendingReg.recoveryCode = code;
+      pendingReg.recoveryCode = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
     }
-
     clearInterval(otpCountdownInterval);
     document.getElementById('otp-section').style.display = 'none';
     pendingReg.revealed = false;
     renderRecoveryBox();
-    setRegNote(`Registered (${pendingReg.email}). Use square button to view recovery code once.`, 'ok');
+    setRegNote(`Registered (${pendingReg.email}). Square button se recovery code dekhein.`, 'ok');
   }
 
   async function loginWithUsernameAndRecovery() {
     const username = document.getElementById('login-username').value.trim();
     const recoveryCode = document.getElementById('login-recovery').value.trim().toUpperCase();
     const note = document.getElementById('login-status-note');
-
     if (!username || !recoveryCode) { note.textContent = 'Username aur Recovery code dono dalein.'; note.className = 'status-note err'; return; }
 
     if (!API_AUTH_BASE.includes('YOUR-PROJECT')) {
@@ -375,18 +523,102 @@
       const data = await res.json();
       if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; }
       activeSession = data;
+      walletState.isUnlimitedDev = Boolean(data.is_unlimited_dev);
+      walletState.balance = Number(data.gb_balance || 0);
+      walletState.authToken = data.token || '';
     } else if (pendingReg.username === username && pendingReg.recoveryCode === recoveryCode) {
       activeSession = { username, email: pendingReg.email };
     } else {
-      note.textContent = 'Invalid Username or Recovery code.'; note.className = 'status-note err';
-      return;
+      note.textContent = 'Invalid Username or Recovery code.'; note.className = 'status-note err'; return;
     }
-
-    document.getElementById('session-user-pill').textContent = `${activeSession.username} (${activeSession.email})`;
+    renderWalletBalanceUI();
+    document.getElementById('session-user-pill').textContent = `${activeSession.username}`;
     openScreen('chat-window-page');
   }
 
+  function openSearchUsersModal() {
+    closeSideDrawer();
+    const input = document.getElementById('user-search-input');
+    input.value = '';
+    document.getElementById('search-results-list').innerHTML = `<div class="status-note" style="text-align:center;padding:14px;">Type a username to search.</div>`;
+    document.getElementById('search-users-modal').classList.add('open');
+    setTimeout(() => input.focus(), 80);
+  }
+  function closeSearchUsersModal() { document.getElementById('search-users-modal').classList.remove('open'); }
+  function closeUserProfileModal() { document.getElementById('user-profile-modal').classList.remove('open'); }
+
+  function filterSearchUsers(q) {
+    const query = String(q || '').trim().toLowerCase();
+    const list = document.getElementById('search-results-list');
+    if (!query) { list.innerHTML = `<div class="status-note" style="text-align:center;padding:14px;">Type a username to search.</div>`; return; }
+    const hits = characters.filter(c => c.name.toLowerCase().includes(query));
+    if (!hits.length) { list.innerHTML = `<div class="status-note err" style="text-align:center;padding:12px;">No user found.</div>`; return; }
+    list.innerHTML = hits.map(u => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#1e293b;">
+        <button type="button" onclick="openUserProfile('${u.name}')" style="background:none;border:none;color:#fde047;font-weight:800;text-decoration:underline;cursor:pointer;">${u.name}</button>
+        <button type="button" onclick="closeSearchUsersModal();alert('Private Messages with ${u.name}')" style="padding:6px 10px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:11px;font-weight:700;cursor:pointer;">Send Private Messages</button>
+      </div>
+    `).join('');
+  }
+
+  function openUserProfile(name) {
+    const u = characters.find(c => c.name === name);
+    if (!u) return;
+    closeSearchUsersModal();
+    document.getElementById('profile-modal-title').textContent = `${u.name.toUpperCase()} PROFILE`;
+    document.getElementById('profile-modal-username').textContent = u.name;
+    document.getElementById('profile-modal-role').textContent = u.role;
+    document.getElementById('profile-modal-avatar').src = u.avatar;
+    document.getElementById('profile-send-pm-btn').onclick = () => { closeUserProfileModal(); alert(`Private Messages with ${u.name}`); };
+    document.getElementById('user-profile-modal').classList.add('open');
+  }
+
+  function renderWalletBalanceUI() {
+    const text = walletState.isUnlimitedDev ? 'Unlimited' : Number(walletState.balance || 0).toFixed(2);
+    document.getElementById('drawer-gb-balance').textContent = text;
+    document.getElementById('wallet-modal-balance').textContent = text;
+  }
+  function openGbWalletModal() { closeSideDrawer(); renderWalletBalanceUI(); document.getElementById('gb-wallet-modal').classList.add('open'); }
+  function openTopUpModal() {
+    closeSideDrawer();
+    document.getElementById('gb-packs-grid').innerHTML = GB_PACKS.map(p => `
+      <button type="button" class="gb-pack-btn" onclick="startRazorpayTopUp(${p.inr},${p.coins})">
+        <span style="display:inline-flex;align-items:center;gap:4px;color:#fde047;font-weight:800;"><img src="GB.png" alt="" style="width:16px;height:16px;" onerror="this.style.display='none'" />${p.coins} GB</span>
+        <span style="font-size:12px;color:#4ade80;">₹${p.inr}</span>
+      </button>
+    `).join('');
+    document.getElementById('topup-modal').classList.add('open');
+  }
+  function closeWalletModals() { document.getElementById('gb-wallet-modal').classList.remove('open'); document.getElementById('topup-modal').classList.remove('open'); }
+
+  async function startRazorpayTopUp(packInr, coins) {
+    if (RAZORPAY_KEY_ID.includes('REPLACE_ME') || !walletState.authToken) {
+      alert(`Selected: ${coins} GB (₹${packInr}). Set backend API URL, Razorpay Key ID, and auth token for live payments.`);
+      return;
+    }
+    const orderRes = await fetch(`${API_AUTH_BASE}/create-razorpay-order`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` },
+      body: JSON.stringify({ pack_inr: packInr })
+    });
+    const orderData = await orderRes.json();
+    if (!orderRes.ok || !orderData.order_id) { alert(orderData.error || 'Order failed'); return; }
+    new Razorpay({
+      key: RAZORPAY_KEY_ID, amount: orderData.amount_paise, currency: 'INR', name: 'HERO VERSE',
+      description: `${orderData.coins} GB Coin Top-Up`, order_id: orderData.order_id,
+      handler: async (resp) => {
+        const vRes = await fetch(`${API_AUTH_BASE}/verify-razorpay-payment`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` },
+          body: JSON.stringify(resp)
+        });
+        const vData = await vRes.json();
+        if (vData.ok) { walletState.balance = Number(vData.gb_balance ?? walletState.balance); renderWalletBalanceUI(); closeWalletModals(); }
+      }
+    }).open();
+  }
+
   renderCharacterCarousel();
+  renderLineup();
+  renderWalletBalanceUI();
 </script>
 </body>
 </html>
