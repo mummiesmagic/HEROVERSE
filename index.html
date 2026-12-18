@@ -36,27 +36,42 @@
     #btn-login { top: 87.3%; }
 
     #create-account-page, #chat-window-page, #login-form-page { background: radial-gradient(circle at top, #1b1144 0%, #070314 100%); color: #fff; }
-    #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; background: transparent !important; }
-    #char-layout-img.angel-keyed { mix-blend-mode: lighten; }
-    .char-top-bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; }
+    #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    #char-layout-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 1; }
+
+    #tc-capsule-card {
+      position: relative; z-index: 20; width: min(290px, 78%); aspect-ratio: 3 / 4;
+      display: flex; justify-content: center; align-items: center; cursor: pointer;
+      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.55));
+      transition: transform 0.2s ease;
+    }
+    #tc-capsule-card:active { transform: scale(0.96); }
+    #tc-hero-img {
+      position: relative; z-index: 2; width: 64%; height: 66%; object-fit: contain;
+      animation: hvCapsuleFloat 3s ease-in-out infinite;
+    }
+    #tc-frame-img {
+      position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%;
+      object-fit: contain; pointer-events: none;
+    }
+    .tc-select-hint {
+      position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%); z-index: 25;
+      padding: 7px 16px; border-radius: 999px; background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid #facc15; color: #fde047; font-size: 12px; font-weight: 800;
+      letter-spacing: 0.6px; pointer-events: none; white-space: nowrap;
+    }
+
+    @keyframes hvCapsuleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .char-top-bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 30; }
     .mini-pill-btn { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .char-name-badge { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #38bdf8; color: #e0f2fe; font-size: 11.5px; font-weight: 700; }
-    .yellow-arrow-btn { position: absolute; top: 41%; transform: translateY(-50%); width: 46px; height: 54px; border-radius: 14px; border: 2px solid #fef08a; background: #facc15; color: #1e1b4b; font-size: 20px; font-weight: 900; cursor: pointer; z-index: 32; }
-    #prev-char-btn { left: 7.5%; } #next-char-btn { right: 7.5%; }
-    #select-char-btn { position: absolute; top: 66.5%; left: 50%; transform: translate(-50%,-50%); width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fecaca; background: #dc2626; color: #fff; font-weight: 900; cursor: pointer; z-index: 32; }
-
-    #special-char-dropdown {
-      position: absolute; top: 73%; left: 50%; transform: translateX(-50%);
-      width: min(260px, 80%); background: rgba(15, 23, 42, 0.96);
-      border: 1.5px solid #facc15; border-radius: 12px; padding: 8px;
-      display: none; flex-direction: column; gap: 6px; z-index: 45;
-    }
-    #special-char-dropdown.open { display: flex; }
-    .special-variant-btn {
-      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #38bdf8;
-      background: #1e293b; color: #fde047; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left;
-    }
+    .yellow-arrow-btn { position: absolute; top: 47%; transform: translateY(-50%); width: 46px; height: 54px; border-radius: 14px; border: 2px solid #fef08a; background: #facc15; color: #1e1b4b; font-size: 20px; font-weight: 900; cursor: pointer; z-index: 32; }
+    #prev-char-btn { left: 6%; } #next-char-btn { right: 6%; }
+    #select-char-btn { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fecaca; background: #dc2626; color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; z-index: 32; }
 
     #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: none; background: #070314; }
     .planet-top-bar { position: relative; z-index: 30; padding: max(10px, env(safe-area-inset-top)) 12px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -82,10 +97,6 @@
     .hv-btn { width: 100%; height: 36px; border-radius: 9px; border: none; background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
     .hv-btn.blue { background: linear-gradient(135deg,#0284c7,#0369a1); }
     .hv-btn.red { background: linear-gradient(135deg,#dc2626,#991b1b); }
-
-    .recovery-row { display: flex; gap: 6px; align-items: center; }
-    .recovery-box { flex: 1; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #facc15; background: #020617; color: #fde047; font-weight: 800; letter-spacing: 3px; display: flex; align-items: center; font-size: 13px; }
-    .square-toggle-btn { width: 36px; height: 36px; border-radius: 8px; border: 1.5px solid #38bdf8; background: #1e293b; color: #e0f2fe; font-weight: 900; font-size: 12px; cursor: pointer; flex-shrink: 0; }
     .status-note { font-size: 11px; color: #bae6fd; line-height: 1.35; }
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
@@ -99,26 +110,23 @@
 
     #planet-world { position: absolute; top: 0; bottom: 46px; left: -100%; width: 300%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; background: #070314; overflow: hidden; }
     #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; }
-    #sky-stars-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
-      background: transparent !important; mix-blend-mode: screen;
-    }
+    #sky-stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: transparent !important; mix-blend-mode: screen; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 
     .planet-hero-slot {
-      position: absolute; bottom: 6px; width: 128px; height: 152px; pointer-events: auto;
+      position: absolute; bottom: 26px; width: 128px; height: 152px; pointer-events: auto;
       background: transparent;
       --slot-x: 0px;
       --char-boost: 1;
       transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost)));
       transform-origin: bottom center;
     }
-    .planet-hero-slot.rob-bot-slot { left: 42%; --char-boost: var(--bot-scale); }
+    .planet-hero-slot.rob-bot-slot { left: 42%; bottom: 6px; --char-boost: var(--bot-scale); }
     .planet-hero-slot.user-hero-slot { left: 56%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
     .planet-hero-slot.other-user-slot { left: 68%; }
 
     .pet-hero-slot {
-      position: absolute; bottom: 10px; left: 74%; width: 76px; height: 64px;
+      position: absolute; bottom: 8px; left: 74%; width: 76px; height: 64px;
       transform: translateX(-50%) scale(var(--hero-scale)); transform-origin: bottom center;
       pointer-events: auto; background: transparent; cursor: pointer; animation: hvPetBob 2.4s ease-in-out infinite;
     }
@@ -132,11 +140,17 @@
       width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
       background: transparent !important; display: block;
       opacity: 1 !important; mix-blend-mode: normal !important; filter: none !important;
-      animation: hvIdleBreath 2.8s ease-in-out infinite;
     }
-    .slot-hero-img.angel-keyed { mix-blend-mode: lighten !important; }
-    .rob-bot-slot .slot-hero-img { animation-delay: 0.4s; }
+    .user-hero-slot .slot-hero-img {
+      filter: drop-shadow(0 12px 16px rgba(56, 189, 248, 0.35)) !important;
+      animation: hvHeroFloat 2.6s ease-in-out infinite;
+    }
+    .rob-bot-slot .slot-hero-img { animation: hvIdleBreath 2.8s ease-in-out infinite 0.4s; }
 
+    @keyframes hvHeroFloat {
+      0%, 100% { transform: translateY(-8px); }
+      50% { transform: translateY(-28px); }
+    }
     @keyframes hvIdleBreath {
       0%, 100% { transform: translateY(0) scaleY(1); }
       50% { transform: translateY(-4px) scaleY(1.02); }
@@ -187,13 +201,17 @@
     <div id="char-stage">
       <div class="char-top-bar">
         <button class="mini-pill-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
-        <div id="char-counter-badge" class="char-name-badge">SYLVIA (1 / 4)</div>
+        <div id="char-counter-badge" class="char-name-badge">HERO 1 (1 / 5)</div>
       </div>
-      <img id="char-layout-img" src="Sylvia_lay.png" alt="Character" onerror="this.style.display='none'" />
+      <img id="char-layout-img" src="lay_blue.png" alt="Layout" onerror="this.style.display='none'" />
+      <div id="tc-capsule-card" onclick="confirmCharacterSelection()">
+        <img id="tc-hero-img" src="SH1.png" alt="Hero 1" onerror="this.style.display='none'" />
+        <img id="tc-frame-img" src="TC.png" alt="Time Capsule" onerror="this.style.display='none'" />
+        <div class="tc-select-hint">Tap Capsule to Select</div>
+      </div>
       <button id="prev-char-btn" class="yellow-arrow-btn" type="button" onclick="prevCharacter()">&#9664;</button>
       <button id="next-char-btn" class="yellow-arrow-btn" type="button" onclick="nextCharacter()">&#9654;</button>
       <button id="select-char-btn" type="button" onclick="confirmCharacterSelection()">&#10003;</button>
-      <div id="special-char-dropdown"></div>
     </div>
   </div>
 
@@ -242,17 +260,9 @@
           <button class="drawer-item-btn" type="button" onclick="toggleRegisterDropdown()"><span>Register Account</span><span>▾</span></button>
           <div id="register-dropdown" class="drawer-dropdown">
             <input id="reg-username" class="hv-input" type="text" placeholder="Username (unique)" autocomplete="off" />
-            <div class="recovery-row">
-              <div id="reg-recovery-display" class="recovery-box">------</div>
-              <button id="reg-recovery-toggle" class="square-toggle-btn" type="button" title="Show/Hide Recovery Code" onclick="toggleRecoveryVisibility()">□</button>
-            </div>
-            <button id="reg-start-btn" class="hv-btn blue" type="button" onclick="beginGmailOtpRegistration()">Register Account</button>
-            <div id="otp-section" style="display:none;flex-direction:column;gap:6px;">
-              <input id="reg-otp-input" class="hv-input" type="text" maxlength="6" placeholder="Put OTP code (60s)" autocomplete="off" />
-              <button class="hv-btn" type="button" onclick="verifyOtpAndGenerateRecovery()">Verify OTP</button>
-              <div id="otp-timer-note" class="status-note"></div>
-            </div>
-            <div id="reg-status-note" class="status-note">Username must be unique. OTP unlocks 6-char recovery code.</div>
+            <input id="reg-password" class="hv-input" type="password" placeholder="Create password (min 6 chars)" autocomplete="off" />
+            <button id="reg-start-btn" class="hv-btn blue" type="button" onclick="registerWithUsernamePassword()">Register Account</button>
+            <div id="reg-status-note" class="status-note">Username aur password se instant account banega.</div>
           </div>
 
           <label style="font-size:11.5px;color:#bae6fd;">Planet size: <span id="planet-size-label">100%</span></label>
@@ -293,19 +303,10 @@
       </div>
       <div class="drawer-dropdown open">
         <input id="login-username" class="hv-input" type="text" placeholder="Username" autocomplete="off" />
-        <input id="login-recovery" class="hv-input" type="password" placeholder="Recovery code" autocomplete="off" />
-        <button class="hv-btn" type="button" onclick="loginWithUsernameAndRecovery()">Login</button>
+        <input id="login-password" class="hv-input" type="password" placeholder="Password" autocomplete="off" />
+        <button class="hv-btn" type="button" onclick="loginWithUsernamePassword()">Login</button>
         <div id="login-status-note" class="status-note"></div>
       </div>
-    </div>
-  </div>
-
-  <div id="gmail-picker-modal" class="modal-backdrop" onclick="closeGmailPicker()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div class="drawer-header"><span>Select Gmail Account</span><button class="drawer-close-btn" type="button" onclick="closeGmailPicker()">✕</button></div>
-      <div class="status-note">Browsers cannot read phone Gmail lists directly; enter your Gmail to receive OTP.</div>
-      <input id="gmail-choice-input" class="hv-input" type="email" placeholder="name@gmail.com" />
-      <button class="hv-btn blue" type="button" onclick="confirmGmailAndSendOtp()">Send OTP to Gmail</button>
     </div>
   </div>
 
@@ -360,31 +361,18 @@
   const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
 
   const characters = [
-    { name: 'Sylvia', layout: 'Sylvia_lay.png', avatar: 'Sylvia.png', role: 'Hero' },
-    { name: 'Jason', layout: 'Jason_lay.png', avatar: 'Jason.png', role: 'Hero' },
-    { name: 'Angel', layout: 'Angel_lay.png', avatar: 'Angel.png', role: 'Hero' },
-    { name: 'Jack', layout: 'Jack_lay.png', avatar: 'Jack.png', role: 'Hero' }
+    { name: 'Hero 1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH1.png', role: 'Superhero' },
+    { name: 'Hero 2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH2.png', role: 'Superhero' },
+    { name: 'Hero 3', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH3.png', role: 'Superhero' },
+    { name: 'Hero 4', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH4.png', role: 'Superhero' },
+    { name: 'Hero 5', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH5.png', role: 'Superhero' }
   ];
-
-  const SPECIAL_CHAR_VARIANTS = {
-    Angel: [
-      { label: 'Angel front', layout: 'Angel_front.png', avatar: 'Angel_front.png', fallback: 'Angel.png', keyBlack: true },
-      { label: 'Angel back', layout: 'Angel_back.png', avatar: 'Angel_back.png', fallback: 'Angel.png', keyBlack: true }
-    ],
-    Jack: [
-      { label: 'Jack front', layout: 'Jack_front.png', avatar: 'Jack_front.png', fallback: 'Jack.png', keyBlack: false },
-      { label: 'Jack back', layout: 'Jack_back.png', avatar: 'Jack_back.png', fallback: 'Jack.png', keyBlack: false }
-    ]
-  };
-
-  const ANGEL_VARIANT_SRCS = new Set(['Angel_front.png', 'Angel_back.png']);
-  const keyedAngelCache = new Map();
 
   const robBotQA = [
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
     { q: 'How to use send private messages ?', a: 'Click menu, Search username, then tap Send Private Messages. Thanks for your cooperation' },
     { q: 'How can I move my Character?', a: 'Double-tap anywhere left or right to jump there. Swipe to pan the room.' },
-    { q: 'How to change Hero or character?', a: 'Tap Change Hero at the top of the chatroom. Thanks for your cooperation' },
+    { q: 'How to change Hero or character?', a: 'Tap Change Hero at the top and click any Time Capsule to pick SH1-SH5.' },
     { q: 'How to get a pet?', a: 'Open Pets inside the menu. Tap the pet in room to remove it.' }
   ];
 
@@ -397,29 +385,23 @@
   let currentCharIndex = 0, activePetSrc = '';
   let roomOtherUsers = [];
   let botIndex = 0, botTimer = null, botHideTimer = null;
-  let pendingReg = { username: '', email: '', recoveryCode: '', revealed: false };
-  let otpCountdownInterval = null, activeSession = null;
+  let activeSession = null;
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
-
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
 
   function hasOtherCharactersInRoom() {
-    const others = document.querySelectorAll('#planet-heroes-lineup .rob-bot-slot, #planet-heroes-lineup .other-user-slot');
-    return others.length > 0;
+    return document.querySelectorAll('#planet-heroes-lineup .rob-bot-slot, #planet-heroes-lineup .other-user-slot').length > 0;
   }
-
   function applyPlanetTransform(smooth = false) {
     const world = document.getElementById('planet-world');
     if (!world) return;
     world.style.transition = smooth ? 'transform 0.32s ease-out' : 'none';
     world.style.transform = `translate3d(${planetPanX}px, 0px, 0) scale(${planetScale})`;
   }
-
   function applyHeroOffset() {
     const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
     if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`);
   }
-
   function toggleSettingsDrawer() { document.getElementById('drawer-settings-panel')?.classList.toggle('open'); }
   function setPlanetWorldSize(pct) {
     const val = Number(pct) || 100;
@@ -428,7 +410,6 @@
     document.getElementById('planet-size-label').textContent = `${val}%`;
     applyPlanetTransform(false);
   }
-
   function syncViewportLock() {
     const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     if (h) document.documentElement.style.setProperty('--locked-vh', `${Math.round(h)}px`);
@@ -442,6 +423,7 @@
     document.getElementById(id).classList.add('active');
     closeSideDrawer();
     syncViewportLock();
+    if (id === 'create-account-page') renderCharacterCarousel();
     if (id === 'chat-window-page') { renderLineup(); startBotCycle(); }
   }
   function openSideDrawer(e) { if (e) e.stopPropagation(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
@@ -456,145 +438,18 @@
   function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
   function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
 
-  /* Remove outer black box AND enclosed arm/waist black pockets on BOTH Angel_front.png and Angel_back.png */
-  function applyAngelEdgeKey(img, src, forceFresh = false) {
-    const cleanSrc = String(src || '').split('?')[0];
-    if (!img || !ANGEL_VARIANT_SRCS.has(cleanSrc)) {
-      img?.classList.remove('angel-keyed');
-      return;
-    }
-    img.classList.add('angel-keyed');
-    const cacheKey = `${cleanSrc}_v4`;
-    if (!forceFresh && keyedAngelCache.has(cacheKey)) {
-      img.src = keyedAngelCache.get(cacheKey);
-      img.classList.remove('angel-keyed');
-      return;
-    }
-    const probe = new Image();
-    probe.crossOrigin = 'anonymous';
-    probe.onload = () => {
-      try {
-        const w = probe.naturalWidth, h = probe.naturalHeight;
-        if (!w || !h) return;
-        const canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(probe, 0, 0);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const px = imgData.data;
-
-        const visited = new Uint8Array(w * h);
-        const queue = new Int32Array(w * h);
-        let head = 0, tail = 0;
-
-        const isDarkBg = (pos) => {
-          const i = pos * 4;
-          if (px[i + 3] === 0) return false;
-          const r = px[i], g = px[i + 1], b = px[i + 2];
-          return r < 36 && g < 36 && b < 36 && Math.max(r, g, b) - Math.min(r, g, b) < 18;
-        };
-
-        const pushIfDark = (x, y) => {
-          if (x < 0 || y < 0 || x >= w || y >= h) return;
-          const pos = y * w + x;
-          if (visited[pos]) return;
-          visited[pos] = 1;
-          if (isDarkBg(pos)) queue[tail++] = pos;
-        };
-
-        for (let x = 0; x < w; x++) { pushIfDark(x, 0); pushIfDark(x, h - 1); }
-        for (let y = 0; y < h; y++) { pushIfDark(0, y); pushIfDark(w - 1, y); }
-
-        let changed = false;
-        while (head < tail) {
-          const pos = queue[head++];
-          px[pos * 4 + 3] = 0;
-          changed = true;
-          const x = pos % w;
-          const y = (pos - x) / w;
-          pushIfDark(x - 1, y); pushIfDark(x + 1, y); pushIfDark(x, y - 1); pushIfDark(x, y + 1);
-        }
-
-        // Clear enclosed arm/waist black pockets on both Angel_front.png and Angel_back.png without erasing warm skin
-        for (let y = Math.floor(h * 0.25); y < Math.floor(h * 0.72); y++) {
-          for (let x = Math.floor(w * 0.18); x < Math.floor(w * 0.82); x++) {
-            const pos = y * w + x;
-            const i = pos * 4;
-            const r = px[i], g = px[i + 1], b = px[i + 2];
-            const isWarmSkin = r > 110 && g > 65 && b > 40 && r > g;
-            if (!visited[pos] && !isWarmSkin && px[i + 3] > 0 && r < 44 && g < 44 && b < 44) {
-              px[i + 3] = 0;
-              changed = true;
-            }
-          }
-        }
-
-        if (changed) {
-          ctx.putImageData(imgData, 0, 0);
-          const url = canvas.toDataURL('image/png');
-          keyedAngelCache.set(cacheKey, url);
-          img.src = url;
-          img.classList.remove('angel-keyed');
-        }
-      } catch (_) {}
-    };
-    probe.src = forceFresh ? `${cleanSrc}?cb=${Date.now()}` : cleanSrc;
-  }
-
-  function toggleSpecialVariants(name) {
-    const box = document.getElementById('special-char-dropdown');
-    const list = SPECIAL_CHAR_VARIANTS[name];
-    if (!box || !list) return;
-    if (box.classList.contains('open') && box.dataset.forChar === name) {
-      box.classList.remove('open');
-      return;
-    }
-    box.dataset.forChar = name;
-    box.innerHTML = list.map((v, i) =>
-      `<button type="button" class="special-variant-btn" onclick="event.stopPropagation(); applySpecialVariant('${name}', ${i})">${v.label}</button>`
-    ).join('');
-    box.classList.add('open');
-  }
-
-  function applySpecialVariant(name, idx) {
-    const v = SPECIAL_CHAR_VARIANTS[name]?.[idx];
-    const c = characters.find(x => x.name === name);
-    if (!v || !c) return;
-    c.layout = v.layout;
-    c.avatar = v.avatar;
-    const img = document.getElementById('char-layout-img');
-    img.style.display = 'block';
-    img.onerror = () => { img.onerror = null; img.src = v.fallback || `${name}.png`; };
-    img.src = v.layout;
-    applyAngelEdgeKey(img, v.layout, true);
-    document.getElementById('special-char-dropdown')?.classList.remove('open');
-    renderLineup();
-  }
-
   function renderCharacterCarousel() {
     const c = characters[currentCharIndex] || characters[0];
-    const img = document.getElementById('char-layout-img');
-    const stage = document.getElementById('char-stage');
-    const box = document.getElementById('special-char-dropdown');
-    if (box) box.classList.remove('open');
     document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
-    img.style.display = 'block';
-    img.onerror = () => { img.onerror = null; img.src = characters[0].layout; };
-    img.src = c.layout;
-    applyAngelEdgeKey(img, c.layout, false);
-
-    const isSpecial = Boolean(SPECIAL_CHAR_VARIANTS[c.name]);
-    img.style.cursor = isSpecial ? 'pointer' : 'default';
-    img.onclick = (e) => {
-      e.stopPropagation();
-      if (isSpecial) toggleSpecialVariants(c.name);
-    };
-    if (stage) {
-      stage.onclick = (e) => {
-        if (e.target.closest('button, #special-char-dropdown, .char-top-bar')) return;
-        if (isSpecial) toggleSpecialVariants(c.name);
-      };
-    }
+    const layoutImg = document.getElementById('char-layout-img');
+    const heroImg = document.getElementById('tc-hero-img');
+    const frameImg = document.getElementById('tc-frame-img');
+    layoutImg.style.display = 'block';
+    heroImg.style.display = 'block';
+    frameImg.style.display = 'block';
+    layoutImg.src = c.layout;
+    heroImg.src = c.avatar;
+    frameImg.src = c.capsule;
   }
 
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
@@ -614,13 +469,11 @@
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
       <div class="planet-hero-slot user-hero-slot" data-char="${c.name}">
-        <img id="user-hero-avatar-img" class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.onerror=null;this.src='${c.name}.png';" />
+        <img id="user-hero-avatar-img" class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
         ${petHtml}
       </div>
       ${othersHtml}
     `;
-    const heroImg = document.getElementById('user-hero-avatar-img');
-    if (heroImg) applyAngelEdgeKey(heroImg, c.avatar, false);
     applyHeroOffset();
   }
 
@@ -633,14 +486,12 @@
       if (row) { row.classList.add('fading-out'); setTimeout(() => { box.innerHTML = ''; }, 250); }
     }, 5500);
   }
-
   function startBotCycle() {
     if (botTimer) clearInterval(botTimer);
     const run = () => { showSingleBotQA(robBotQA[botIndex % robBotQA.length]); botIndex = (botIndex + 1) % robBotQA.length; };
     run();
     botTimer = setInterval(run, 6000);
   }
-
   function sendChatMessage(e) {
     e.preventDefault();
     const input = document.getElementById('chat-input');
@@ -653,74 +504,54 @@
   }
 
   function setRegNote(msg, cls = '') { const el = document.getElementById('reg-status-note'); el.textContent = msg; el.className = `status-note ${cls}`; }
-  function beginGmailOtpRegistration() {
+
+  async function registerWithUsernamePassword() {
     const username = document.getElementById('reg-username').value.trim();
+    const password = document.getElementById('reg-password').value;
     if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) { setRegNote('Username 3-16 letters/numbers/_ hona chahiye.', 'err'); return; }
-    pendingReg.username = username;
-    document.getElementById('gmail-picker-modal').classList.add('open');
+    if (password.length < 6) { setRegNote('Password kam se kam 6 characters ka ho.', 'err'); return; }
+    const heroName = (characters[currentCharIndex] || characters[0]).name;
+    try {
+      const res = await fetch(`${API_AUTH_BASE}/register-user`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, hero_name: heroName })
+      });
+      const data = await res.json();
+      if (!res.ok) { setRegNote(data.error || 'Registration failed.', 'err'); return; }
+      activeSession = data;
+      walletState.balance = Number(data.gb_balance || 0);
+      walletState.authToken = data.token || '';
+      renderWalletBalanceUI();
+      document.getElementById('session-user-pill').textContent = username;
+      setRegNote('Account created! Ab aap username & password se login kar sakte hain.', 'ok');
+    } catch (_) {
+      setRegNote('Edge Function deploy hone ke baad register kaam karega.', 'err');
+    }
   }
-  function closeGmailPicker() { document.getElementById('gmail-picker-modal').classList.remove('open'); }
-  async function confirmGmailAndSendOtp() {
-    const email = document.getElementById('gmail-choice-input').value.trim().toLowerCase();
-    if (!email.endsWith('@gmail.com')) { setRegNote('Valid @gmail.com account select karein.', 'err'); return; }
-    pendingReg.email = email; closeGmailPicker();
-    const res = await fetch(`${API_AUTH_BASE}/request-register-otp`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: pendingReg.username, email })
-    });
-    const data = await res.json();
-    if (!res.ok) { setRegNote(data.error || 'Registration failed.', 'err'); return; }
-    startOtpTimer(60); setRegNote(`OTP sent to ${email}. Enter within 60s.`, 'ok');
-  }
-  function startOtpTimer(seconds) {
-    const section = document.getElementById('otp-section'), note = document.getElementById('otp-timer-note');
-    section.style.display = 'flex'; if (otpCountdownInterval) clearInterval(otpCountdownInterval);
-    let left = seconds; note.textContent = `Time left: ${left}s`;
-    otpCountdownInterval = setInterval(() => {
-      left -= 1;
-      if (left <= 0) { clearInterval(otpCountdownInterval); section.style.display = 'none'; setRegNote('60s expired.', 'err'); }
-      else note.textContent = `Time left: ${left}s`;
-    }, 1000);
-  }
-  function renderRecoveryBox() {
-    const disp = document.getElementById('reg-recovery-display'), btn = document.getElementById('reg-recovery-toggle');
-    if (!pendingReg.recoveryCode) { disp.textContent = '------'; btn.textContent = '□'; return; }
-    disp.textContent = pendingReg.revealed ? pendingReg.recoveryCode : '******';
-    btn.textContent = pendingReg.revealed ? '■' : '□';
-  }
-  function toggleRecoveryVisibility() { if (!pendingReg.recoveryCode) return; pendingReg.revealed = !pendingReg.revealed; renderRecoveryBox(); }
-  async function verifyOtpAndGenerateRecovery() {
-    const otp = document.getElementById('reg-otp-input').value.trim();
-    if (!/^\d{4,6}$/.test(otp)) { setRegNote('Valid OTP code dalein.', 'err'); return; }
-    const res = await fetch(`${API_AUTH_BASE}/verify-register-otp`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: pendingReg.username, email: pendingReg.email, otp })
-    });
-    const data = await res.json();
-    if (!res.ok) { setRegNote(data.error || 'OTP invalid.', 'err'); return; }
-    pendingReg.recoveryCode = data.recovery_code;
-    clearInterval(otpCountdownInterval); document.getElementById('otp-section').style.display = 'none';
-    pendingReg.revealed = false; renderRecoveryBox();
-    setRegNote(`Registered (${pendingReg.email}).`, 'ok');
-  }
-  async function loginWithUsernameAndRecovery() {
+
+  async function loginWithUsernamePassword() {
     const username = document.getElementById('login-username').value.trim();
-    const recoveryCode = document.getElementById('login-recovery').value.trim().toUpperCase();
+    const password = document.getElementById('login-password').value;
     const note = document.getElementById('login-status-note');
-    if (!username || !recoveryCode) { note.textContent = 'Username aur Recovery code dono dalein.'; note.className = 'status-note err'; return; }
-    const res = await fetch(`${API_AUTH_BASE}/login-recovery`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, recovery_code: recoveryCode })
-    });
-    const data = await res.json();
-    if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; }
-    activeSession = data;
-    walletState.isUnlimitedDev = Boolean(data.is_unlimited_dev);
-    walletState.balance = Number(data.gb_balance || 0);
-    walletState.authToken = data.token || '';
-    renderWalletBalanceUI();
-    document.getElementById('session-user-pill').textContent = `${activeSession.username}`;
-    openScreen('chat-window-page');
+    if (!username || !password) { note.textContent = 'Username aur Password dono dalein.'; note.className = 'status-note err'; return; }
+    try {
+      const res = await fetch(`${API_AUTH_BASE}/login-user`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; }
+      activeSession = data;
+      walletState.isUnlimitedDev = Boolean(data.is_unlimited_dev);
+      walletState.balance = Number(data.gb_balance || 0);
+      walletState.authToken = data.token || '';
+      renderWalletBalanceUI();
+      document.getElementById('session-user-pill').textContent = data.username || username;
+      openScreen('chat-window-page');
+    } catch (_) {
+      note.textContent = 'Server reach nahi ho pa raha. Edge Function check karein.';
+      note.className = 'status-note err';
+    }
   }
 
   function openSearchUsersModal() { closeSideDrawer(); const input = document.getElementById('user-search-input'); input.value = ''; document.getElementById('search-results-list').innerHTML = `<div class="status-note" style="text-align:center;padding:12px;">Type a username to search.</div>`; document.getElementById('search-users-modal').classList.add('open'); setTimeout(() => input.focus(), 80); }
@@ -767,15 +598,9 @@
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     let w = 0, h = 0;
-    const stars = Array.from({ length: 85 }, () => ({
-      x: Math.random(), y: Math.random() * 0.72,
-      r: 0.8 + Math.random() * 2.1,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.03 + Math.random() * 0.05
-    }));
+    const stars = Array.from({ length: 85 }, () => ({ x: Math.random(), y: Math.random() * 0.72, r: 0.8 + Math.random() * 2.1, phase: Math.random() * Math.PI * 2, speed: 0.03 + Math.random() * 0.05 }));
     const shooting = [];
     let lastShoot = 0;
-
     function resize() {
       const parent = document.getElementById('planet-world') || canvas.parentElement;
       const rect = parent ? parent.getBoundingClientRect() : canvas.getBoundingClientRect();
@@ -785,7 +610,6 @@
     resize();
     window.addEventListener('resize', resize);
     setTimeout(resize, 250);
-
     function frame(now) {
       if (w <= 1 || h <= 1) resize();
       ctx.clearRect(0, 0, w, h);
@@ -793,33 +617,20 @@
         s.phase += s.speed;
         const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
         ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
       }
       if (now - lastShoot > 1800 + Math.random() * 1800) {
         lastShoot = now;
-        shooting.push({
-          x: w * (0.25 + Math.random() * 0.65),
-          y: h * (0.06 + Math.random() * 0.26),
-          vx: -(6.5 + Math.random() * 3),
-          vy: 2.8 + Math.random() * 1.6,
-          life: 1
-        });
+        shooting.push({ x: w * (0.25 + Math.random() * 0.65), y: h * (0.06 + Math.random() * 0.26), vx: -(6.5 + Math.random() * 3), vy: 2.8 + Math.random() * 1.6, life: 1 });
       }
       for (let i = shooting.length - 1; i >= 0; i--) {
         const m = shooting[i];
-        const tailX = m.x - m.vx * 11;
-        const tailY = m.y - m.vy * 11;
+        const tailX = m.x - m.vx * 11, tailY = m.y - m.vy * 11;
         const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
         grad.addColorStop(0, `rgba(255, 248, 200, ${m.life})`);
         grad.addColorStop(1, 'rgba(255, 248, 200, 0)');
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(m.x, m.y);
-        ctx.lineTo(tailX, tailY);
-        ctx.stroke();
+        ctx.strokeStyle = grad; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(tailX, tailY); ctx.stroke();
         m.x += m.vx; m.y += m.vy; m.life -= 0.028;
         if (m.life <= 0) shooting.splice(i, 1);
       }
@@ -838,41 +649,28 @@
       const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
       if (!slot) return;
       const worldRect = world.getBoundingClientRect();
-      const relX = clientX - (worldRect.left + worldRect.width * 0.56);
-      heroOffsetX = Math.max(-240, Math.min(240, relX));
+      heroOffsetX = Math.max(-240, Math.min(240, clientX - (worldRect.left + worldRect.width * 0.56)));
       applyHeroOffset();
-      slot.classList.remove('jumping');
-      void slot.offsetWidth;
-      slot.classList.add('jumping');
+      slot.classList.remove('jumping'); void slot.offsetWidth; slot.classList.add('jumping');
     }
 
     stage.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages, .pet-hero-slot')) return;
       const now = Date.now();
-      if (now - lastTap < 320) {
-        triggerJumpToClientX(e.clientX);
-        lastTap = 0;
-        mode = null;
-        return;
-      }
+      if (now - lastTap < 320) { triggerJumpToClientX(e.clientX); lastTap = 0; mode = null; return; }
       lastTap = now;
       mode = 'world';
       startX = e.clientX - planetPanX;
     });
-
     stage.addEventListener('pointermove', (e) => {
       if (mode !== 'world') return;
       const maxPan = Math.max(120, stage.clientWidth * 0.55);
       planetPanX = Math.max(-maxPan, Math.min(maxPan, e.clientX - startX));
       applyPlanetTransform(false);
     });
-
     function releaseDrag() {
       if (!mode) return;
-      if (!hasOtherCharactersInRoom()) {
-        planetPanX = 0;
-        applyPlanetTransform(true);
-      }
+      if (!hasOtherCharactersInRoom()) { planetPanX = 0; applyPlanetTransform(true); }
       mode = null;
     }
     stage.addEventListener('pointerup', releaseDrag);
