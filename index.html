@@ -469,18 +469,18 @@
     if (!v || !c) return;
     c.layout = v.layout; c.avatar = v.avatar;
     const img = document.getElementById('char-layout-img');
-    img.onerror = () => { img.onerror = null; img.src = `${name}_lay.png`; };
+    img.onerror = () => { img.onerror = null; img.src = c.layout; };
     img.src = v.layout;
     document.getElementById('special-char-dropdown')?.classList.remove('open');
     renderLineup();
   }
 
   function renderCharacterCarousel() {
-    const c = characters[currentCharIndex];
+    const c = characters[currentCharIndex] || characters[0];
     const img = document.getElementById('char-layout-img');
     document.getElementById('special-char-dropdown')?.classList.remove('open');
     document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
-    img.onerror = () => { img.onerror = null; img.src = `${c.name}_lay.png`; };
+    img.onerror = () => { img.onerror = null; img.src = characters[0].layout; };
     img.src = c.layout;
     img.style.cursor = SPECIAL_CHAR_VARIANTS[c.name] ? 'pointer' : 'default';
     img.onclick = () => { if (SPECIAL_CHAR_VARIANTS[c.name]) toggleSpecialVariants(c.name); };
@@ -491,7 +491,7 @@
   function confirmCharacterSelection() { heroOffsetX = 0; planetPanX = 0; openScreen('chat-window-page'); }
 
   function renderLineup() {
-    const c = characters[currentCharIndex];
+    const c = characters[currentCharIndex] || characters[0];
     const othersHtml = roomOtherUsers
       .filter(u => u && u.avatar)
       .map((u, idx) => `<div class="planet-hero-slot other-user-slot" style="left:${68 + idx * 11}%;"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name || 'User'}" onerror="this.style.display='none'" /></div>`)
