@@ -131,7 +131,7 @@
     .slot-hero-img {
       width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
       background: transparent !important; display: block;
-      mix-blend-mode: normal !important; filter: none !important;
+      opacity: 1 !important; mix-blend-mode: normal !important; filter: none !important;
       animation: hvIdleBreath 2.8s ease-in-out infinite;
     }
     .rob-bot-slot .slot-hero-img { animation-delay: 0.4s; }
@@ -404,7 +404,6 @@
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
 
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
-  const keyedDataUrlCache = new Map();
 
   function hasOtherCharactersInRoom() {
     const others = document.querySelectorAll('#planet-heroes-lineup .rob-bot-slot, #planet-heroes-lineup .other-user-slot');
@@ -459,84 +458,6 @@
   function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
   function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
 
-  /* Flood-fill only outer connected black background from edges; keeps hair, eyes, and clothes intact */
-  function hydrateKeyedImages() {
-    document.querySelectorAll('#planet-heroes-lineup img.slot-hero-img:not([data-no-key="1"])').forEach((img) => {
-      const src = img.getAttribute('data-orig-src') || img.getAttribute('src');
-      if (!src) return;
-      img.setAttribute('data-orig-src', src);
-
-      if (keyedDataUrlCache.has(src)) {
-        img.src = keyedDataUrlCache.get(src);
-        return;
-      }
-
-      const probe = new Image();
-      probe.crossOrigin = 'anonymous';
-      probe.onload = () => {
-        try {
-          const w = probe.naturalWidth;
-          const h = probe.naturalHeight;
-          if (!w || !h) return;
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(probe, 0, 0);
-          const imgData = ctx.getImageData(0, 0, w, h);
-          const px = imgData.data;
-
-          const isOuterDark = (idx) => {
-            if (px[idx + 3] === 0) return false;
-            return px[idx] < 22 && px[idx + 1] < 22 && px[idx + 2] < 22;
-          };
-
-          const visited = new Uint8Array(w * h);
-          const queue = new Int32Array(w * h);
-          let head = 0, tail = 0;
-
-          const pushIfDark = (x, y) => {
-            if (x < 0 || y < 0 || x >= w || y >= h) return;
-            const pos = y * w + x;
-            if (visited[pos]) return;
-            visited[pos] = 1;
-            if (isOuterDark(pos * 4)) queue[tail++] = pos;
-          };
-
-          for (let x = 0; x < w; x++) {
-            pushIfDark(x, 0);
-            pushIfDark(x, h - 1);
-          }
-          for (let y = 0; y < h; y++) {
-            pushIfDark(0, y);
-            pushIfDark(w - 1, y);
-          }
-
-          let changed = false;
-          while (head < tail) {
-            const pos = queue[head++];
-            px[pos * 4 + 3] = 0;
-            changed = true;
-            const x = pos % w;
-            const y = (pos - x) / w;
-            pushIfDark(x - 1, y);
-            pushIfDark(x + 1, y);
-            pushIfDark(x, y - 1);
-            pushIfDark(x, y + 1);
-          }
-
-          if (changed) {
-            ctx.putImageData(imgData, 0, 0);
-            const url = canvas.toDataURL('image/png');
-            keyedDataUrlCache.set(src, url);
-            img.src = url;
-          }
-        } catch (_) {}
-      };
-      probe.src = src;
-    });
-  }
-
   function toggleSpecialVariants(name) {
     const box = document.getElementById('special-char-dropdown');
     const list = SPECIAL_CHAR_VARIANTS[name];
@@ -585,7 +506,7 @@
       : '';
 
     document.getElementById('planet-heroes-lineup').innerHTML = `
-      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" data-no-key="1" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
+      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
       <div class="planet-hero-slot user-hero-slot" data-char="${c.name}">
         <img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
         ${petHtml}
@@ -593,7 +514,6 @@
       ${othersHtml}
     `;
     applyHeroOffset();
-    hydrateKeyedImages();
   }
 
   function showSingleBotQA(pair) {
