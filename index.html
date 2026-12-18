@@ -106,9 +106,9 @@
       --slot-x: 0px;
       transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0);
     }
-    .planet-hero-slot.rob-bot-slot { left: 43%; }
-    .planet-hero-slot.other-user-slot { left: 49%; }
-    .planet-hero-slot.user-hero-slot { left: 57%; }
+    .planet-hero-slot.rob-bot-slot { left: 42%; }
+    .planet-hero-slot.user-hero-slot { left: 56%; }
+    .planet-hero-slot.other-user-slot { left: 68%; }
 
     .pet-hero-slot {
       position: absolute; bottom: 10px; left: 74%; width: 76px; height: 64px;
@@ -121,9 +121,10 @@
       padding: 2px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid #fecaca;
     }
 
+    /* Keep original colors intact; use mix-blend-mode only if canvas keying is skipped */
     .slot-hero-img {
       width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
-      background: transparent !important; display: block; mix-blend-mode: lighten;
+      background: transparent !important; display: block;
       animation: hvIdleBreath 2.8s ease-in-out infinite;
     }
     .rob-bot-slot .slot-hero-img { animation-delay: 0.4s; }
@@ -377,7 +378,7 @@
   const robBotQA = [
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
     { q: 'How to use send private messages ?', a: 'Click menu, Search username, then tap Send Private Messages. Thanks for your cooperation' },
-    { q: 'How can I move my Character?', a: 'Swipe left-right. Solo mode returns to you; Multi mode stays on other users.' },
+    { q: 'How can I move my Character?', a: 'Solo mode returns to your hero. Multi mode lets you pan across any user or Rob Bot.' },
     { q: 'How to change Hero or character?', a: 'Tap Change Hero at the top of the chatroom. Thanks for your cooperation' },
     { q: 'How to get a pet?', a: 'Open Pets inside the menu. Tap the pet in room to remove it.' }
   ];
@@ -452,14 +453,14 @@
   function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
   function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
 
+  /* Preserve original colors on Rob Bot and heroes; only key out near-black backgrounds if same-origin canvas is allowed */
   function hydrateKeyedImages() {
     document.querySelectorAll('#planet-heroes-lineup img.slot-hero-img').forEach((img) => {
-      img.style.background = 'transparent';
-      img.style.mixBlendMode = 'lighten';
-
       const src = img.getAttribute('data-orig-src') || img.getAttribute('src');
       if (!src) return;
       img.setAttribute('data-orig-src', src);
+      img.style.background = 'transparent';
+      img.style.mixBlendMode = 'normal';
 
       if (keyedDataUrlCache.has(src)) {
         img.src = keyedDataUrlCache.get(src);
@@ -478,19 +479,25 @@
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const px = imgData.data;
 
+          let changed = false;
           for (let i = 0; i < px.length; i += 4) {
             const r = px[i], g = px[i + 1], b = px[i + 2];
-            if (r < 24 && g < 24 && b < 24) px[i + 3] = 0;
+            if (r < 16 && g < 16 && b < 16 && px[i + 3] > 0) {
+              px[i + 3] = 0;
+              changed = true;
+            }
           }
-          ctx.putImageData(imgData, 0, 0);
-          const url = canvas.toDataURL('image/png');
-          keyedDataUrlCache.set(src, url);
-          img.src = url;
+          if (changed) {
+            ctx.putImageData(imgData, 0, 0);
+            const url = canvas.toDataURL('image/png');
+            keyedDataUrlCache.set(src, url);
+            img.src = url;
+          }
         } catch (_) {
-          img.style.mixBlendMode = 'lighten';
+          img.style.mixBlendMode = 'normal';
         }
       };
-      probe.onerror = () => { img.style.mixBlendMode = 'lighten'; };
+      probe.onerror = () => { img.style.mixBlendMode = 'normal'; };
       probe.src = src;
     });
   }
@@ -536,19 +543,19 @@
     const c = characters[currentCharIndex];
     const other = characters[(currentCharIndex + 1) % characters.length];
     const otherHtml = roomMode === 'multi'
-      ? `<div class="planet-hero-slot other-user-slot"><img class="slot-hero-img" data-key-black="1" src="${other.avatar}" alt="${other.name}" onerror="this.style.display='none'" /></div>`
+      ? `<div class="planet-hero-slot other-user-slot"><img class="slot-hero-img" src="${other.avatar}" alt="${other.name}" onerror="this.style.display='none'" /></div>`
       : '';
     const petHtml = activePetSrc
-      ? `<div class="pet-hero-slot" onclick="event.stopPropagation(); openPetActionModal();"><span class="pet-remove-tag">Tap: Remove</span><img class="slot-hero-img" data-key-black="1" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>`
+      ? `<div class="pet-hero-slot" onclick="event.stopPropagation(); openPetActionModal();"><span class="pet-remove-tag">Tap: Remove</span><img class="slot-hero-img" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>`
       : '';
 
     document.getElementById('planet-heroes-lineup').innerHTML = `
-      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" data-key-black="1" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
-      ${otherHtml}
+      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
       <div class="planet-hero-slot user-hero-slot">
-        <img class="slot-hero-img" data-key-black="1" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
+        <img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
         ${petHtml}
       </div>
+      ${otherHtml}
     `;
     applyHeroOffset();
     hydrateKeyedImages();
@@ -725,7 +732,7 @@
         heroOffsetX = Math.max(-160, Math.min(160, e.clientX - startX));
         applyHeroOffset();
       } else {
-        planetPanX = Math.max(-260, Math.min(260, e.clientX - startX));
+        planetPanX = Math.max(-420, Math.min(420, e.clientX - startX));
         applyPlanetTransform(false);
       }
     });
