@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HERO VERSE - Chat and Play</title>
   <style>
-    :root { --locked-vh: 100dvh; --hero-scale: 1; --bot-scale: 1.24; --johny-scale: 1.18; }
+    :root { --locked-vh: 100dvh; --hero-scale: 1; --bot-scale: 1.24; }
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html {
       width: 100%; height: var(--locked-vh); background-color: #0b0214; overflow: hidden;
@@ -114,7 +114,6 @@
     }
     .planet-hero-slot.rob-bot-slot { left: 42%; --char-boost: var(--bot-scale); }
     .planet-hero-slot.user-hero-slot { left: 56%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
-    .planet-hero-slot.user-hero-slot[data-char="Johny"] { --char-boost: var(--johny-scale); }
     .planet-hero-slot.other-user-slot { left: 68%; }
 
     .pet-hero-slot {
@@ -186,9 +185,9 @@
     <div id="char-stage">
       <div class="char-top-bar">
         <button class="mini-pill-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
-        <div id="char-counter-badge" class="char-name-badge">JOHNY (1 / 8)</div>
+        <div id="char-counter-badge" class="char-name-badge">SYLVIA (1 / 4)</div>
       </div>
-      <img id="char-layout-img" src="Johny_lay.png" alt="Character" onerror="this.style.display='none'" />
+      <img id="char-layout-img" src="Sylvia_lay.png" alt="Character" onerror="this.style.display='none'" />
       <button id="prev-char-btn" class="yellow-arrow-btn" type="button" onclick="prevCharacter()">&#9664;</button>
       <button id="next-char-btn" class="yellow-arrow-btn" type="button" onclick="nextCharacter()">&#9654;</button>
       <button id="select-char-btn" type="button" onclick="confirmCharacterSelection()">&#10003;</button>
@@ -359,12 +358,8 @@
   const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
 
   const characters = [
-    { name: 'Johny', layout: 'Johny_lay.png', avatar: 'Johny.png', role: 'Hero' },
-    { name: 'Jennie', layout: 'Jennie_lay.png', avatar: 'Jennie.png', role: 'Hero' },
     { name: 'Sylvia', layout: 'Sylvia_lay.png', avatar: 'Sylvia.png', role: 'Hero' },
     { name: 'Jason', layout: 'Jason_lay.png', avatar: 'Jason.png', role: 'Hero' },
-    { name: 'Rose', layout: 'Rose_lay.png', avatar: 'Rose.png', role: 'Hero' },
-    { name: 'Emily', layout: 'Emily_lay.png', avatar: 'Emily.png', role: 'Hero' },
     { name: 'Angel', layout: 'Angel_lay.png', avatar: 'Angel.png', role: 'Hero' },
     { name: 'Jack', layout: 'Jack_lay.png', avatar: 'Jack.png', role: 'Hero' }
   ];
@@ -484,7 +479,7 @@
     const c = characters[currentCharIndex];
     const img = document.getElementById('char-layout-img');
     document.getElementById('special-char-dropdown')?.classList.remove('open');
-    document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / 8)`;
+    document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
     img.onerror = () => { img.onerror = null; img.src = `${c.name}_lay.png`; };
     img.src = c.layout;
     img.style.cursor = SPECIAL_CHAR_VARIANTS[c.name] ? 'pointer' : 'default';
