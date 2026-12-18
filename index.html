@@ -37,7 +37,7 @@
 
     #create-account-page, #chat-window-page, #login-form-page { background: radial-gradient(circle at top, #1b1144 0%, #070314 100%); color: #fff; }
     #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; mix-blend-mode: lighten; background: transparent; }
+    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
     .char-top-bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; }
     .mini-pill-btn { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .char-name-badge { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #38bdf8; color: #e0f2fe; font-size: 11.5px; font-weight: 700; }
@@ -58,10 +58,10 @@
     }
 
     #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: none; }
-    .planet-top-bar { position: relative; z-index: 30; padding: max(10px, env(safe-area-inset-top)) 12px 10px; display: flex; justify-content: space-between; align-items: center; }
+    .planet-top-bar { position: relative; z-index: 30; padding: max(10px, env(safe-area-inset-top)) 12px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .hamburger-btn { width: 36px; height: 34px; border-radius: 10px; background: rgba(15,23,42,0.85); border: 1.5px solid #facc15; color: #fde047; font-size: 18px; font-weight: 900; cursor: pointer; }
-    .planet-top-actions { display: flex; gap: 7px; }
-    .chat-target-pill { padding: 5px 11px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid #38bdf8; color: #bae6fd; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .planet-top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .chat-target-pill { padding: 5px 10px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid #38bdf8; color: #bae6fd; font-size: 11px; font-weight: 700; cursor: pointer; }
 
     #side-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 60; }
     #side-drawer-backdrop.open { display: block; }
@@ -80,6 +80,7 @@
     .hv-input { width: 100%; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #38bdf8; background: #1e293b; color: #fff; font-size: 12.5px; outline: none; }
     .hv-btn { width: 100%; height: 36px; border-radius: 9px; border: none; background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
     .hv-btn.blue { background: linear-gradient(135deg,#0284c7,#0369a1); }
+    .hv-btn.red { background: linear-gradient(135deg,#dc2626,#991b1b); }
 
     .recovery-row { display: flex; gap: 6px; align-items: center; }
     .recovery-box { flex: 1; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #facc15; background: #020617; color: #fde047; font-weight: 800; letter-spacing: 3px; display: flex; align-items: center; font-size: 13px; }
@@ -95,7 +96,6 @@
     .msg-row.fading-out .msg-bubble { opacity: 0; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
 
-    /* FIXED: no isolation:isolate so lighten blend mode merges with Backlo1.png */
     #planet-world { position: absolute; top: 0; bottom: 46px; left: -65%; width: 320%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; }
     #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
@@ -103,30 +103,35 @@
     .planet-hero-slot {
       position: absolute; bottom: 6px; width: 128px; height: 152px; pointer-events: auto;
       background: transparent;
-      --slot-x: 0px; --slot-y: 0px;
-      transform: translate3d(calc(-50% + var(--slot-x)), var(--slot-y), 0);
-      transition: transform 0.22s ease-out;
+      --slot-x: 0px;
+      transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0);
     }
-    .planet-hero-slot.dragging { transition: none; }
     .planet-hero-slot.rob-bot-slot { left: 43%; }
+    .planet-hero-slot.other-user-slot { left: 49%; }
     .planet-hero-slot.user-hero-slot { left: 57%; }
-    .pet-hero-slot { position: absolute; bottom: 26px; left: 64.2%; width: 104px; height: 82px; transform: translateX(-50%); pointer-events: auto; background: transparent; animation: hvPetFloat 2.6s ease-in-out infinite; }
 
-    /* Direct lighten blend onto background */
-    .slot-hero-img {
-      width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
-      mix-blend-mode: lighten; background: transparent; display: block;
-      animation: hvIdleBreath 2.8s ease-in-out infinite;
+    .pet-hero-slot {
+      position: absolute; bottom: 10px; left: 74%; width: 76px; height: 64px;
+      transform: translateX(-50%); pointer-events: auto; background: transparent;
+      cursor: pointer; animation: hvPetBob 2.4s ease-in-out infinite;
     }
+    .pet-remove-tag {
+      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+      background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid #fecaca;
+    }
+
+    .slot-hero-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; background: transparent; display: block; animation: hvIdleBreath 2.8s ease-in-out infinite; }
+    .slot-hero-img.blend-fallback { mix-blend-mode: lighten; }
     .rob-bot-slot .slot-hero-img { animation-delay: 0.4s; }
 
     @keyframes hvIdleBreath {
       0%, 100% { transform: translateY(0) scaleY(1); }
       50% { transform: translateY(-4px) scaleY(1.02); }
     }
-    @keyframes hvPetFloat {
+    @keyframes hvPetBob {
       0%, 100% { transform: translateX(-50%) translateY(0); }
-      50% { transform: translateX(-50%) translateY(-10px); }
+      50% { transform: translateX(-50%) translateY(-6px); }
     }
     @keyframes hvHeroJump {
       0%   { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(1); }
@@ -185,6 +190,7 @@
       <div class="planet-top-bar">
         <button class="hamburger-btn" type="button" onclick="openSideDrawer(event)">&#9776;</button>
         <div class="planet-top-actions">
+          <button id="room-mode-pill" class="chat-target-pill" type="button" onclick="toggleRoomMode()">Mode: Solo</button>
           <button id="session-user-pill" class="chat-target-pill" type="button" onclick="openLoginModal()">Guest</button>
           <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
         </div>
@@ -203,8 +209,9 @@
 
         <button class="drawer-item-btn" type="button" onclick="togglePetsDrawer()"><span>Pets</span><span>▾</span></button>
         <div id="drawer-pets-panel" class="drawer-dropdown">
-          <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Superdog.png')"><span>Superdog</span><span>Fly Right</span></button>
-          <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Catmeow.png')"><span>Catmeow</span><span>Fly Right</span></button>
+          <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Superdog.png')"><span>Superdog</span><span>Attach</span></button>
+          <button class="drawer-item-btn" type="button" onclick="selectPetForRoom('Catmeow.png')"><span>Catmeow</span><span>Attach</span></button>
+          <button class="drawer-item-btn" type="button" onclick="removePetFromRoom()"><span>Remove Pet</span><span>✕</span></button>
         </div>
 
         <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()"><span>Shop</span><span>🛒</span></button>
@@ -255,6 +262,15 @@
         <input id="chat-input" type="text" placeholder="Ask Rob Bot in English..." autocomplete="off" />
         <button id="send-btn" type="submit">Send</button>
       </form>
+    </div>
+  </div>
+
+  <!-- PET REMOVE MODAL -->
+  <div id="pet-action-modal" class="modal-backdrop" onclick="closePetActionModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="drawer-header"><span>PET OPTIONS</span><button class="drawer-close-btn" type="button" onclick="closePetActionModal()">✕</button></div>
+      <div class="status-note">Is pet ko chatroom se remove karna hai?</div>
+      <button class="hv-btn red" type="button" onclick="removePetFromRoom(); closePetActionModal();">Remove Pet</button>
     </div>
   </div>
 
@@ -359,12 +375,9 @@
   const robBotQA = [
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
     { q: 'How to use send private messages ?', a: 'Click menu, Search username, then tap Send Private Messages. Thanks for your cooperation' },
-    { q: 'How can I move my Character?', a: 'Swipe left-right on the ground or drag your hero. Double-tap to jump!' },
+    { q: 'How can I move my Character?', a: 'Swipe left-right. Solo mode returns to you; Multi mode stays on other users.' },
     { q: 'How to change Hero or character?', a: 'Tap Change Hero at the top of the chatroom. Thanks for your cooperation' },
-    { q: 'How to visit my profile ?', a: 'Search a username and tap it to open the full profile. Thanks for your cooperation' },
-    { q: 'How to get a pet?', a: 'Open Pets inside the menu and pick Superdog or Catmeow. Thanks for your cooperation' },
-    { q: 'What is Auras?', a: 'Auras are character background souls. Thanks for your cooperation' },
-    { q: 'What\'s are in the Shop?', a: 'Costumes, pets, chests, and GB Coin top-ups. Thanks for your cooperation' }
+    { q: 'How to get a pet?', a: 'Open Pets inside the menu. Tap the pet in room to remove it.' }
   ];
 
   const GB_PACKS = [
@@ -374,32 +387,43 @@
   ];
 
   let currentCharIndex = 0, activePetSrc = '';
+  let roomMode = 'solo'; // 'solo' | 'multi'
   let botIndex = 0, botTimer = null, botHideTimer = null;
   let pendingReg = { username: '', email: '', recoveryCode: '', revealed: false };
   let otpCountdownInterval = null, activeSession = null;
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
 
-  let planetPanX = 0, planetScale = 1;
-  let heroOffsetX = 0, heroOffsetY = 0;
+  let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
+  const keyedDataUrlCache = new Map();
 
-  function applyPlanetTransform() {
+  function applyPlanetTransform(smooth = false) {
     const world = document.getElementById('planet-world');
-    if (world) world.style.transform = `translate3d(${planetPanX}px, 0px, 0) scale(${planetScale})`;
+    if (!world) return;
+    world.style.transition = smooth ? 'transform 0.32s ease-out' : 'none';
+    world.style.transform = `translate3d(${planetPanX}px, 0px, 0) scale(${planetScale})`;
   }
+
   function applyHeroOffset() {
     const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
-    if (slot) {
-      slot.style.setProperty('--slot-x', `${heroOffsetX}px`);
-      slot.style.setProperty('--slot-y', `${heroOffsetY}px`);
+    if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`);
+  }
+
+  function toggleRoomMode() {
+    roomMode = roomMode === 'solo' ? 'multi' : 'solo';
+    document.getElementById('room-mode-pill').textContent = roomMode === 'solo' ? 'Mode: Solo' : 'Mode: Multi';
+    renderLineup();
+    if (roomMode === 'solo') {
+      planetPanX = 0;
+      applyPlanetTransform(true);
     }
   }
+
   function toggleSettingsDrawer() { document.getElementById('drawer-settings-panel')?.classList.toggle('open'); }
   function setPlanetWorldSize(pct) {
     const val = Number(pct) || 100;
     planetScale = val / 100;
-    const lbl = document.getElementById('planet-size-label');
-    if (lbl) lbl.textContent = `${val}%`;
-    applyPlanetTransform();
+    document.getElementById('planet-size-label').textContent = `${val}%`;
+    applyPlanetTransform(false);
   }
 
   function syncViewportLock() {
@@ -427,18 +451,54 @@
   function openRegisterModal() { openScreen('chat-window-page'); openSideDrawer(); document.getElementById('drawer-settings-panel').classList.add('open'); document.getElementById('register-dropdown').classList.add('open'); }
   function openLoginModal() { openScreen('login-form-page'); }
 
+  function selectPetForRoom(src) { activePetSrc = src; renderLineup(); closeSideDrawer(); }
+  function removePetFromRoom() { activePetSrc = ''; renderLineup(); closeSideDrawer(); }
+  function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
+  function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
+
+  /* Attempts to remove solid baked black background pixels in-browser; falls back to CSS blend on CORS block */
+  function hydrateKeyedImages() {
+    document.querySelectorAll('img[data-key-black="1"]').forEach((img) => {
+      const src = img.getAttribute('src');
+      if (!src) return;
+      if (keyedDataUrlCache.has(src)) {
+        img.src = keyedDataUrlCache.get(src);
+        return;
+      }
+      const probe = new Image();
+      probe.crossOrigin = 'anonymous';
+      probe.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = probe.naturalWidth || 128;
+          canvas.height = probe.naturalHeight || 152;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(probe, 0, 0);
+          const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const px = data.data;
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i] < 18 && px[i + 1] < 18 && px[i + 2] < 18) px[i + 3] = 0;
+          }
+          ctx.putImageData(data, 0, 0);
+          const url = canvas.toDataURL('image/png');
+          keyedDataUrlCache.set(src, url);
+          img.src = url;
+        } catch (_) {
+          img.classList.add('blend-fallback');
+        }
+      };
+      probe.onerror = () => img.classList.add('blend-fallback');
+      probe.src = src;
+    });
+  }
+
   function toggleSpecialVariants(name) {
     const box = document.getElementById('special-char-dropdown');
     const list = SPECIAL_CHAR_VARIANTS[name];
     if (!box || !list) return;
-    if (box.classList.contains('open') && box.dataset.forChar === name) {
-      box.classList.remove('open');
-      return;
-    }
+    if (box.classList.contains('open') && box.dataset.forChar === name) { box.classList.remove('open'); return; }
     box.dataset.forChar = name;
-    box.innerHTML = list.map((v, i) =>
-      `<button type="button" class="special-variant-btn" onclick="applySpecialVariant('${name}', ${i})">${v.label}</button>`
-    ).join('');
+    box.innerHTML = list.map((v, i) => `<button type="button" class="special-variant-btn" onclick="applySpecialVariant('${name}', ${i})">${v.label}</button>`).join('');
     box.classList.add('open');
   }
 
@@ -446,12 +506,9 @@
     const v = SPECIAL_CHAR_VARIANTS[name]?.[idx];
     const c = characters.find(x => x.name === name);
     if (!v || !c) return;
-    c.layout = v.layout;
-    c.avatar = v.avatar;
+    c.layout = v.layout; c.avatar = v.avatar;
     const img = document.getElementById('char-layout-img');
-    const fallback = `${name}_lay.png`;
-    img.style.display = 'block';
-    img.onerror = () => { img.onerror = null; img.src = fallback; };
+    img.onerror = () => { img.onerror = null; img.src = `${name}_lay.png`; };
     img.src = v.layout;
     document.getElementById('special-char-dropdown')?.classList.remove('open');
     renderLineup();
@@ -460,10 +517,8 @@
   function renderCharacterCarousel() {
     const c = characters[currentCharIndex];
     const img = document.getElementById('char-layout-img');
-    const box = document.getElementById('special-char-dropdown');
-    if (box) box.classList.remove('open');
+    document.getElementById('special-char-dropdown')?.classList.remove('open');
     document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / 8)`;
-    img.style.display = 'block';
     img.onerror = () => { img.onerror = null; img.src = `${c.name}_lay.png`; };
     img.src = c.layout;
     img.style.cursor = SPECIAL_CHAR_VARIANTS[c.name] ? 'pointer' : 'default';
@@ -472,17 +527,28 @@
 
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
   function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
-  function selectPetForRoom(src) { activePetSrc = src; renderLineup(); closeSideDrawer(); }
-  function confirmCharacterSelection() { heroOffsetX = 0; heroOffsetY = 0; openScreen('chat-window-page'); }
+  function confirmCharacterSelection() { heroOffsetX = 0; planetPanX = 0; openScreen('chat-window-page'); }
 
   function renderLineup() {
     const c = characters[currentCharIndex];
+    const other = characters[(currentCharIndex + 1) % characters.length];
+    const otherHtml = roomMode === 'multi'
+      ? `<div class="planet-hero-slot other-user-slot"><img class="slot-hero-img" data-key-black="1" src="${other.avatar}" alt="${other.name}" onerror="this.style.display='none'" /></div>`
+      : '';
+    const petHtml = activePetSrc
+      ? `<div class="pet-hero-slot" onclick="event.stopPropagation(); openPetActionModal();"><span class="pet-remove-tag">Tap: Remove</span><img class="slot-hero-img" data-key-black="1" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>`
+      : '';
+
     document.getElementById('planet-heroes-lineup').innerHTML = `
-      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
-      <div class="planet-hero-slot user-hero-slot"><img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div>
-      ${activePetSrc ? `<div class="pet-hero-slot"><img class="slot-hero-img" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>` : ''}
+      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" data-key-black="1" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
+      ${otherHtml}
+      <div class="planet-hero-slot user-hero-slot">
+        <img class="slot-hero-img" data-key-black="1" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
+        ${petHtml}
+      </div>
     `;
     applyHeroOffset();
+    hydrateKeyedImages();
   }
 
   function showSingleBotQA(pair) {
@@ -513,153 +579,88 @@
     startBotCycle();
   }
 
-  function setRegNote(msg, cls = '') {
-    const el = document.getElementById('reg-status-note');
-    el.textContent = msg;
-    el.className = `status-note ${cls}`;
-  }
-
+  function setRegNote(msg, cls = '') { const el = document.getElementById('reg-status-note'); el.textContent = msg; el.className = `status-note ${cls}`; }
   function beginGmailOtpRegistration() {
     const username = document.getElementById('reg-username').value.trim();
     if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) { setRegNote('Username 3-16 letters/numbers/_ hona chahiye.', 'err'); return; }
     pendingReg.username = username;
-    if (window.HeroVerseNative && typeof window.HeroVerseNative.pickGmailAccount === 'function') {
-      setRegNote('Opening Android Gmail account picker...', 'ok');
-      window.HeroVerseNative.pickGmailAccount(username);
-      return;
-    }
     document.getElementById('gmail-picker-modal').classList.add('open');
   }
-
-  window.onNativeGmailSelected = function (email) {
-    document.getElementById('gmail-choice-input').value = email || '';
-    pendingReg.email = String(email || '').trim().toLowerCase();
-    if (!pendingReg.email.endsWith('@gmail.com')) { setRegNote('Please select a @gmail.com account.', 'err'); return; }
-    confirmGmailAndSendOtp();
-  };
-
   function closeGmailPicker() { document.getElementById('gmail-picker-modal').classList.remove('open'); }
-
   async function confirmGmailAndSendOtp() {
     const email = document.getElementById('gmail-choice-input').value.trim().toLowerCase();
     if (!email.endsWith('@gmail.com')) { setRegNote('Valid @gmail.com account select karein.', 'err'); return; }
-    pendingReg.email = email;
-    closeGmailPicker();
-
-    if (!API_AUTH_BASE.includes('YOUR-PROJECT')) {
-      const res = await fetch(`${API_AUTH_BASE}/request-register-otp`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: pendingReg.username, email })
-      });
-      const data = await res.json();
-      if (!res.ok) { setRegNote(data.error || 'Registration failed.', 'err'); return; }
-      startOtpTimer(60);
-      setRegNote(`OTP sent to ${email}. Enter within 60s.`, 'ok');
-    }
+    pendingReg.email = email; closeGmailPicker();
+    const res = await fetch(`${API_AUTH_BASE}/request-register-otp`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: pendingReg.username, email })
+    });
+    const data = await res.json();
+    if (!res.ok) { setRegNote(data.error || 'Registration failed.', 'err'); return; }
+    startOtpTimer(60); setRegNote(`OTP sent to ${email}. Enter within 60s.`, 'ok');
   }
-
   function startOtpTimer(seconds) {
-    const section = document.getElementById('otp-section');
-    const note = document.getElementById('otp-timer-note');
-    section.style.display = 'flex';
-    if (otpCountdownInterval) clearInterval(otpCountdownInterval);
-    let left = seconds;
-    note.textContent = `Time left: ${left}s`;
+    const section = document.getElementById('otp-section'), note = document.getElementById('otp-timer-note');
+    section.style.display = 'flex'; if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+    let left = seconds; note.textContent = `Time left: ${left}s`;
     otpCountdownInterval = setInterval(() => {
       left -= 1;
-      if (left <= 0) { clearInterval(otpCountdownInterval); section.style.display = 'none'; setRegNote('60s expired. Request OTP again.', 'err'); }
+      if (left <= 0) { clearInterval(otpCountdownInterval); section.style.display = 'none'; setRegNote('60s expired.', 'err'); }
       else note.textContent = `Time left: ${left}s`;
     }, 1000);
   }
-
   function renderRecoveryBox() {
-    const disp = document.getElementById('reg-recovery-display');
-    const btn = document.getElementById('reg-recovery-toggle');
+    const disp = document.getElementById('reg-recovery-display'), btn = document.getElementById('reg-recovery-toggle');
     if (!pendingReg.recoveryCode) { disp.textContent = '------'; btn.textContent = '□'; return; }
     disp.textContent = pendingReg.revealed ? pendingReg.recoveryCode : '******';
     btn.textContent = pendingReg.revealed ? '■' : '□';
   }
   function toggleRecoveryVisibility() { if (!pendingReg.recoveryCode) return; pendingReg.revealed = !pendingReg.revealed; renderRecoveryBox(); }
-
   async function verifyOtpAndGenerateRecovery() {
     const otp = document.getElementById('reg-otp-input').value.trim();
     if (!/^\d{4,6}$/.test(otp)) { setRegNote('Valid OTP code dalein.', 'err'); return; }
-
-    if (!API_AUTH_BASE.includes('YOUR-PROJECT')) {
-      const res = await fetch(`${API_AUTH_BASE}/verify-register-otp`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: pendingReg.username, email: pendingReg.email, otp })
-      });
-      const data = await res.json();
-      if (!res.ok) { setRegNote(data.error || 'OTP invalid.', 'err'); return; }
-      pendingReg.recoveryCode = data.recovery_code;
-    } else {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      pendingReg.recoveryCode = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    }
-    clearInterval(otpCountdownInterval);
-    document.getElementById('otp-section').style.display = 'none';
-    pendingReg.revealed = false;
-    renderRecoveryBox();
-    setRegNote(`Registered (${pendingReg.email}). Square button se recovery code dekhein.`, 'ok');
+    const res = await fetch(`${API_AUTH_BASE}/verify-register-otp`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: pendingReg.username, email: pendingReg.email, otp })
+    });
+    const data = await res.json();
+    if (!res.ok) { setRegNote(data.error || 'OTP invalid.', 'err'); return; }
+    pendingReg.recoveryCode = data.recovery_code;
+    clearInterval(otpCountdownInterval); document.getElementById('otp-section').style.display = 'none';
+    pendingReg.revealed = false; renderRecoveryBox();
+    setRegNote(`Registered (${pendingReg.email}).`, 'ok');
   }
-
   async function loginWithUsernameAndRecovery() {
     const username = document.getElementById('login-username').value.trim();
     const recoveryCode = document.getElementById('login-recovery').value.trim().toUpperCase();
     const note = document.getElementById('login-status-note');
     if (!username || !recoveryCode) { note.textContent = 'Username aur Recovery code dono dalein.'; note.className = 'status-note err'; return; }
-
-    if (!API_AUTH_BASE.includes('YOUR-PROJECT')) {
-      const res = await fetch(`${API_AUTH_BASE}/login-recovery`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, recovery_code: recoveryCode })
-      });
-      const data = await res.json();
-      if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; }
-      activeSession = data;
-      walletState.isUnlimitedDev = Boolean(data.is_unlimited_dev);
-      walletState.balance = Number(data.gb_balance || 0);
-      walletState.authToken = data.token || '';
-    } else if (pendingReg.username === username && pendingReg.recoveryCode === recoveryCode) {
-      activeSession = { username, email: pendingReg.email };
-    } else {
-      note.textContent = 'Invalid Username or Recovery code.'; note.className = 'status-note err'; return;
-    }
+    const res = await fetch(`${API_AUTH_BASE}/login-recovery`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, recovery_code: recoveryCode })
+    });
+    const data = await res.json();
+    if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; }
+    activeSession = data;
+    walletState.isUnlimitedDev = Boolean(data.is_unlimited_dev);
+    walletState.balance = Number(data.gb_balance || 0);
+    walletState.authToken = data.token || '';
     renderWalletBalanceUI();
     document.getElementById('session-user-pill').textContent = `${activeSession.username}`;
     openScreen('chat-window-page');
   }
 
-  function openSearchUsersModal() {
-    closeSideDrawer();
-    const input = document.getElementById('user-search-input');
-    input.value = '';
-    document.getElementById('search-results-list').innerHTML = `<div class="status-note" style="text-align:center;padding:12px;">Type a username to search.</div>`;
-    document.getElementById('search-users-modal').classList.add('open');
-    setTimeout(() => input.focus(), 80);
-  }
+  function openSearchUsersModal() { closeSideDrawer(); const input = document.getElementById('user-search-input'); input.value = ''; document.getElementById('search-results-list').innerHTML = `<div class="status-note" style="text-align:center;padding:12px;">Type a username to search.</div>`; document.getElementById('search-users-modal').classList.add('open'); setTimeout(() => input.focus(), 80); }
   function closeSearchUsersModal() { document.getElementById('search-users-modal').classList.remove('open'); }
   function closeUserProfileModal() { document.getElementById('user-profile-modal').classList.remove('open'); }
-
   function filterSearchUsers(q) {
-    const query = String(q || '').trim().toLowerCase();
-    const list = document.getElementById('search-results-list');
+    const query = String(q || '').trim().toLowerCase(), list = document.getElementById('search-results-list');
     if (!query) { list.innerHTML = `<div class="status-note" style="text-align:center;padding:14px;">Type a username to search.</div>`; return; }
     const hits = characters.filter(c => c.name.toLowerCase().includes(query));
-    if (!hits.length) { list.innerHTML = `<div class="status-note err" style="text-align:center;padding:14px;">No user found.</div>`; return; }
-    list.innerHTML = hits.map(u => `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#1e293b;">
-        <button type="button" onclick="openUserProfile('${u.name}')" style="background:none;border:none;color:#fde047;font-weight:700;cursor:pointer;">${u.name}</button>
-        <button type="button" onclick="closeSearchUsersModal();alert('Private Messages with ${u.name}')" style="padding:5px 9px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:11px;cursor:pointer;">PM</button>
-      </div>
-    `).join('');
+    list.innerHTML = hits.length ? hits.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#1e293b;"><button type="button" onclick="openUserProfile('${u.name}')" style="background:none;border:none;color:#fde047;font-weight:700;cursor:pointer;">${u.name}</button><button type="button" onclick="closeSearchUsersModal();alert('Private Messages with ${u.name}')" style="padding:5px 9px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:11px;cursor:pointer;">PM</button></div>`).join('') : `<div class="status-note err" style="text-align:center;padding:14px;">No user found.</div>`;
   }
-
   function openUserProfile(name) {
-    const u = characters.find(c => c.name === name);
-    if (!u) return;
-    closeSearchUsersModal();
+    const u = characters.find(c => c.name === name); if (!u) return; closeSearchUsersModal();
     document.getElementById('profile-modal-title').textContent = `${u.name.toUpperCase()} PROFILE`;
     document.getElementById('profile-modal-username').textContent = u.name;
     document.getElementById('profile-modal-role').textContent = u.role;
@@ -676,75 +677,40 @@
   function openGbWalletModal() { closeSideDrawer(); renderWalletBalanceUI(); document.getElementById('gb-wallet-modal').classList.add('open'); }
   function openTopUpModal() {
     closeSideDrawer();
-    document.getElementById('gb-packs-grid').innerHTML = GB_PACKS.map(p => `
-      <button type="button" class="gb-pack-btn" onclick="startRazorpayTopUp(${p.inr},${p.coins})">
-        <span style="display:inline-flex;align-items:center;gap:4px;color:#fde047;font-weight:800;"><img src="GB.png" alt="" style="width:16px;height:16px;object-fit:contain;" onerror="this.style.display='none'" />${p.coins}</span>
-        <span style="font-size:12px;color:#4ade80;">₹${p.inr}</span>
-      </button>
-    `).join('');
+    document.getElementById('gb-packs-grid').innerHTML = GB_PACKS.map(p => `<button type="button" class="gb-pack-btn" onclick="startRazorpayTopUp(${p.inr},${p.coins})"><span style="display:inline-flex;align-items:center;gap:4px;color:#fde047;font-weight:800;"><img src="GB.png" alt="" style="width:16px;height:16px;object-fit:contain;" onerror="this.style.display='none'" />${p.coins}</span><span style="font-size:12px;color:#4ade80;">₹${p.inr}</span></button>`).join('');
     document.getElementById('topup-modal').classList.add('open');
   }
   function closeWalletModals() { document.getElementById('gb-wallet-modal').classList.remove('open'); document.getElementById('topup-modal').classList.remove('open'); }
-
   async function startRazorpayTopUp(packInr, coins) {
-    if (RAZORPAY_KEY_ID.includes('REPLACE_ME') || !walletState.authToken) {
-      alert(`Selected: ${coins} GB (₹${packInr}). Set backend API URL, Razorpay Key ID, and auth token for live payment.`);
-      return;
-    }
-    const orderRes = await fetch(`${API_AUTH_BASE}/create-razorpay-order`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` },
-      body: JSON.stringify({ pack_inr: packInr })
-    });
+    if (RAZORPAY_KEY_ID.includes('REPLACE_ME') || !walletState.authToken) { alert(`Selected: ${coins} GB (₹${packInr}).`); return; }
+    const orderRes = await fetch(`${API_AUTH_BASE}/create-razorpay-order`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` }, body: JSON.stringify({ pack_inr: packInr }) });
     const orderData = await orderRes.json();
     if (!orderRes.ok || !orderData.order_id) { alert(orderData.error || 'Order failed'); return; }
-    new Razorpay({
-      key: RAZORPAY_KEY_ID, amount: orderData.amount_paise, currency: 'INR', name: 'HERO VERSE',
-      description: `${orderData.coins} GB Coin Top-Up`, order_id: orderData.order_id,
-      handler: async (resp) => {
-        const vRes = await fetch(`${API_AUTH_BASE}/verify-razorpay-payment`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` },
-          body: JSON.stringify(resp)
-        });
-        const vData = await vRes.json();
-        if (vData.ok) { walletState.balance = Number(vData.gb_balance ?? walletState.balance); renderWalletBalanceUI(); }
-      }
-    }).open();
+    new Razorpay({ key: RAZORPAY_KEY_ID, amount: orderData.amount_paise, currency: 'INR', name: 'HERO VERSE', description: `${orderData.coins} GB Coin Top-Up`, order_id: orderData.order_id, handler: async (resp) => { const vRes = await fetch(`${API_AUTH_BASE}/verify-razorpay-payment`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` }, body: JSON.stringify(resp) }); const vData = await vRes.json(); if (vData.ok) { walletState.balance = Number(vData.gb_balance ?? walletState.balance); renderWalletBalanceUI(); } } }).open();
   }
 
-  /* FIXED: horizontal world pan only, hero gravity snap-back to ground (0px), double-tap jump */
+  /* Solo: snap camera back to hero after drag. Multi: keep camera where dragged. No upward drag. */
   (function initPlanetTouchAndJump() {
     const stage = document.getElementById('planet-stage');
     if (!stage) return;
-    let mode = null;
-    let startX = 0, startY = 0;
-    let lastTap = 0;
+    let mode = null, startX = 0, lastTap = 0;
 
     function triggerJump() {
       const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
       if (!slot) return;
-      heroOffsetY = 0;
-      applyHeroOffset();
       slot.classList.remove('jumping');
       void slot.offsetWidth;
       slot.classList.add('jumping');
     }
 
     stage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
+      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages, .pet-hero-slot')) return;
       const now = Date.now();
-      if (now - lastTap < 320) {
-        triggerJump();
-        lastTap = 0;
-      } else {
-        lastTap = now;
-      }
+      if (now - lastTap < 320) { triggerJump(); lastTap = 0; } else { lastTap = now; }
 
-      const heroSlot = e.target.closest('.user-hero-slot');
-      if (heroSlot) {
+      if (e.target.closest('.user-hero-slot') && roomMode === 'solo') {
         mode = 'hero';
-        heroSlot.classList.add('dragging');
         startX = e.clientX - heroOffsetX;
-        startY = e.clientY - heroOffsetY;
       } else {
         mode = 'world';
         startX = e.clientX - planetPanX;
@@ -754,21 +720,21 @@
     stage.addEventListener('pointermove', (e) => {
       if (!mode) return;
       if (mode === 'hero') {
-        heroOffsetX = Math.max(-180, Math.min(180, e.clientX - startX));
-        heroOffsetY = Math.max(-110, Math.min(0, e.clientY - startY));
+        heroOffsetX = Math.max(-160, Math.min(160, e.clientX - startX));
         applyHeroOffset();
       } else {
         planetPanX = Math.max(-260, Math.min(260, e.clientX - startX));
-        applyPlanetTransform();
+        applyPlanetTransform(false);
       }
     });
 
     function releaseDrag() {
-      if (mode === 'hero') {
-        const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
-        if (slot) slot.classList.remove('dragging');
-        heroOffsetY = 0; // Gravity: always land back on ground
+      if (!mode) return;
+      if (roomMode === 'solo') {
+        heroOffsetX = 0;
+        planetPanX = 0;
         applyHeroOffset();
+        applyPlanetTransform(true);
       }
       mode = null;
     }
