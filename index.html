@@ -2,43 +2,43 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HERO VERSE - Chat and Play</title>
   <style>
-    :root { --locked-vh: 100vh; }
+    :root { --locked-vh: 100dvh; }
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html {
       width: 100%; height: var(--locked-vh); background-color: #0b0214; overflow: hidden;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center;
     }
     #app-container {
-      position: fixed; top: 0px; left: 50%; transform: translateX(-50%); width: 100%; max-width: 500px;
+      position: fixed; inset: 0 auto 0 50%; transform: translateX(-50%); width: 100%; max-width: 500px;
       height: var(--locked-vh); overflow: hidden;
       background: radial-gradient(circle at top, #180b3d 0%, #0d0622 65%, #070314 100%);
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.85); display: block;
     }
-    .screen { position: absolute; top: 0px; left: 0px; width: 100%; height: var(--locked-vh); display: none; }
+    .screen { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
     .screen.active { display: block; opacity: 1; pointer-events: auto; z-index: 5; }
 
-    #splash-screen { z-index: 5; cursor: pointer; background: radial-gradient(circle at top, #240929 0%, #140519 70%, #09020c 100%); }
-    #splash-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    #splash-screen { z-index: 5; cursor: pointer; background: #09020c; }
+    #splash-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     #tap-enter-btn {
-      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 11px 26px;
+      position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 11px 26px;
       border-radius: 999px; background: rgba(15, 23, 42, 0.88); border: 2px solid rgba(56, 189, 248, 0.95);
       color: #fff; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; z-index: 25; cursor: pointer;
     }
 
-    #login-screen { padding: 4px 0; }
+    #login-screen { padding: 0; }
     #login-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-    #login-img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
+    #login-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     .btn-hotspot { position: absolute; left: 11.5%; width: 77%; height: 6.4%; border-radius: 999px; background: transparent; border: none; cursor: pointer; z-index: 6; }
     #btn-create-account { top: 79.8%; }
     #btn-login { top: 87.3%; }
 
     #create-account-page, #chat-window-page, #login-form-page { background: radial-gradient(circle at top, #1b1144 0%, #070314 100%); color: #fff; }
     #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-    #char-layout-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-    .char-top-bar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; }
+    #char-layout-img { width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
+    .char-top-bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; }
     .mini-pill-btn { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .char-name-badge { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #38bdf8; color: #e0f2fe; font-size: 11.5px; font-weight: 700; }
     .yellow-arrow-btn { position: absolute; top: 41%; transform: translateY(-50%); width: 46px; height: 54px; border-radius: 14px; border: 2px solid #fef08a; background: #facc15; color: #1e1b4b; font-size: 20px; font-weight: 900; cursor: pointer; z-index: 32; }
@@ -46,16 +46,16 @@
     #select-char-btn { position: absolute; top: 66.5%; left: 50%; transform: translate(-50%,-50%); width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fecaca; background: #dc2626; color: #fff; font-weight: 900; cursor: pointer; z-index: 32; }
 
     #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
-    .planet-top-bar { position: relative; z-index: 30; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .planet-top-bar { position: relative; z-index: 30; padding: max(10px, env(safe-area-inset-top)) 12px 10px; display: flex; justify-content: space-between; align-items: center; }
     .hamburger-btn { width: 36px; height: 34px; border-radius: 10px; background: rgba(15,23,42,0.85); border: 1.5px solid #facc15; color: #fde047; font-size: 18px; font-weight: 900; cursor: pointer; }
     .planet-top-actions { display: flex; gap: 7px; }
     .chat-target-pill { padding: 5px 11px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid #38bdf8; color: #bae6fd; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-    #side-drawer-backdrop { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.55); z-index: 60; }
+    #side-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 60; }
     #side-drawer-backdrop.open { display: block; }
     #side-drawer {
-      position: absolute; top: 0; left: -78%; width: 76%; max-width: 295px; height: calc(100% - 46px);
-      background: #0f172a; border-right: 1.5px solid #38bdf8; z-index: 70; padding: 14px 12px;
+      position: fixed; top: 0; left: -82%; width: 78%; max-width: 300px; height: calc(var(--locked-vh) - 46px);
+      background: #0f172a; border-right: 1.5px solid #38bdf8; z-index: 75; padding: 14px 12px;
       display: flex; flex-direction: column; gap: 6px; overflow-y: auto; transition: left 0.25s ease;
     }
     #side-drawer.open { left: 0; }
@@ -356,10 +356,19 @@
   let otpCountdownInterval = null, activeSession = null;
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
 
+  function syncViewportLock() {
+    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (h) document.documentElement.style.setProperty('--locked-vh', `${Math.round(h)}px`);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('resize', syncViewportLock);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportLock);
+
   function openScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     closeSideDrawer();
+    syncViewportLock();
   }
   function openSideDrawer(e) { if (e) e.stopPropagation(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
@@ -616,6 +625,7 @@
     }).open();
   }
 
+  syncViewportLock();
   renderCharacterCarousel();
   renderLineup();
   renderWalletBalanceUI();
