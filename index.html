@@ -121,8 +121,11 @@
       padding: 2px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid #fecaca;
     }
 
-    .slot-hero-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; background: transparent; display: block; animation: hvIdleBreath 2.8s ease-in-out infinite; }
-    .slot-hero-img.blend-fallback { mix-blend-mode: lighten; }
+    .slot-hero-img {
+      width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
+      background: transparent !important; display: block; mix-blend-mode: lighten;
+      animation: hvIdleBreath 2.8s ease-in-out infinite;
+    }
     .rob-bot-slot .slot-hero-img { animation-delay: 0.4s; }
 
     @keyframes hvIdleBreath {
@@ -265,7 +268,6 @@
     </div>
   </div>
 
-  <!-- PET REMOVE MODAL -->
   <div id="pet-action-modal" class="modal-backdrop" onclick="closePetActionModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="drawer-header"><span>PET OPTIONS</span><button class="drawer-close-btn" type="button" onclick="closePetActionModal()">✕</button></div>
@@ -387,7 +389,7 @@
   ];
 
   let currentCharIndex = 0, activePetSrc = '';
-  let roomMode = 'solo'; // 'solo' | 'multi'
+  let roomMode = 'solo';
   let botIndex = 0, botTimer = null, botHideTimer = null;
   let pendingReg = { username: '', email: '', recoveryCode: '', revealed: false };
   let otpCountdownInterval = null, activeSession = null;
@@ -412,10 +414,7 @@
     roomMode = roomMode === 'solo' ? 'multi' : 'solo';
     document.getElementById('room-mode-pill').textContent = roomMode === 'solo' ? 'Mode: Solo' : 'Mode: Multi';
     renderLineup();
-    if (roomMode === 'solo') {
-      planetPanX = 0;
-      applyPlanetTransform(true);
-    }
+    if (roomMode === 'solo') { planetPanX = 0; applyPlanetTransform(true); }
   }
 
   function toggleSettingsDrawer() { document.getElementById('drawer-settings-panel')?.classList.toggle('open'); }
@@ -439,10 +438,7 @@
     document.getElementById(id).classList.add('active');
     closeSideDrawer();
     syncViewportLock();
-    if (id === 'chat-window-page') {
-      renderLineup();
-      startBotCycle();
-    }
+    if (id === 'chat-window-page') { renderLineup(); startBotCycle(); }
   }
   function openSideDrawer(e) { if (e) e.stopPropagation(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
@@ -456,38 +452,45 @@
   function openPetActionModal() { document.getElementById('pet-action-modal').classList.add('open'); }
   function closePetActionModal() { document.getElementById('pet-action-modal').classList.remove('open'); }
 
-  /* Attempts to remove solid baked black background pixels in-browser; falls back to CSS blend on CORS block */
   function hydrateKeyedImages() {
-    document.querySelectorAll('img[data-key-black="1"]').forEach((img) => {
-      const src = img.getAttribute('src');
+    document.querySelectorAll('#planet-heroes-lineup img.slot-hero-img').forEach((img) => {
+      img.style.background = 'transparent';
+      img.style.mixBlendMode = 'lighten';
+
+      const src = img.getAttribute('data-orig-src') || img.getAttribute('src');
       if (!src) return;
+      img.setAttribute('data-orig-src', src);
+
       if (keyedDataUrlCache.has(src)) {
         img.src = keyedDataUrlCache.get(src);
         return;
       }
+
       const probe = new Image();
       probe.crossOrigin = 'anonymous';
       probe.onload = () => {
         try {
           const canvas = document.createElement('canvas');
-          canvas.width = probe.naturalWidth || 128;
-          canvas.height = probe.naturalHeight || 152;
-          const ctx = canvas.getContext('2d');
+          canvas.width = probe.naturalWidth;
+          canvas.height = probe.naturalHeight;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
           ctx.drawImage(probe, 0, 0);
-          const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const px = data.data;
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const px = imgData.data;
+
           for (let i = 0; i < px.length; i += 4) {
-            if (px[i] < 18 && px[i + 1] < 18 && px[i + 2] < 18) px[i + 3] = 0;
+            const r = px[i], g = px[i + 1], b = px[i + 2];
+            if (r < 24 && g < 24 && b < 24) px[i + 3] = 0;
           }
-          ctx.putImageData(data, 0, 0);
+          ctx.putImageData(imgData, 0, 0);
           const url = canvas.toDataURL('image/png');
           keyedDataUrlCache.set(src, url);
           img.src = url;
         } catch (_) {
-          img.classList.add('blend-fallback');
+          img.style.mixBlendMode = 'lighten';
         }
       };
-      probe.onerror = () => img.classList.add('blend-fallback');
+      probe.onerror = () => { img.style.mixBlendMode = 'lighten'; };
       probe.src = src;
     });
   }
@@ -689,7 +692,6 @@
     new Razorpay({ key: RAZORPAY_KEY_ID, amount: orderData.amount_paise, currency: 'INR', name: 'HERO VERSE', description: `${orderData.coins} GB Coin Top-Up`, order_id: orderData.order_id, handler: async (resp) => { const vRes = await fetch(`${API_AUTH_BASE}/verify-razorpay-payment`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` }, body: JSON.stringify(resp) }); const vData = await vRes.json(); if (vData.ok) { walletState.balance = Number(vData.gb_balance ?? walletState.balance); renderWalletBalanceUI(); } } }).open();
   }
 
-  /* Solo: snap camera back to hero after drag. Multi: keep camera where dragged. No upward drag. */
   (function initPlanetTouchAndJump() {
     const stage = document.getElementById('planet-stage');
     if (!stage) return;
