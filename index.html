@@ -5,2211 +5,388 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>HERO VERSE - Chat and Play</title>
   <style>
-    :root {
-      --locked-vh: 100vh;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    :root { --locked-vh: 100vh; }
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html {
-      width: 100%;
-      height: var(--locked-vh);
-      background-color: #0b0214;
-      overflow: hidden;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      width: 100%; height: var(--locked-vh); background-color: #0b0214; overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center;
     }
-
     #app-container {
-      position: fixed;
-      top: 0px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 500px;
-      height: var(--locked-vh);
-      overflow: hidden;
+      position: fixed; top: 0px; left: 50%; transform: translateX(-50%); width: 100%; max-width: 500px;
+      height: var(--locked-vh); overflow: hidden;
       background: radial-gradient(circle at top, #180b3d 0%, #0d0622 65%, #070314 100%);
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
-      display: block;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.85); display: block;
     }
+    .screen { position: absolute; top: 0px; left: 0px; width: 100%; height: var(--locked-vh); display: none; }
+    .screen.active { display: block; opacity: 1; pointer-events: auto; z-index: 5; }
 
-    .screen {
-      position: absolute;
-      top: 0px;
-      left: 0px;
-      width: 100%;
-      height: var(--locked-vh);
-      display: none;
-      transition: opacity 0.45s ease-in-out, transform 0.45s ease-in-out;
-    }
-
-    .screen.active {
-      display: block;
-      opacity: 1;
-      pointer-events: auto;
-      z-index: 5;
-    }
-
-    /* ===================== */
-    /* SCREEN 1: SPLIT1      */
-    /* ===================== */
-    #splash-screen {
-      z-index: 5;
-      cursor: pointer;
-      background: radial-gradient(circle at top, #240929 0%, #140519 70%, #09020c 100%);
-    }
-
-    #splash-screen.active { animation: splashFadeIn 0.6s ease-out forwards; }
-
-    #splash-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center;
-      display: block;
-      animation: subtleFloat 4s ease-in-out infinite alternate;
-    }
-
-    #space-canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 6;
-    }
-
+    #splash-screen { z-index: 5; cursor: pointer; background: radial-gradient(circle at top, #240929 0%, #140519 70%, #09020c 100%); }
+    #splash-img { width: 100%; height: 100%; object-fit: contain; display: block; }
     #tap-enter-btn {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 11px 26px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 2px solid rgba(56, 189, 248, 0.95);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      text-shadow: 0 0 10px rgba(0, 210, 255, 0.95), 0 2px 6px #000;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
-      z-index: 25;
-      cursor: pointer;
-      animation: pulseBtn 1.6s infinite;
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 11px 26px;
+      border-radius: 999px; background: rgba(15, 23, 42, 0.88); border: 2px solid rgba(56, 189, 248, 0.95);
+      color: #fff; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; z-index: 25; cursor: pointer;
     }
 
-    #tap-enter-btn:active { transform: translateX(-50%) scale(0.95); }
-
-    /* ===================== */
-    /* SCREEN 2: SPLIT2      */
-    /* ===================== */
     #login-screen { padding: 4px 0; }
-
-    #login-stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    #login-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center bottom;
-      display: block;
-    }
-
-    .chest-logo-glow {
-      position: absolute;
-      top: 61.5%;
-      left: 52.8%;
-      width: 13.5%;
-      aspect-ratio: 1 / 1;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 3;
-      mix-blend-mode: screen;
-      background: radial-gradient(
-        circle,
-        rgba(205, 255, 210, 0.95) 0%,
-        rgba(92, 255, 110, 0.72) 28%,
-        rgba(34, 229, 84, 0.35) 55%,
-        rgba(0, 0, 0, 0) 78%
-      );
-      box-shadow: 0 0 18px rgba(80, 255, 100, 0.65), 0 0 34px rgba(34, 229, 84, 0.45);
-      animation: chestLogoPulse 2.2s ease-in-out infinite alternate;
-    }
-
-    #login-canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .btn-hotspot {
-      position: absolute;
-      left: 11.5%;
-      width: 77%;
-      height: 6.4%;
-      border-radius: 999px;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      z-index: 6;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-hotspot:active { transform: scale(0.97); }
+    #login-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+    #login-img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
+    .btn-hotspot { position: absolute; left: 11.5%; width: 77%; height: 6.4%; border-radius: 999px; background: transparent; border: none; cursor: pointer; z-index: 6; }
     #btn-create-account { top: 79.8%; }
     #btn-login { top: 87.3%; }
 
-    /* ======================================== */
-    /* SCREEN 3: CHARACTER SELECTION CAROUSEL   */
-    /* ======================================== */
-    #create-account-page {
-      background: radial-gradient(circle at top, #1b1144 0%, #0b061d 75%, #060312 100%);
-      padding: 4px 0;
-    }
+    #create-account-page, #chat-window-page, #login-form-page { background: radial-gradient(circle at top, #1b1144 0%, #070314 100%); color: #fff; }
+    #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+    #char-layout-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .char-top-bar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; }
+    .mini-pill-btn { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .char-name-badge { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #38bdf8; color: #e0f2fe; font-size: 11.5px; font-weight: 700; }
+    .yellow-arrow-btn { position: absolute; top: 41%; transform: translateY(-50%); width: 46px; height: 54px; border-radius: 14px; border: 2px solid #fef08a; background: #facc15; color: #1e1b4b; font-size: 20px; font-weight: 900; cursor: pointer; z-index: 32; }
+    #prev-char-btn { left: 7.5%; } #next-char-btn { right: 7.5%; }
+    #select-char-btn { position: absolute; top: 66.5%; left: 50%; transform: translate(-50%,-50%); width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fecaca; background: #dc2626; color: #fff; font-weight: 900; cursor: pointer; z-index: 32; }
 
-    #char-stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-    }
+    #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .planet-top-bar { position: relative; z-index: 30; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .hamburger-btn { width: 36px; height: 34px; border-radius: 10px; background: rgba(15,23,42,0.85); border: 1.5px solid #facc15; color: #fde047; font-size: 18px; font-weight: 900; cursor: pointer; }
+    .planet-top-actions { display: flex; gap: 7px; }
+    .chat-target-pill { padding: 5px 11px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid #38bdf8; color: #bae6fd; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-    #char-layout-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center;
-      display: block;
-      opacity: 1;
-      transition: opacity 0.18s ease;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    #char-missing-note {
-      display: none;
-      position: relative;
-      z-index: 3;
-      max-width: 76%;
-      padding: 18px 16px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1.5px dashed rgba(250, 204, 21, 0.8);
-      color: #f8fafc;
-      text-align: center;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    #char-missing-note strong {
-      display: block;
-      font-size: 18px;
-      color: #fde047;
-      margin-bottom: 6px;
-    }
-
-    .char-top-bar {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 25;
-      pointer-events: none;
-    }
-
-    .mini-pill-btn {
-      pointer-events: auto;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1.5px solid rgba(250, 204, 21, 0.85);
-      color: #fde047;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-    }
-
-    .mini-pill-btn:active { transform: scale(0.95); }
-
-    .hamburger-btn {
-      pointer-events: auto;
-      width: 36px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1.5px solid rgba(250, 204, 21, 0.85);
-      color: #fde047;
-      font-size: 18px;
-      font-weight: 900;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-    }
-
-    .hamburger-btn:active { transform: scale(0.93); }
-
-    .char-name-badge {
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1.5px solid rgba(56, 189, 248, 0.8);
-      color: #e0f2fe;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      backdrop-filter: blur(6px);
-    }
-
-    .yellow-arrow-btn {
-      position: absolute;
-      top: 41%;
-      transform: translateY(-50%);
-      width: 46px;
-      height: 54px;
-      border-radius: 14px;
-      border: 2px solid #fef08a;
-      background: linear-gradient(180deg, rgba(250, 204, 21, 0.92) 0%, rgba(202, 138, 4, 0.92) 100%);
-      color: #1e1b4b;
-      font-size: 20px;
-      font-weight: 900;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      z-index: 32;
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.75), 0 4px 10px rgba(0, 0, 0, 0.55);
-      touch-action: manipulation;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    #prev-char-btn { left: 7.5%; }
-    #next-char-btn { right: 7.5%; }
-
-    .yellow-arrow-btn:active {
-      transform: translateY(-50%) scale(0.9);
-      box-shadow: 0 0 24px rgba(254, 240, 138, 1);
-    }
-
-    #select-char-btn {
-      position: absolute;
-      top: 66.5%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 2px solid #fecaca;
-      background: radial-gradient(circle at 32% 30%, #ff6b6b 0%, #dc2626 62%, #991b1b 100%);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 900;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.85), 0 3px 8px rgba(0, 0, 0, 0.6);
-      z-index: 32;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    #select-char-btn:active {
-      transform: translate(-50%, -50%) scale(0.88);
-      box-shadow: 0 0 22px rgba(248, 113, 113, 1);
-    }
-
-    /* ======================================== */
-    /* SCREEN 4: CHATROOM + ROB BOT + PETS      */
-    /* ======================================== */
-    #chat-window-page {
-      background: #070514;
-      color: #ffffff;
-    }
-
-    #planet-stage {
-      position: absolute;
-      top: 0px;
-      left: 0px;
-      width: 100%;
-      height: var(--locked-vh);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      background: radial-gradient(circle at top, #180b3d 0%, #0d0622 65%, #070314 100%);
-      touch-action: none;
-    }
-
-    #planet-world {
-      position: absolute;
-      top: 0;
-      bottom: 46px;
-      left: -65%;
-      width: 320%;
-      transform: translateX(0px);
-      z-index: 1;
-      cursor: grab;
-    }
-
-    #planet-world:active { cursor: grabbing; }
-
-    #chat-bg-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center bottom;
-      display: block;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    #planet-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .planet-top-bar {
-      position: relative;
-      z-index: 30;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: linear-gradient(180deg, rgba(7, 4, 20, 0.78) 0%, rgba(7, 4, 20, 0.12) 100%);
-      pointer-events: none;
-      flex-shrink: 0;
-    }
-
-    .planet-top-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      pointer-events: auto;
-    }
-
-    .chat-target-pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(56, 189, 248, 0.75);
-      color: #bae6fd;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Portrait Side Drawer Menu */
-    #side-drawer-backdrop {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 60;
-    }
-
+    #side-drawer-backdrop { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.55); z-index: 60; }
     #side-drawer-backdrop.open { display: block; }
-
     #side-drawer {
-      position: absolute;
-      top: 0;
-      left: -76%;
-      width: 74%;
-      max-width: 285px;
-      height: calc(100% - 46px);
-      background: linear-gradient(180deg, rgba(16, 20, 48, 0.98) 0%, rgba(9, 11, 28, 0.99) 100%);
-      border-right: 1.5px solid rgba(56, 189, 248, 0.65);
-      box-shadow: 10px 0 32px rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(12px);
-      z-index: 70;
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      overflow-y: auto;
-      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: auto;
-      touch-action: manipulation;
+      position: absolute; top: 0; left: -78%; width: 76%; max-width: 295px; height: calc(100% - 46px);
+      background: #0f172a; border-right: 1.5px solid #38bdf8; z-index: 70; padding: 14px 12px;
+      display: flex; flex-direction: column; gap: 6px; overflow-y: auto; transition: left 0.25s ease;
     }
-
     #side-drawer.open { left: 0; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(148,163,184,0.25); color: #fde047; font-weight: 800; }
+    .drawer-close-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #f87171; background: rgba(239,68,68,0.2); color: #fca5a5; cursor: pointer; }
+    .drawer-item-btn { width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(148,163,184,0.2); background: rgba(255,255,255,0.05); color: #f8fafc; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
 
-    .drawer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      margin-bottom: 4px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-    }
+    .drawer-dropdown { display: none; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(2,6,23,0.9); border: 1px solid rgba(250,204,21,0.5); }
+    .drawer-dropdown.open { display: flex; }
+    .hv-input { width: 100%; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #38bdf8; background: #1e293b; color: #fff; font-size: 12.5px; outline: none; }
+    .hv-btn { width: 100%; height: 36px; border-radius: 9px; border: none; background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+    .hv-btn.blue { background: linear-gradient(135deg,#0284c7,#0369a1); }
 
-    .drawer-header span {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #fde047;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
+    .recovery-row { display: flex; gap: 6px; align-items: center; }
+    .recovery-box { flex: 1; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #facc15; background: #020617; color: #fde047; font-weight: 800; letter-spacing: 3px; display: flex; align-items: center; font-size: 13px; }
+    .square-toggle-btn { width: 36px; height: 36px; border-radius: 8px; border: 1.5px solid #38bdf8; background: #1e293b; color: #e0f2fe; font-weight: 900; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+    .status-note { font-size: 11px; color: #bae6fd; line-height: 1.35; }
+    .status-note.err { color: #fca5a5; }
+    .status-note.ok { color: #4ade80; }
 
-    .drawer-close-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid rgba(248, 113, 113, 0.7);
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .drawer-item-btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      background: rgba(255, 255, 255, 0.05);
-      color: #f8fafc;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .drawer-item-btn:hover,
-    .drawer-item-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: rgba(56, 189, 248, 0.75);
-      color: #7dd3fc;
-    }
-
-    #drawer-pets-panel,
-    #drawer-settings-panel {
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      padding: 6px;
-      border-radius: 12px;
-      background: rgba(2, 6, 23, 0.82);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-    }
-
-    #drawer-pets-panel.open,
-    #drawer-settings-panel.open { display: flex; }
-
-    .pet-choice-btn {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(255, 255, 255, 0.05);
-      color: #f8fafc;
-      font-size: 12.5px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .pet-choice-left { display: flex; align-items: center; gap: 8px; }
-    .pet-choice-thumb { width: 24px; height: 24px; object-fit: contain; border-radius: 6px; }
-
-    .pet-choice-btn:hover,
-    .pet-choice-btn.active {
-      background: rgba(250, 204, 21, 0.22);
-      border-color: rgba(250, 204, 21, 0.85);
-      color: #fde047;
-    }
-
-    .planet-size-label-btn {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid rgba(250, 204, 21, 0.55);
-      background: rgba(250, 204, 21, 0.14);
-      color: #fde047;
-      font-size: 12.5px;
-      font-weight: 800;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    #planet-size-submenu {
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 9px;
-      background: rgba(15, 23, 42, 0.92);
-    }
-
-    #planet-size-submenu.open { display: flex; }
-
-    .size-option-btn {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .size-option-btn:hover,
-    .size-option-btn.selected {
-      background: rgba(250, 204, 21, 0.22);
-      border-color: rgba(250, 204, 21, 0.85);
-      color: #fde047;
-    }
-
-    #drawer-info-banner {
-      display: none;
-      margin-top: 4px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #e0f2fe;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.4;
-    }
-
-    #drawer-info-banner.open { display: block; }
-
-    #chat-messages {
-      position: relative;
-      z-index: 14;
-      width: 100%;
-      height: auto;
-      overflow: visible;
-      padding: 4px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    .msg-row { display: flex; align-items: flex-end; gap: 7px; max-width: 92%; }
-    .msg-row.hero-msg, .msg-row.bot-msg { align-self: flex-start; }
-    .msg-row.user-msg { align-self: flex-end; flex-direction: row-reverse; }
-
-    .msg-mini-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: contain;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(250, 204, 21, 0.75);
-      flex-shrink: 0;
-    }
-
-    .bot-msg .msg-mini-avatar { border-color: rgba(56, 189, 248, 0.9); background: rgba(12, 74, 110, 0.85); }
-
-    .msg-bubble {
-      padding: 7px 11px;
-      border-radius: 14px;
-      font-size: 12px;
-      line-height: 1.35;
-      word-break: break-word;
-      backdrop-filter: blur(6px);
-    }
-
-    .hero-msg .msg-bubble {
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      color: #f8fafc;
-      border-bottom-left-radius: 4px;
-    }
-
-    .bot-msg .msg-bubble {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.7);
-      color: #e0f2fe;
-      border-bottom-left-radius: 4px;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
-      transition: opacity 0.25s ease;
-    }
-
-    .bot-msg.fading-out .msg-bubble { opacity: 0; }
-    .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
-    .bot-qa-a { display: block; color: #f8fafc; }
-
-    .user-msg .msg-bubble {
-      background: rgba(2, 132, 199, 0.92);
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
-      border: 1px solid rgba(125, 211, 252, 0.55);
-    }
-
-    .user-msg.draft-msg .msg-bubble {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px dashed rgba(56, 189, 248, 0.85);
-      color: #bae6fd;
-    }
-
+    #planet-world { position: absolute; top: 0; bottom: 46px; left: -65%; width: 320%; z-index: 1; }
+    #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
-
-    .planet-hero-slot {
-      --char-scale: 1;
-      --slot-z: 10;
-      position: absolute;
-      bottom: 0px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 128px;
-      height: 152px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      z-index: var(--slot-z);
-      cursor: pointer;
-      pointer-events: auto;
-    }
-
+    .planet-hero-slot { position: absolute; bottom: 0; width: 128px; height: 152px; transform: translateX(-50%); pointer-events: auto; }
     .planet-hero-slot.rob-bot-slot { left: 43%; }
-    .planet-hero-slot.user-hero-slot { z-index: 16; }
-    .planet-hero-slot.other-user-slot { z-index: 10; }
+    .planet-hero-slot.user-hero-slot { left: 57%; }
+    .slot-hero-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
 
-    .pet-hero-slot {
-      --char-scale: 1;
-      --pet-lift: 22px;
-      position: absolute;
-      bottom: 0px;
-      transform: translateX(-50%);
-      width: 104px;
-      height: 82px;
-      display: block;
-      z-index: 24;
-      cursor: pointer;
-      pointer-events: auto;
-    }
+    .chat-input-bar { position: absolute; bottom: 0; left: 0; z-index: 80; width: 100%; height: 46px; padding: 5px 10px; background: rgba(15,23,42,0.95); border-top: 1.5px solid #a78bfa; display: flex; gap: 8px; align-items: center; }
+    #chat-input { flex: 1; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid #94a3b8; background: #1e293b; color: #fff; outline: none; }
+    #send-btn { height: 34px; padding: 0 16px; border-radius: 999px; border: none; background: #16a34a; color: #fff; font-weight: 700; cursor: pointer; }
 
-    .pet-hero-slot .pet-hero-img { animation: petHoverFloat 1.8s ease-in-out infinite alternate; }
-
-    .pet-hero-slot .ground-shadow {
-      position: absolute;
-      bottom: 0px;
-      left: 50%;
-      transform: translateX(-50%) scale(0.84);
-      width: calc(56px * var(--char-scale));
-      height: 9px;
-      opacity: 0.42;
-    }
-
-    .pet-hero-img {
-      position: absolute;
-      bottom: 0px;
-      left: 50%;
-      width: 100%;
-      max-height: 78px;
-      object-fit: contain;
-      object-position: bottom center;
-      transform-origin: bottom center;
-      transform: translateX(-50%) translateY(calc(-1 * var(--pet-lift))) scale(var(--char-scale));
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
-      pointer-events: none;
-    }
-
-    #pet-remove-dropdown {
-      display: none;
-      position: absolute;
-      bottom: 102px;
-      left: 50%;
-      transform: translateX(-50%);
-      min-width: 124px;
-      background: rgba(15, 23, 42, 0.98);
-      border: 1.5px solid rgba(248, 113, 113, 0.9);
-      border-radius: 12px;
-      padding: 5px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
-      z-index: 65;
-      pointer-events: auto;
-      touch-action: manipulation;
-    }
-
-    #pet-remove-dropdown.open { display: flex; }
-
-    .pet-remove-btn {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(248, 113, 113, 0.65);
-      background: rgba(239, 68, 68, 0.22);
-      color: #fecaca;
-      font-size: 12.5px;
-      font-weight: 800;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .pet-remove-btn:hover { background: rgba(239, 68, 68, 0.42); color: #ffffff; }
-
-    .ground-shadow {
-      position: absolute;
-      bottom: 1px;
-      width: calc(72px * var(--char-scale));
-      height: 13px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0) 75%);
-      pointer-events: none;
-    }
-
-    .slot-hero-img {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      max-height: 142px;
-      object-fit: contain;
-      object-position: bottom center;
-      transform-origin: bottom center;
-      transform: scale(var(--char-scale));
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
-      pointer-events: none;
-      transition: transform 0.22s ease;
-    }
-
-    .planet-hero-slot.jumping .slot-hero-img { animation: heroJumpBounce 0.48s cubic-bezier(0.22, 0.85, 0.36, 1); }
-    .planet-hero-slot.jumping .ground-shadow { animation: shadowShrink 0.48s cubic-bezier(0.22, 0.85, 0.36, 1); }
-
-    #pose-dropdown {
-      display: none;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      min-width: 190px;
-      background: rgba(15, 23, 42, 0.98);
-      border: 2px solid rgba(250, 204, 21, 0.95);
-      border-radius: 16px;
-      padding: 8px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9);
-      backdrop-filter: blur(8px);
-      z-index: 55;
-      flex-direction: column;
-      gap: 6px;
-      pointer-events: auto;
-      touch-action: manipulation;
-    }
-
-    #pose-dropdown.open { display: flex; }
-
-    .pose-option-btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-      font-size: 13.5px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      pointer-events: auto;
-      touch-action: manipulation;
-    }
-
-    .pose-option-btn:hover,
-    .pose-option-btn.active {
-      background: rgba(250, 204, 21, 0.28);
-      border-color: rgba(250, 204, 21, 0.95);
-      color: #fde047;
-    }
-
-    .pose-thumb { width: 30px; height: 30px; object-fit: contain; border-radius: 6px; background: transparent; pointer-events: none; }
-
-    .chat-input-bar {
-      position: absolute;
-      bottom: 0px;
-      left: 0px;
-      z-index: 80;
-      width: 100%;
-      height: 46px;
-      padding: 5px 10px;
-      background: rgba(15, 23, 42, 0.95);
-      border-top: 1.5px solid rgba(167, 139, 250, 0.65);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    #chat-input {
-      flex: 1;
-      height: 34px;
-      padding: 0 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      background: rgba(30, 41, 59, 0.92);
-      color: #ffffff;
-      font-size: 13.5px;
-      outline: none;
-    }
-
-    #chat-input:focus { border-color: #38bdf8; }
-
-    #send-btn {
-      height: 34px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: none;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    #send-btn:active { transform: scale(0.95); }
-
-    /* ======================================== */
-    /* SCREEN 5: LOGIN FORM SECTION             */
-    /* ======================================== */
-    #login-form-page {
-      background: radial-gradient(circle at top, #1d1447 0%, #0d0821 70%, #070412 100%);
-      padding: 28px 24px;
-      text-align: center;
-      color: #ffffff;
-    }
-
-    .sub-card {
-      width: 100%;
-      max-width: 360px;
-      margin: 40px auto 0;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1.5px solid rgba(56, 189, 248, 0.45);
-      border-radius: 20px;
-      padding: 28px 22px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    .sub-card h2 { font-size: 24px; margin-bottom: 10px; letter-spacing: 0.5px; }
-    .sub-card p { font-size: 14px; color: #cbd5e1; line-height: 1.5; margin-bottom: 22px; }
-
-    .back-btn {
-      padding: 10px 24px;
-      border-radius: 999px;
-      border: 1.5px solid #38bdf8;
-      background: rgba(15, 23, 42, 0.8);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .back-btn:active { transform: scale(0.95); }
-
-    /* Wallet, Top-Up & Search Modals */
-    .wallet-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 95;
-      background: rgba(2, 6, 23, 0.85);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .wallet-modal-backdrop.open { display: flex; }
-
-    .wallet-modal-card {
-      width: 100%;
-      max-width: 360px;
-      background: linear-gradient(180deg, #11183a 0%, #090d24 100%);
-      border: 1.5px solid #38bdf8;
-      border-radius: 18px;
-      padding: 16px;
-      color: #f8fafc;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
-    }
-
-    .wallet-modal-card.gold-border { border-color: #fde047; }
-    .wallet-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .wallet-modal-title { color: #fde047; font-size: 14.5px; font-weight: 800; letter-spacing: 0.5px; }
-
-    .wallet-close-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid #f87171;
-      background: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .wallet-balance-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(30, 41, 59, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .wallet-coin-img { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
-
-    .wallet-cta-btn {
-      width: 100%;
-      margin-top: 14px;
-      padding: 11px;
-      border-radius: 11px;
-      border: none;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .gb-packs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
-    .gb-pack-btn {
-      padding: 10px 6px;
-      border-radius: 11px;
-      border: 1px solid #38bdf8;
-      background: rgba(30, 41, 59, 0.92);
-      color: #f8fafc;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .gb-pack-btn:active { transform: scale(0.96); }
-
-    @keyframes splashFadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
-    @keyframes subtleFloat { 0% { transform: translateY(0px); } 100% { transform: translateY(-4px); } }
-    @keyframes pulseBtn { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-    @keyframes chestLogoPulse { 0% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.88); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); } }
-    @keyframes heroJumpBounce {
-      0% { transform: scale(var(--char-scale)) translateY(0) scaleX(1.05) scaleY(0.95); }
-      38% { transform: scale(var(--char-scale)) translateY(-42px) scaleX(0.96) scaleY(1.04); }
-      75% { transform: scale(var(--char-scale)) translateY(-5px) scaleX(1.02) scaleY(0.98); }
-      100% { transform: scale(var(--char-scale)) translateY(0) scaleX(1) scaleY(1); }
-    }
-    @keyframes shadowShrink { 0% { transform: scale(1); opacity: 0.75; } 40% { transform: scale(0.55); opacity: 0.3; } 100% { transform: scale(1); opacity: 0.75; } }
-    @keyframes petHoverFloat {
-      0% { transform: translateX(-50%) translateY(calc(-1 * var(--pet-lift))) scale(var(--char-scale)); }
-      100% { transform: translateX(-50%) translateY(calc(-1 * var(--pet-lift) - 8px)) scale(var(--char-scale)); }
-    }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 95; background: rgba(2,6,23,0.85); align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 360px; background: #0f172a; border: 1.5px solid #38bdf8; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .sub-card { width: 100%; max-width: 360px; margin: 40px auto 0; background: rgba(255,255,255,0.06); border: 1.5px solid #38bdf8; border-radius: 20px; padding: 24px 20px; display: flex; flex-direction: column; gap: 10px; }
   </style>
 </head>
 <body>
+<div id="app-container">
 
-  <div id="app-container">
-
-    <!-- Screen 1: Splash Screen (split1.png) -->
-    <div id="splash-screen" class="screen active" onclick="openScreen('login-screen')">
-      <img
-        id="splash-img"
-        src="split1.png"
-        alt=""
-        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split1.png';}else{this.style.display='none';}"
-      />
-      <canvas id="space-canvas"></canvas>
-      <button id="tap-enter-btn" type="button" onclick="event.stopPropagation(); openScreen('login-screen')">Tap to Enter</button>
-    </div>
-
-    <!-- Screen 2: Auth Landing (split2.png) -->
-    <div id="login-screen" class="screen">
-      <div id="login-stage">
-        <img
-          id="login-img"
-          src="split2.png"
-          alt=""
-          onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Split2.png';}else{this.style.display='none';}"
-        />
-        <div class="chest-logo-glow"></div>
-        <canvas id="login-canvas"></canvas>
-
-        <button id="btn-create-account" class="btn-hotspot" type="button" aria-label="Create Account" onclick="openScreen('create-account-page')"></button>
-        <button id="btn-login" class="btn-hotspot" type="button" aria-label="Login" onclick="openScreen('login-form-page')"></button>
-      </div>
-    </div>
-
-    <!-- Screen 3: Character Layout Carousel (8 Characters) -->
-    <div id="create-account-page" class="screen">
-      <div id="char-stage">
-        <div class="char-top-bar">
-          <button class="mini-pill-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
-          <div id="char-counter-badge" class="char-name-badge">JOHNY (1 / 8)</div>
-        </div>
-
-        <img id="char-layout-img" src="Johny_lay.png" alt="Character Layout" />
-        <div id="char-missing-note">
-          <strong id="missing-char-title">JOHNY</strong>
-          <span id="missing-char-file">Johny_lay.png</span>
-        </div>
-
-        <button id="prev-char-btn" class="yellow-arrow-btn" type="button" aria-label="Previous Character" onclick="prevCharacter()">&#9664;</button>
-        <button id="next-char-btn" class="yellow-arrow-btn" type="button" aria-label="Next Character" onclick="nextCharacter()">&#9654;</button>
-        <button id="select-char-btn" type="button" aria-label="Select Character" onclick="confirmCharacterSelection()">&#10003;</button>
-      </div>
-    </div>
-
-    <!-- Screen 4: Chatroom with Rob_Bot.png + 3-Line Side Drawer + Pets + Search + Wallet -->
-    <div id="chat-window-page" class="screen">
-      <div id="planet-stage">
-        <div class="planet-top-bar">
-          <button id="hamburger-menu-btn" class="hamburger-btn" type="button" aria-label="Menu" onclick="openSideDrawer(event)">&#9776;</button>
-          <div class="planet-top-actions">
-            <button id="chat-target-toggle" class="chat-target-pill" type="button" onclick="toggleChatTarget()">Chat: Rob Bot</button>
-            <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
-          </div>
-        </div>
-
-        <!-- Side Drawer Backdrop & Portrait Drawer -->
-        <div id="side-drawer-backdrop" onclick="closeSideDrawer()"></div>
-        <aside id="side-drawer" onclick="event.stopPropagation()">
-          <div class="drawer-header">
-            <span>HERO VERSE</span>
-            <button class="drawer-close-btn" type="button" aria-label="Close Menu" onclick="closeSideDrawer()">✕</button>
-          </div>
-
-          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Profile')">
-            <span>Profile</span>
-            <span>›</span>
-          </button>
-          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Private Messages')">
-            <span>Private Messages</span>
-            <span>›</span>
-          </button>
-          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Friends')">
-            <span>Friends</span>
-            <span>›</span>
-          </button>
-          <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()">
-            <span>Search</span>
-            <span>🔍</span>
-          </button>
-
-          <!-- Pets Option with Available Pets -->
-          <button id="drawer-pets-btn" class="drawer-item-btn" type="button" onclick="toggleDrawerPets()">
-            <span>Pets</span>
-            <span>▾</span>
-          </button>
-          <div id="drawer-pets-panel">
-            <button class="pet-choice-btn" data-pet="Superdog" type="button" onclick="selectPetForRoom('Superdog')">
-              <span class="pet-choice-left">
-                <img class="pet-choice-thumb" src="Superdog.png" alt="Superdog" />
-                <span>Superdog</span>
-              </span>
-              <span>Fly Right</span>
-            </button>
-            <button class="pet-choice-btn" data-pet="Catmeow" type="button" onclick="selectPetForRoom('Catmeow')">
-              <span class="pet-choice-left">
-                <img class="pet-choice-thumb" src="Catmeow.png" alt="Catmeow" />
-                <span>Catmeow</span>
-              </span>
-              <span>Fly Right</span>
-            </button>
-          </div>
-
-          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Auras')">
-            <span>Auras</span>
-            <span>›</span>
-          </button>
-          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Shop')">
-            <span>Shop</span>
-            <span>›</span>
-          </button>
-
-          <!-- GB WALLET & TOP UP ACCOUNT -->
-          <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()">
-            <span>GB WALLET</span>
-            <span style="display:inline-flex;align-items:center;gap:5px;color:#fde047;font-weight:800;">
-              <img src="GB.png" alt="GB Coin" style="width:18px;height:18px;object-fit:contain;" onerror="this.style.display='none'" />
-              <span id="drawer-gb-balance">0.00</span>
-            </span>
-          </button>
-          <button class="drawer-item-btn" type="button" onclick="openTopUpModal()">
-            <span>TOP UP ACCOUNT</span>
-            <span style="color:#4ade80;font-weight:800;">₹</span>
-          </button>
-
-          <button id="drawer-settings-btn" class="drawer-item-btn" type="button" onclick="toggleDrawerSettings()">
-            <span>Settings</span>
-            <span>▾</span>
-          </button>
-
-          <div id="drawer-settings-panel">
-            <button id="planet-size-toggle" class="planet-size-label-btn" type="button" onclick="togglePlanetSizeSubmenu()">
-              <span>Planet Size</span>
-              <span>▾</span>
-            </button>
-            <div id="planet-size-submenu" class="open">
-              <button class="size-option-btn selected" data-size="small" type="button" onclick="setPlanetCharacterSize('small')">
-                <span>Small</span>
-                <span>✓</span>
-              </button>
-              <button class="size-option-btn" data-size="medium" type="button" onclick="setPlanetCharacterSize('medium')">
-                <span>Medium</span>
-                <span></span>
-              </button>
-              <button class="size-option-btn" data-size="large" type="button" onclick="setPlanetCharacterSize('large')">
-                <span>Large</span>
-                <span></span>
-              </button>
-              <button class="size-option-btn" data-size="xlarge" type="button" onclick="setPlanetCharacterSize('xlarge')">
-                <span>Extra Large</span>
-                <span></span>
-              </button>
-              <button class="size-option-btn" data-size="ultralarge" type="button" onclick="setPlanetCharacterSize('ultralarge')">
-                <span>Ultra Large</span>
-                <span></span>
-              </button>
-            </div>
-          </div>
-
-          <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Help')">
-            <span>Help</span>
-            <span>›</span>
-          </button>
-          <button class="drawer-item-btn" type="button" onclick="exitToLoginScreen()">
-            <span>Exit</span>
-            <span>↪</span>
-          </button>
-
-          <div id="drawer-info-banner"></div>
-        </aside>
-
-        <div id="chat-messages"></div>
-
-        <!-- Wide Pannable World with Backlo1.png Background & Star Animations -->
-        <div id="planet-world">
-          <img
-            id="chat-bg-img"
-            src="Backlo1.png"
-            alt=""
-            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='backlo1.png';}"
-          />
-          <canvas id="planet-canvas"></canvas>
-          <div id="planet-heroes-lineup"></div>
-        </div>
-
-        <div id="pose-dropdown" onclick="event.stopPropagation()"></div>
-
-        <form class="chat-input-bar" onsubmit="sendMessage(event)">
-          <input id="chat-input" type="text" placeholder="Ask Rob Bot in English..." autocomplete="off" />
-          <button id="send-btn" type="submit">Send</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Screen 5: Login Page Section -->
-    <div id="login-form-page" class="screen sub-page">
-      <div class="sub-card">
-        <h2>Login</h2>
-        <p>Scene 3 Login</p>
-        <button class="back-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
-      </div>
-    </div>
-
-    <!-- GB WALLET MODAL -->
-    <div id="gb-wallet-modal" class="wallet-modal-backdrop" onclick="closeWalletModals()">
-      <div class="wallet-modal-card" onclick="event.stopPropagation()">
-        <div class="wallet-modal-header">
-          <strong class="wallet-modal-title">GB WALLET</strong>
-          <button type="button" class="wallet-close-btn" onclick="closeWalletModals()">✕</button>
-        </div>
-
-        <div class="wallet-balance-box">
-          <img src="GB.png" alt="GB Coin" class="wallet-coin-img" onerror="this.style.display='none'" />
-          <div>
-            <div style="font-size:12px;color:#94a3b8;font-weight:600;">Available GB Coins</div>
-            <div id="wallet-modal-balance" style="font-size:24px;font-weight:800;color:#fde047;line-height:1.2;">0.00</div>
-          </div>
-        </div>
-
-        <button type="button" class="wallet-cta-btn" onclick="closeWalletModals(); openTopUpModal();">
-          + TOP UP GB COINS
-        </button>
-      </div>
-    </div>
-
-    <!-- TOP UP ACCOUNT MODAL -->
-    <div id="topup-modal" class="wallet-modal-backdrop" onclick="closeWalletModals()">
-      <div class="wallet-modal-card gold-border" onclick="event.stopPropagation()">
-        <div class="wallet-modal-header">
-          <strong class="wallet-modal-title">TOP UP ACCOUNT</strong>
-          <button type="button" class="wallet-close-btn" onclick="closeWalletModals()">✕</button>
-        </div>
-
-        <div id="gb-packs-grid" class="gb-packs-grid"></div>
-
-        <div style="margin-top:12px;font-size:11px;color:#94a3b8;text-align:center;">
-          Razorpay checkout connects once your backend API URL &amp; Key ID are set.
-        </div>
-      </div>
-    </div>
-
-    <!-- SEARCH USERS MODAL -->
-    <div id="search-users-modal" class="wallet-modal-backdrop" onclick="closeSearchUsersModal()">
-      <div class="wallet-modal-card" onclick="event.stopPropagation()">
-        <div class="wallet-modal-header">
-          <strong class="wallet-modal-title">SEARCH USERS</strong>
-          <button type="button" class="wallet-close-btn" onclick="closeSearchUsersModal()">✕</button>
-        </div>
-
-        <input
-          id="user-search-input"
-          type="text"
-          placeholder="Search username..."
-          oninput="filterSearchUsers(this.value)"
-          autocomplete="off"
-          style="width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(30,41,59,0.95);color:#ffffff;font-size:13.5px;outline:none;margin-bottom:12px;"
-        />
-
-        <div id="search-results-list" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
-      </div>
-    </div>
-
-    <!-- USER FULL PROFILE MODAL -->
-    <div id="user-profile-modal" class="wallet-modal-backdrop" onclick="closeUserProfileModal()">
-      <div class="wallet-modal-card gold-border" onclick="event.stopPropagation()">
-        <div class="wallet-modal-header">
-          <strong id="profile-modal-title" class="wallet-modal-title">USER PROFILE</strong>
-          <button type="button" class="wallet-close-btn" onclick="closeUserProfileModal()">✕</button>
-        </div>
-
-        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(30,41,59,0.9);border:1px solid rgba(56,189,248,0.35);margin-bottom:12px;">
-          <img id="profile-modal-avatar" src="" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:contain;background:#0f172a;border:2px solid #fde047;" />
-          <div>
-            <div id="profile-modal-username" style="font-size:17px;font-weight:800;color:#fde047;"></div>
-            <div id="profile-modal-role" style="font-size:12px;color:#bae6fd;margin-top:2px;"></div>
-            <div id="profile-modal-status" style="font-size:11px;color:#4ade80;margin-top:4px;">Online in HERO VERSE</div>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:12px;">
-          <div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);">
-            <div style="color:#94a3b8;font-size:10.5px;">Aura</div>
-            <div id="profile-modal-aura" style="font-weight:700;color:#f8fafc;margin-top:2px;">Royal Soul</div>
-          </div>
-          <div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);">
-            <div style="color:#94a3b8;font-size:10.5px;">Pet</div>
-            <div id="profile-modal-pet" style="font-weight:700;color:#f8fafc;margin-top:2px;">Superdog</div>
-          </div>
-        </div>
-
-        <button id="profile-send-pm-btn" type="button" class="wallet-cta-btn" style="margin-top:0;">
-          Send Private Messages
-        </button>
-      </div>
-    </div>
-
+  <div id="splash-screen" class="screen active" onclick="openScreen('login-screen')">
+    <img id="splash-img" src="split1.png" alt="" onerror="this.style.display='none'" />
+    <button id="tap-enter-btn" type="button" onclick="event.stopPropagation(); openScreen('login-screen')">Tap to Enter</button>
   </div>
 
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script>
-    const container = document.getElementById('app-container');
-    const loginStage = document.getElementById('login-stage');
-    const planetStage = document.getElementById('planet-stage');
-    const planetWorld = document.getElementById('planet-world');
-    const planetHeroesLineup = document.getElementById('planet-heroes-lineup');
-    const chatInputEl = document.getElementById('chat-input');
+  <div id="login-screen" class="screen">
+    <div id="login-stage">
+      <img id="login-img" src="split2.png" alt="" onerror="this.style.display='none'" />
+      <button id="btn-create-account" class="btn-hotspot" type="button" onclick="openRegisterModal()"></button>
+      <button id="btn-login" class="btn-hotspot" type="button" onclick="openScreen('login-form-page')"></button>
+    </div>
+  </div>
 
-    const initialViewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
-    document.documentElement.style.setProperty('--locked-vh', `${initialViewportHeight}px`);
+  <div id="create-account-page" class="screen">
+    <div id="char-stage">
+      <div class="char-top-bar">
+        <button class="mini-pill-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
+        <div id="char-counter-badge" class="char-name-badge">JOHNY (1 / 8)</div>
+      </div>
+      <img id="char-layout-img" src="Johny_lay.png" alt="Character" />
+      <button id="prev-char-btn" class="yellow-arrow-btn" type="button" onclick="prevCharacter()">&#9664;</button>
+      <button id="next-char-btn" class="yellow-arrow-btn" type="button" onclick="nextCharacter()">&#9654;</button>
+      <button id="select-char-btn" type="button" onclick="confirmCharacterSelection()">&#10003;</button>
+    </div>
+  </div>
 
-    let isKeyboardOpen = false;
-
-    function lockStationaryLayout() {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-      container.style.top = '0px';
-      container.style.height = `${initialViewportHeight}px`;
-    }
-
-    function updateLiveDraftBubble() {
-      const chatBox = document.getElementById('chat-messages');
-      const val = chatInputEl.value;
-      let draftRow = chatBox.querySelector('.msg-row.user-msg.draft-msg');
-      if (!val.trim()) { if (draftRow) draftRow.remove(); return; }
-      chatBox.querySelectorAll('.msg-row').forEach(el => { if (!el.classList.contains('draft-msg')) el.remove(); });
-      if (!draftRow) {
-        draftRow = document.createElement('div'); draftRow.className = 'msg-row user-msg draft-msg';
-        const bubble = document.createElement('div'); bubble.className = 'msg-bubble';
-        draftRow.appendChild(bubble); chatBox.appendChild(draftRow);
-      }
-      draftRow.querySelector('.msg-bubble').textContent = `Typing: ${val}`;
-    }
-
-    chatInputEl.addEventListener('input', () => { updateLiveDraftBubble(); lockStationaryLayout(); });
-    chatInputEl.addEventListener('focus', () => {
-      isKeyboardOpen = true; updateLiveDraftBubble(); lockStationaryLayout();
-      setTimeout(lockStationaryLayout, 60); setTimeout(lockStationaryLayout, 220);
-    });
-    chatInputEl.addEventListener('blur', () => {
-      isKeyboardOpen = false;
-      const draftRow = document.querySelector('#chat-messages .msg-row.user-msg.draft-msg');
-      if (draftRow) draftRow.remove();
-      lockStationaryLayout();
-    });
-    if (window.visualViewport) window.visualViewport.addEventListener('scroll', lockStationaryLayout);
-
-    // ==============================================
-    // ROB BOT CONFIG & 8 ACCURATE Q&A PAIRS (EVERY 6s)
-    // ==============================================
-    const ROB_BOT_FILE = 'Rob_Bot.png';
-    const ROB_BOT_NAME = 'Rob Bot';
-    const robBotQA = [
-      { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app , where users can chat , play mini games , interact with other users , a unique world. Thanks for your cooperation' },
-      { q: 'How to use send private messages ?', a: 'Click 3 dot menu line, after that click on Private messages , click search button, search the user whom you want to text , then click on its username , beside their username you can see  \'Send Private message" button. Thanks for your cooperation' },
-      { q: 'How can I move my Character?', a: 'Swipe the screen with fingers , select users characters and type your messages. Thanks for your cooperation' },
-      { q: 'How to change Hero or character?', a: 'On every chatroom there top on screen have a option "Change Hero" , click on that button and you can select any base characters from our menu. Thanks for your cooperation' },
-      { q: 'How to visit my profile ?', a: 'Click on top 3 dot lines , thej click on Profile. There you can edit. Make a beautiful profile for your friends. Thanks for your cooperation' },
-      { q: 'How to get a pet?', a: 'Click on top 3 dot lines , then click on pets option. There you can see many pets . Choose from there and give them your love. Thanks for your cooperation' },
-      { q: 'What is Auras?', a: 'Auras are every characters background Soul , which makes you feel royal. Thanks for your cooperation' },
-      { q: 'What\'s are in the Shop?', a: 'In the shop there you can get costumes , pets , Chests , Gifts cars. Thanks for your cooperation' }
-    ];
-
-    let robBotCleanAvatar = '';
-    let autoBotIndex = 0;
-    let autoBotCycleTimer = null;
-    let autoBotHideTimer = null;
-    let chatTargetIsBot = true;
-
-    function resolveRobBotAvatar(callback) {
-      if (robBotCleanAvatar) { callback(robBotCleanAvatar); return; }
-      loadCleanCharacterSrc(ROB_BOT_FILE, (cleanSrc) => { robBotCleanAvatar = cleanSrc; callback(robBotCleanAvatar); });
-    }
-
-    function openScreen(targetId) {
-      document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
-      const target = document.getElementById(targetId);
-      if (target) target.classList.add('active');
-      closePoseDropdown(); closeSideDrawer();
-      if (targetId === 'create-account-page') renderCharacterCarousel();
-      resize();
-    }
-
-    // ==============================================
-    // SIDE DRAWER MENU, PETS DROPDOWN & PLANET SIZE
-    // ==============================================
-    const sideDrawer = document.getElementById('side-drawer');
-    const sideDrawerBackdrop = document.getElementById('side-drawer-backdrop');
-    const drawerPetsBtn = document.getElementById('drawer-pets-btn');
-    const drawerPetsPanel = document.getElementById('drawer-pets-panel');
-    const drawerSettingsBtn = document.getElementById('drawer-settings-btn');
-    const drawerSettingsPanel = document.getElementById('drawer-settings-panel');
-    const planetSizeSubmenu = document.getElementById('planet-size-submenu');
-    const drawerInfoBanner = document.getElementById('drawer-info-banner');
-
-    const petCatalog = {
-      Superdog: { name: 'Superdog', img: 'Superdog.png', side: 'right', flies: true },
-      Catmeow: { name: 'Catmeow', img: 'Catmeow.png', side: 'right', flies: true }
-    };
-    let activeRoomPet = null;
-
-    const planetSizeScales = { small: 1, medium: 1.32, large: 1.65, xlarge: 2.0, ultralarge: 2.38 };
-    let currentPlanetSize = 'small';
-
-    function getActiveScaleValue() { return planetSizeScales[currentPlanetSize] || 1; }
-
-    function openSideDrawer(e) {
-      if (e) e.stopPropagation();
-      closePoseDropdown();
-      sideDrawer.classList.add('open');
-      sideDrawerBackdrop.classList.add('open');
-    }
-
-    function closeSideDrawer() {
-      sideDrawer.classList.remove('open');
-      sideDrawerBackdrop.classList.remove('open');
-    }
-
-    function toggleDrawerPets() {
-      const willOpen = !drawerPetsPanel.classList.contains('open');
-      drawerPetsPanel.classList.toggle('open', willOpen);
-      drawerPetsBtn.classList.toggle('active', willOpen);
-    }
-
-    function selectPetForRoom(petKey) {
-      const petInfo = petCatalog[petKey];
-      if (!petInfo) return;
-      activeRoomPet = { ...petInfo };
-      document.querySelectorAll('.pet-choice-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.pet === petKey));
-      renderActivePetSlot();
-      closeSideDrawer();
-    }
-
-    function removeActivePet() {
-      activeRoomPet = null;
-      document.querySelectorAll('.pet-choice-btn').forEach(btn => btn.classList.remove('active'));
-      const petSlot = planetHeroesLineup.querySelector('.pet-hero-slot');
-      if (petSlot) petSlot.remove();
-      const petDrop = document.getElementById('pet-remove-dropdown');
-      if (petDrop) petDrop.remove();
-    }
-
-    function toggleDrawerSettings() {
-      const willOpen = !drawerSettingsPanel.classList.contains('open');
-      drawerSettingsPanel.classList.toggle('open', willOpen);
-      drawerSettingsBtn.classList.toggle('active', willOpen);
-      if (willOpen) planetSizeSubmenu.classList.add('open');
-    }
-
-    function togglePlanetSizeSubmenu() { planetSizeSubmenu.classList.toggle('open'); }
-
-    function applyCharacterScaleToSlots() {
-      const scaleVal = getActiveScaleValue();
-      document.querySelectorAll('.planet-hero-slot, .pet-hero-slot').forEach(slot => slot.style.setProperty('--char-scale', scaleVal));
-    }
-
-    function setPlanetCharacterSize(sizeKey) {
-      if (!planetSizeScales[sizeKey]) return;
-      currentPlanetSize = sizeKey;
-      applyCharacterScaleToSlots();
-      document.querySelectorAll('.size-option-btn').forEach(btn => {
-        const isSel = btn.dataset.size === sizeKey;
-        btn.classList.toggle('selected', isSel);
-        const checkSpan = btn.querySelectorAll('span')[1];
-        if (checkSpan) checkSpan.textContent = isSel ? '✓' : '';
-      });
-      closeSideDrawer();
-    }
-
-    function selectDrawerSection(sectionName) {
-      drawerInfoBanner.textContent = `${sectionName} (${selectedCharacter.name})`;
-      drawerInfoBanner.classList.add('open');
-    }
-
-    function exitToLoginScreen() { closeSideDrawer(); openScreen('login-screen'); }
-
-    // ==============================================
-    // GB WALLET, TOP UP ACCOUNT & SEARCH USERS
-    // ==============================================
-    const GB_PACKS = [
-      { inr: 30, coins: 1 }, { inr: 60, coins: 2 }, { inr: 100, coins: 3 },
-      { inr: 300, coins: 10 }, { inr: 400, coins: 20 }, { inr: 800, coins: 30 },
-      { inr: 900, coins: 50 }, { inr: 2500, coins: 100 }, { inr: 5000, coins: 300 }
-    ];
-
-    const API_CREATE_ORDER = 'https://YOUR-PROJECT.functions.supabase.co/create-razorpay-order';
-    const API_VERIFY_PAYMENT = 'https://YOUR-PROJECT.functions.supabase.co/verify-razorpay-payment';
-    const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
-
-    let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
-    let isTopUpBusy = false;
-
-    function renderWalletBalanceUI() {
-      const label = walletState.isUnlimitedDev ? 'Unlimited' : Number(walletState.balance || 0).toFixed(2);
-      const drawerEl = document.getElementById('drawer-gb-balance');
-      const modalEl = document.getElementById('wallet-modal-balance');
-      if (drawerEl) drawerEl.textContent = label;
-      if (modalEl) modalEl.textContent = label;
-    }
-
-    function openGbWalletModal() {
-      closeSideDrawer();
-      renderWalletBalanceUI();
-      document.getElementById('gb-wallet-modal').classList.add('open');
-    }
-
-    function openTopUpModal() {
-      closeSideDrawer();
-      const grid = document.getElementById('gb-packs-grid');
-      grid.innerHTML = GB_PACKS.map(p => `
-        <button type="button" class="gb-pack-btn" onclick="startRazorpayTopUp(${p.inr}, ${p.coins})">
-          <div style="display:flex;align-items:center;gap:4px;color:#fde047;font-size:13px;font-weight:800;">
-            <img src="GB.png" alt="" style="width:18px;height:18px;object-fit:contain;" onerror="this.style.display='none'" />
-            <span>${p.coins} GB</span>
-          </div>
-          <div style="font-size:12px;color:#4ade80;font-weight:700;">₹${p.inr}</div>
-        </button>
-      `).join('');
-      document.getElementById('topup-modal').classList.add('open');
-    }
-
-    function closeWalletModals() {
-      document.getElementById('gb-wallet-modal').classList.remove('open');
-      document.getElementById('topup-modal').classList.remove('open');
-    }
-
-    const USER_PROFILES = {
-      Johny: { name: 'Johny', avatar: 'Johny.png', role: 'Hero', aura: 'Solar Pulse', pet: 'Superdog' },
-      Jennie: { name: 'Jennie', avatar: 'Jennie.png', role: 'Hero', aura: 'Starlight Veil', pet: 'Catmeow' },
-      Sylvia: { name: 'Sylvia', avatar: 'Sylvia.png', role: 'Hero', aura: 'Moonlit Grace', pet: 'Catmeow' },
-      Jason: { name: 'Jason', avatar: 'Jason.png', role: 'Hero', aura: 'Titan Flame', pet: 'Superdog' },
-      Rose: { name: 'Rose', avatar: 'Rose.png', role: 'Hero', aura: 'Crimson Bloom', pet: 'Catmeow' },
-      Emily: { name: 'Emily', avatar: 'Emily.png', role: 'Hero', aura: 'Frost Spark', pet: 'Superdog' },
-      Angel: { name: 'Angel', avatar: 'Angel.png', role: 'Hero', aura: 'Celestial Wing', pet: 'Catmeow' },
-      Jack: { name: 'Jack', avatar: 'Jack.png', role: 'Hero', aura: 'Shadow Volt', pet: 'Superdog' },
-      [ROB_BOT_NAME]: { name: ROB_BOT_NAME, avatar: ROB_BOT_FILE, role: 'Guide Bot', aura: 'Cyber Core', pet: 'None' }
-    };
-
-    function openSearchUsersModal() {
-      closeSideDrawer();
-      closeUserProfileModal();
-      const input = document.getElementById('user-search-input');
-      if (input) input.value = '';
-      filterSearchUsers('');
-      document.getElementById('search-users-modal').classList.add('open');
-      setTimeout(() => { if (input) input.focus(); }, 100);
-    }
-
-    function closeSearchUsersModal() {
-      document.getElementById('search-users-modal').classList.remove('open');
-    }
-
-    function openUserProfileModal(username) {
-      const profile = USER_PROFILES[username];
-      if (!profile) return;
-      closeSearchUsersModal();
-
-      document.getElementById('profile-modal-title').textContent = `${profile.name.toUpperCase()} PROFILE`;
-      document.getElementById('profile-modal-username').textContent = profile.name;
-      document.getElementById('profile-modal-role').textContent = profile.role;
-      document.getElementById('profile-modal-aura').textContent = profile.aura;
-      document.getElementById('profile-modal-pet').textContent = profile.pet;
-
-      const avatarEl = document.getElementById('profile-modal-avatar');
-      avatarEl.alt = profile.name;
-      loadCleanCharacterSrc(profile.avatar, (cleanSrc) => { avatarEl.src = cleanSrc; });
-
-      const pmBtn = document.getElementById('profile-send-pm-btn');
-      pmBtn.onclick = () => { closeUserProfileModal(); sendPrivateMsgFromSearch(profile.name); };
-
-      document.getElementById('user-profile-modal').classList.add('open');
-    }
-
-    function closeUserProfileModal() {
-      document.getElementById('user-profile-modal').classList.remove('open');
-    }
-
-    function filterSearchUsers(query) {
-      const listEl = document.getElementById('search-results-list');
-      const q = String(query || '').trim().toLowerCase();
-
-      if (!q) {
-        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:16px;">Type a username to search.</div>`;
-        return;
-      }
-
-      const matches = Object.values(USER_PROFILES).filter(u => u.name.toLowerCase().includes(q));
-      if (matches.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:12px;">No user found for "${query}"</div>`;
-        return;
-      }
-
-      listEl.innerHTML = matches.map(u => `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:rgba(30,41,59,0.88);border:1px solid rgba(148,163,184,0.25);">
-          <button type="button" onclick="openUserProfileModal('${u.name}')" style="display:flex;align-items:center;gap:8px;background:none;border:none;color:#f8fafc;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left;padding:0;">
-            <img src="${u.avatar}" alt="${u.name}" style="width:30px;height:30px;border-radius:50%;object-fit:contain;background:#0f172a;border:1px solid #fde047;" onerror="this.style.display='none'" />
-            <span style="text-decoration:underline;text-underline-offset:3px;color:#fde047;">${u.name}</span>
-          </button>
-          <button type="button" onclick="sendPrivateMsgFromSearch('${u.name}')" style="padding:6px 10px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">
-            Send Private Messages
-          </button>
+  <div id="chat-window-page" class="screen">
+    <div id="planet-stage">
+      <div class="planet-top-bar">
+        <button class="hamburger-btn" type="button" onclick="openSideDrawer(event)">&#9776;</button>
+        <div class="planet-top-actions">
+          <button id="session-user-pill" class="chat-target-pill" type="button" onclick="openLoginModal()">Guest</button>
+          <button class="mini-pill-btn" type="button" onclick="openScreen('create-account-page')">Change Hero</button>
         </div>
-      `).join('');
+      </div>
+
+      <div id="side-drawer-backdrop" onclick="closeSideDrawer()"></div>
+      <aside id="side-drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header">
+          <span>HERO VERSE</span>
+          <button class="drawer-close-btn" type="button" onclick="closeSideDrawer()">✕</button>
+        </div>
+
+        <button class="drawer-item-btn" type="button" onclick="toggleRegisterDropdown()">
+          <span>Register Account</span>
+          <span>▾</span>
+        </button>
+
+        <div id="register-dropdown" class="drawer-dropdown">
+          <input id="reg-username" class="hv-input" type="text" placeholder="Username (unique)" autocomplete="off" />
+
+          <div class="recovery-row">
+            <div id="reg-recovery-display" class="recovery-box">------</div>
+            <button id="reg-recovery-toggle" class="square-toggle-btn" type="button" title="Show/Hide Recovery Code" onclick="toggleRecoveryVisibility()">□</button>
+          </div>
+
+          <button id="reg-start-btn" class="hv-btn blue" type="button" onclick="beginGmailOtpRegistration()">Register Account</button>
+
+          <div id="otp-section" style="display:none;flex-direction:column;gap:6px;">
+            <input id="reg-otp-input" class="hv-input" type="text" maxlength="6" placeholder="Put OTP code (60s)" autocomplete="off" />
+            <button class="hv-btn" type="button" onclick="verifyOtpAndGenerateRecovery()">Verify OTP</button>
+            <div id="otp-timer-note" class="status-note"></div>
+          </div>
+
+          <div id="reg-status-note" class="status-note">Username must be unique. OTP unlocks 6-char recovery code.</div>
+        </div>
+
+        <button class="drawer-item-btn" type="button" onclick="openLoginModal()">
+          <span>Login</span>
+          <span>›</span>
+        </button>
+      </aside>
+
+      <div id="planet-world">
+        <img id="chat-bg-img" src="Backlo1.png" alt="" onerror="this.style.display='none'" />
+        <div id="planet-heroes-lineup"></div>
+      </div>
+
+      <form class="chat-input-bar" onsubmit="event.preventDefault(); document.getElementById('chat-input').value='';">
+        <input id="chat-input" type="text" placeholder="Ask Rob Bot in English..." autocomplete="off" />
+        <button id="send-btn" type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN / MODAL (Username + Recovery Code) -->
+  <div id="login-form-page" class="screen">
+    <div class="sub-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>Login</h2>
+        <button class="back-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
+      </div>
+      <div id="login-dropdown" class="drawer-dropdown open">
+        <input id="login-username" class="hv-input" type="text" placeholder="Username" autocomplete="off" />
+        <input id="login-recovery" class="hv-input" type="password" placeholder="Recovery code" autocomplete="off" />
+        <button class="hv-btn" type="button" onclick="loginWithUsernameAndRecovery()">Login</button>
+        <div id="login-status-note" class="status-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GMAIL ACCOUNT PICKER MODAL (Web fallback: Gmail email input + quick chips) -->
+  <div id="gmail-picker-modal" class="modal-backdrop" onclick="closeGmailPicker()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <span>Select Gmail Account</span>
+        <button class="drawer-close-btn" type="button" onclick="closeGmailPicker()">✕</button>
+      </div>
+      <div class="status-note">Browsers cannot read phone Gmail lists directly; pick or enter your Gmail to receive OTP.</div>
+      <input id="gmail-choice-input" class="hv-input" type="email" placeholder="name@gmail.com" />
+      <button class="hv-btn blue" type="button" onclick="confirmGmailAndSendOtp()">Send OTP to Gmail</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API_AUTH_BASE = 'https://YOUR-PROJECT.functions.supabase.co'; // Replace with your backend/Edge Function base URL
+  const characters = [
+    { name: 'Johny', layout: 'Johny_lay.png', avatar: 'Johny.png' },
+    { name: 'Jennie', layout: 'Jennie_lay.png', avatar: 'Jennie.png' },
+    { name: 'Sylvia', layout: 'Sylvia_lay.png', avatar: 'Sylvia.png' },
+    { name: 'Jason', layout: 'Jason_lay.png', avatar: 'Jason.png' },
+    { name: 'Rose', layout: 'Rose_lay.png', avatar: 'Rose.png' },
+    { name: 'Emily', layout: 'Emily_lay.png', avatar: 'Emily.png' },
+    { name: 'Angel', layout: 'Angel_lay.png', avatar: 'Angel.png' },
+    { name: 'Jack', layout: 'Jack_lay.png', avatar: 'Jack.png' }
+  ];
+
+  let currentCharIndex = 0;
+  let pendingReg = { username: '', email: '', otpExpiresAt: 0, recoveryCode: '', revealed: false };
+  let otpCountdownInterval = null;
+  let activeSession = null;
+
+  function openScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    closeSideDrawer();
+  }
+  function openSideDrawer(e) { if (e) e.stopPropagation(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
+  function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
+  function toggleRegisterDropdown() { document.getElementById('register-dropdown').classList.toggle('open'); }
+  function openRegisterModal() { openScreen('chat-window-page'); openSideDrawer(); document.getElementById('register-dropdown').classList.add('open'); }
+  function openLoginModal() { openScreen('login-form-page'); }
+
+  function renderCharacterCarousel() {
+    const c = characters[currentCharIndex];
+    document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1}/8)`;
+    document.getElementById('char-layout-img').src = c.layout;
+  }
+  function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
+  function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
+
+  function confirmCharacterSelection() {
+    const c = characters[currentCharIndex];
+    document.getElementById('planet-heroes-lineup').innerHTML = `
+      <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
+      <div class="planet-hero-slot user-hero-slot"><img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div>
+    `;
+    openScreen('chat-window-page');
+  }
+
+  function setRegNote(msg, cls = '') {
+    const el = document.getElementById('reg-status-note');
+    el.textContent = msg;
+    el.className = `status-note ${cls}`;
+  }
+
+  function beginGmailOtpRegistration() {
+    const username = document.getElementById('reg-username').value.trim();
+    if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) {
+      setRegNote('Username 3-16 letters/numbers/_ hona chahiye.', 'err');
+      return;
     }
+    pendingReg.username = username;
+    document.getElementById('gmail-picker-modal').classList.add('open');
+  }
 
-    function sendPrivateMsgFromSearch(username) {
-      closeSearchUsersModal();
-      closeUserProfileModal();
-      if (username === ROB_BOT_NAME) { chatTargetIsBot = true; updateChatTargetLabel(); }
-      alert(`Private Messages with ${username} will open here once Supabase messaging is linked.`);
+  function closeGmailPicker() { document.getElementById('gmail-picker-modal').classList.remove('open'); }
+
+  async function confirmGmailAndSendOtp() {
+    const email = document.getElementById('gmail-choice-input').value.trim().toLowerCase();
+    if (!email.endsWith('@gmail.com')) {
+      setRegNote('Valid @gmail.com account select karein.', 'err');
+      return;
     }
+    pendingReg.email = email;
+    closeGmailPicker();
 
-    async function startRazorpayTopUp(packInr, coins) {
-      if (isTopUpBusy) return;
-      if (RAZORPAY_KEY_ID.includes('REPLACE_ME') || !walletState.authToken) {
-        alert(`Selected: ${coins} GB Coin (₹${packInr}).\nLive Razorpay ke liye backend URL, Key ID aur login token set karein.`);
-        return;
-      }
-      isTopUpBusy = true;
-      try {
-        const orderRes = await fetch(API_CREATE_ORDER, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` },
-          body: JSON.stringify({ pack_inr: packInr })
-        });
-        const orderData = await orderRes.json();
-        if (!orderRes.ok || !orderData.order_id) throw new Error(orderData.error || 'Order failed');
-        const rzp = new Razorpay({
-          key: RAZORPAY_KEY_ID,
-          amount: orderData.amount_paise,
-          currency: 'INR',
-          name: 'HERO VERSE',
-          description: `${orderData.coins} GB Coin Top-Up`,
-          order_id: orderData.order_id,
-          handler: async function (response) {
-            const verifyRes = await fetch(API_VERIFY_PAYMENT, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature
-              })
-            });
-            const verifyData = await verifyRes.json();
-            if (verifyData.ok) {
-              walletState.balance = Number(verifyData.gb_balance ?? walletState.balance);
-              renderWalletBalanceUI();
-              closeWalletModals();
-              alert(verifyData.duplicate ? 'Payment already credited once.' : 'GB Coins credited!');
-            }
-          }
-        });
-        rzp.open();
-      } catch (err) {
-        alert(err.message || 'Top-up failed');
-      } finally {
-        isTopUpBusy = false;
-      }
-    }
-
-    // ==============================================
-    // 8 CHARACTERS LIST + SPECIAL DROPDOWN VARIANTS
-    // ==============================================
-    const characters = [
-      { name: 'Johny', layout: 'Johny_lay.png', avatar: 'Johny.png', greeting: 'Hey! Main Johny hu.' },
-      { name: 'Jennie', layout: 'Jennie_lay.png', avatar: 'Jennie.png', greeting: 'Hi! Main Jennie hu.' },
-      { name: 'Sylvia', layout: 'Sylvia_lay.png', avatar: 'Sylvia.png', greeting: 'Hello! Main Sylvia hu.' },
-      { name: 'Jason', layout: 'Jason_lay.png', avatar: 'Jason.png', greeting: 'Hey there! Main Jason hu.' },
-      { name: 'Rose', layout: 'Rose_lay.png', avatar: 'Rose.png', greeting: 'Hi! Main Rose hu.' },
-      { name: 'Emily', layout: 'Emily_lay.png', avatar: 'Emily.png', greeting: 'Hello! Main Emily hu.' },
-      { name: 'Angel', layout: 'Angel_lay.png', avatar: 'Angel.png', greeting: 'Hey! Main Angel hu.', variants: [{ label: 'Angel Front', img: 'Angel_front.png' }, { label: 'Angel Back', img: 'Angel_back.png' }] },
-      { name: 'Jack', layout: 'Jack_lay.png', avatar: 'Jack.png', greeting: 'Yo! Main Jack hu.', variants: [{ label: 'Jack Front', img: 'Jack_front.png' }, { label: 'Jack Back', img: 'Jack_back.png' }] }
-    ];
-
-    let currentCharIndex = 0;
-    let selectedCharacter = characters[0];
-    let activeAvatarSrc = characters[0].avatar;
-    let roomParticipants = [{ ...characters[0], isSelf: true }];
-    const cleanedCache = {};
-
-    function loadCleanCharacterSrc(src, callback) {
-      if (cleanedCache[src]) { callback(cleanedCache[src], true); return; }
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        try {
-          const c = document.createElement('canvas');
-          const w = img.naturalWidth, h = img.naturalHeight;
-          c.width = w; c.height = h;
-          const ctx = c.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          const imgData = ctx.getImageData(0, 0, w, h);
-          const data = imgData.data;
-          const isOuterBlack = (idx) => data[idx + 3] > 200 && data[idx] < 32 && data[idx + 1] < 32 && data[idx + 2] < 32;
-          const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
-          if (!corners.some(isOuterBlack)) { cleanedCache[src] = src; callback(src, true); return; }
-          const visited = new Uint8Array(w * h), queue = [];
-          const pushIfBlack = (x, y) => { const p = y * w + x; if (visited[p]) return; if (isOuterBlack(p * 4)) { visited[p] = 1; queue.push(p); } };
-          for (let x = 0; x < w; x++) { pushIfBlack(x, 0); pushIfBlack(x, h - 1); }
-          for (let y = 0; y < h; y++) { pushIfBlack(0, y); pushIfBlack(w - 1, y); }
-          let head = 0;
-          while (head < queue.length) {
-            const p = queue[head++]; data[p * 4 + 3] = 0;
-            const x = p % w, y = (p - x) / w;
-            if (x > 0) pushIfBlack(x - 1, y); if (x < w - 1) pushIfBlack(x + 1, y);
-            if (y > 0) pushIfBlack(x, y - 1); if (y < h - 1) pushIfBlack(x, y + 1);
-          }
-          ctx.putImageData(imgData, 0, 0);
-          const cleanUrl = c.toDataURL('image/png');
-          cleanedCache[src] = cleanUrl; callback(cleanUrl, true);
-        } catch (err) { callback(src, true); }
-      };
-      img.onerror = () => callback(src, false);
-      img.src = src;
-    }
-
-    const charLayoutImg = document.getElementById('char-layout-img');
-    const charMissingNote = document.getElementById('char-missing-note');
-    const missingCharTitle = document.getElementById('missing-char-title');
-    const missingCharFile = document.getElementById('missing-char-file');
-    const charCounterBadge = document.getElementById('char-counter-badge');
-    const poseDropdown = document.getElementById('pose-dropdown');
-    const chatTargetToggle = document.getElementById('chat-target-toggle');
-
-    function updateChatTargetLabel() { chatTargetToggle.textContent = chatTargetIsBot ? `Chat: ${ROB_BOT_NAME}` : `Chat: ${selectedCharacter.name}`; }
-    function toggleChatTarget() { chatTargetIsBot = !chatTargetIsBot; updateChatTargetLabel(); }
-
-    function renderCharacterCarousel() {
-      const item = characters[currentCharIndex];
-      charCounterBadge.textContent = `${item.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
-      missingCharTitle.textContent = item.name.toUpperCase();
-      missingCharFile.textContent = item.layout;
-      charLayoutImg.style.opacity = '1'; charLayoutImg.style.display = 'block'; charMissingNote.style.display = 'none';
-      charLayoutImg.onload = () => { charLayoutImg.style.display = 'block'; charLayoutImg.style.opacity = '1'; charMissingNote.style.display = 'none'; };
-      charLayoutImg.onerror = () => { charLayoutImg.style.display = 'none'; charMissingNote.style.display = 'block'; };
-      charLayoutImg.src = `${item.layout}?cb=${Date.now()}`;
-    }
-
-    function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
-    function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
-
-    let worldPanX = 0, isDraggingWorld = false, dragStartX = 0, dragStartPan = 0, totalDragDist = 0;
-    let slotCenterPct = 52, leapAnimFrame = null, returnAnimFrame = null, userInFrontOfOther = true;
-
-    function applyCharacterDepthOrder() {
-      const userSlot = planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot');
-      const otherSlots = planetHeroesLineup.querySelectorAll('.planet-hero-slot.other-user-slot, .planet-hero-slot.rob-bot-slot');
-      if (userInFrontOfOther) { if (userSlot) userSlot.style.setProperty('--slot-z', '16'); otherSlots.forEach(s => s.style.setProperty('--slot-z', '10')); }
-      else { if (userSlot) userSlot.style.setProperty('--slot-z', '10'); otherSlots.forEach(s => s.style.setProperty('--slot-z', '16')); }
-    }
-
-    function getPetOffsetPercent() { return 7.2; }
-
-    function positionActivePetRelativeToUser() {
-      const petSlot = planetHeroesLineup.querySelector('.pet-hero-slot');
-      const petDrop = document.getElementById('pet-remove-dropdown');
-      if (!petSlot || !activeRoomPet) return;
-      const petPct = slotCenterPct + getPetOffsetPercent();
-      petSlot.style.left = `${petPct}%`;
-      if (petDrop) petDrop.style.left = `${petPct}%`;
-    }
-
-    function renderActivePetSlot() {
-      const existingPet = planetHeroesLineup.querySelector('.pet-hero-slot');
-      if (existingPet) existingPet.remove();
-      const existingDrop = document.getElementById('pet-remove-dropdown');
-      if (existingDrop) existingDrop.remove();
-      if (!activeRoomPet) return;
-
-      const petSlot = document.createElement('div');
-      petSlot.className = 'pet-hero-slot';
-      petSlot.dataset.petName = activeRoomPet.name;
-      petSlot.style.setProperty('--char-scale', getActiveScaleValue());
-      const petPct = slotCenterPct + getPetOffsetPercent();
-      petSlot.style.left = `${petPct}%`;
-
-      const shadow = document.createElement('div'); shadow.className = 'ground-shadow';
-      const img = document.createElement('img'); img.className = 'pet-hero-img'; img.alt = activeRoomPet.name;
-      loadCleanCharacterSrc(activeRoomPet.img, (cleanSrc) => { img.src = cleanSrc; });
-
-      const removeDrop = document.createElement('div'); removeDrop.id = 'pet-remove-dropdown'; removeDrop.style.left = `${petPct}%`; removeDrop.onclick = (ev) => ev.stopPropagation();
-      const removeBtn = document.createElement('button'); removeBtn.type = 'button'; removeBtn.className = 'pet-remove-btn'; removeBtn.textContent = 'Remove';
-      removeBtn.onclick = (ev) => { ev.stopPropagation(); removeActivePet(); };
-      removeDrop.appendChild(removeBtn);
-
-      petSlot.addEventListener('click', (e) => {
-        if (totalDragDist > 8) return;
-        e.stopPropagation(); closeSideDrawer(); closePoseDropdown(); removeDrop.classList.toggle('open');
+    // Backend OTP request (required for real Gmail delivery & unique username check)
+    if (!API_AUTH_BASE.includes('YOUR-PROJECT')) {
+      const res = await fetch(`${API_AUTH_BASE}/request-register-otp`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: pendingReg.username, email })
       });
-
-      petSlot.appendChild(shadow); petSlot.appendChild(img);
-      planetHeroesLineup.appendChild(petSlot); planetHeroesLineup.appendChild(removeDrop);
+      const data = await res.json();
+      if (!res.ok) { setRegNote(data.error || 'Registration failed.', 'err'); return; }
     }
 
-    function isSoloInRoom() { return roomParticipants.length <= 1; }
+    startOtpTimer(60);
+    setRegNote(`OTP sent to ${email}. Enter within 60s.`, 'ok');
+  }
 
-    function getPanBounds() {
-      const stageW = planetStage.clientWidth || 360;
-      const worldW = planetWorld.clientWidth || stageW * 3.2;
-      return { minPan: Math.min(-stageW * 0.4, stageW - worldW - stageW * 0.45), maxPan: stageW * 0.45 };
-    }
-
-    function getTargetPanForCharacter(pct) {
-      const stageW = planetStage.clientWidth || 360;
-      const worldW = planetWorld.clientWidth || stageW * 3.2;
-      const worldLeftOffset = planetWorld.offsetLeft || (-stageW * 0.65);
-      const rawPan = (stageW * 0.54) - (worldLeftOffset + (pct / 100) * worldW);
-      const { minPan, maxPan } = getPanBounds();
-      return Math.max(minPan, Math.min(maxPan, rawPan));
-    }
-
-    function clampWorldPan() {
-      const { minPan, maxPan } = getPanBounds();
-      worldPanX = Math.max(minPan, Math.min(maxPan, worldPanX));
-      planetWorld.style.transform = `translateX(${worldPanX}px)`;
-    }
-
-    function smoothReturnToSoloCharacter() {
-      if (!isSoloInRoom()) return;
-      const targetPan = getTargetPanForCharacter(slotCenterPct), startPan = worldPanX, diff = targetPan - startPan;
-      if (Math.abs(diff) < 0.5) { worldPanX = targetPan; clampWorldPan(); return; }
-      const startTime = performance.now();
-      if (returnAnimFrame) cancelAnimationFrame(returnAnimFrame);
-      function step(now) {
-        const t = Math.min(1, (now - startTime) / 320);
-        worldPanX = startPan + diff * (1 - Math.pow(1 - t, 3)); clampWorldPan();
-        if (t < 1) returnAnimFrame = requestAnimationFrame(step);
-      }
-      returnAnimFrame = requestAnimationFrame(step);
-    }
-
-    function centerOnSlotPercent(pct) { worldPanX = getTargetPanForCharacter(pct); clampWorldPan(); }
-
-    function triggerSlotJump(slotEl) {
-      if (!slotEl) return;
-      slotEl.classList.remove('jumping'); void slotEl.offsetWidth; slotEl.classList.add('jumping');
-      setTimeout(() => slotEl.classList.remove('jumping'), 500);
-    }
-
-    function leapSlotToWorldPercent(slotEl, targetPct) {
-      if (!slotEl) return;
-      const clampedPct = Math.max(38, Math.min(88, targetPct));
-      const startPct = slotCenterPct, dxPct = clampedPct - startPct, startTime = performance.now();
-      if (leapAnimFrame) cancelAnimationFrame(leapAnimFrame);
-      function step(now) {
-        const t = Math.min(1, (now - startTime) / 420);
-        slotCenterPct = startPct + dxPct * (1 - Math.pow(1 - t, 2));
-        slotEl.style.left = `${slotCenterPct}%`; slotEl.style.bottom = `${Math.sin(t * Math.PI) * 44}px`;
-        positionActivePetRelativeToUser();
-        if (isSoloInRoom()) { worldPanX = getTargetPanForCharacter(slotCenterPct); clampWorldPan(); }
-        if (t < 1) leapAnimFrame = requestAnimationFrame(step);
-        else { slotCenterPct = clampedPct; slotEl.style.left = `${slotCenterPct}%`; slotEl.style.bottom = '0px'; positionActivePetRelativeToUser(); triggerSlotJump(slotEl); if (isSoloInRoom()) smoothReturnToSoloCharacter(); }
-      }
-      leapAnimFrame = requestAnimationFrame(step);
-    }
-
-    function applyVariantImageToRoom(variantImg) {
-      loadCleanCharacterSrc(variantImg, (cleanSrc) => {
-        activeAvatarSrc = cleanSrc;
-        const slotEl = planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot');
-        if (slotEl) { const heroImg = slotEl.querySelector('.slot-hero-img'); if (heroImg) { heroImg.style.display = 'block'; heroImg.style.opacity = '1'; heroImg.src = cleanSrc; } }
-        document.querySelectorAll(`#chat-messages .msg-row.hero-msg .msg-mini-avatar`).forEach(av => { av.src = cleanSrc; });
-      });
-    }
-
-    function buildPlanetHeroesLineup() {
-      planetHeroesLineup.innerHTML = '';
-      const scaleVal = getActiveScaleValue();
-      const botSlot = document.createElement('div');
-      botSlot.className = 'planet-hero-slot rob-bot-slot'; botSlot.dataset.charName = ROB_BOT_NAME; botSlot.style.setProperty('--char-scale', scaleVal);
-      const botShadow = document.createElement('div'); botShadow.className = 'ground-shadow';
-      const botImg = document.createElement('img'); botImg.className = 'slot-hero-img'; botImg.alt = ROB_BOT_NAME;
-      resolveRobBotAvatar((botSrc) => { botImg.src = botSrc; });
-      let botLastTap = 0;
-      botSlot.addEventListener('click', (e) => {
-        if (totalDragDist > 8) return; e.stopPropagation(); closeSideDrawer(); closePoseDropdown();
-        chatTargetIsBot = true; updateChatTargetLabel();
-        const now = Date.now(); if (now - botLastTap < 320) triggerSlotJump(botSlot); botLastTap = now;
-      });
-      botSlot.appendChild(botShadow); botSlot.appendChild(botImg); planetHeroesLineup.appendChild(botSlot);
-
-      const total = roomParticipants.length;
-      roomParticipants.forEach((charItem, idx) => {
-        const isSelfSlot = charItem.name === selectedCharacter.name && idx === 0;
-        const slot = document.createElement('div');
-        slot.className = isSelfSlot ? 'planet-hero-slot user-hero-slot' : 'planet-hero-slot other-user-slot';
-        slot.dataset.charName = charItem.name; slot.style.setProperty('--char-scale', scaleVal);
-        const initialPct = total === 1 ? slotCenterPct : 52 + (idx / Math.max(1, total - 1)) * 28;
-        if (isSelfSlot) slotCenterPct = initialPct;
-        slot.style.left = `${initialPct}%`;
-        const shadow = document.createElement('div'); shadow.className = 'ground-shadow';
-        const img = document.createElement('img'); img.className = 'slot-hero-img'; img.alt = charItem.name;
-        loadCleanCharacterSrc(isSelfSlot ? activeAvatarSrc : charItem.avatar, (cleanSrc) => { img.src = cleanSrc; });
-        let lastTap = 0, tapTimer = null;
-        slot.addEventListener('click', (e) => {
-          if (totalDragDist > 8) return; e.stopPropagation(); closeSideDrawer();
-          chatTargetIsBot = false; updateChatTargetLabel();
-          const now = Date.now(), isDoubleTap = (now - lastTap) < 320; lastTap = now;
-          if (isDoubleTap) { clearTimeout(tapTimer); closePoseDropdown(); triggerSlotJump(slot); }
-          else if (charItem.variants && charItem.variants.length > 0) { clearTimeout(tapTimer); tapTimer = setTimeout(() => openPoseDropdownForSlot(charItem), 120); }
-        });
-        slot.appendChild(shadow); slot.appendChild(img); planetHeroesLineup.appendChild(slot);
-      });
-
-      renderActivePetSlot(); applyCharacterDepthOrder(); applyCharacterScaleToSlots();
-    }
-
-    function openPoseDropdownForSlot(character) {
-      poseDropdown.innerHTML = '';
-      character.variants.forEach((variant) => {
-        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pose-option-btn';
-        const thumb = document.createElement('img'); thumb.className = 'pose-thumb'; thumb.alt = variant.label;
-        loadCleanCharacterSrc(variant.img, (cleanSrc) => { thumb.src = cleanSrc; });
-        const label = document.createElement('span'); label.textContent = variant.label;
-        btn.appendChild(thumb); btn.appendChild(label);
-        const selectThisPose = (ev) => { ev.preventDefault(); ev.stopPropagation(); applyVariantImageToRoom(variant.img); closePoseDropdown(); };
-        btn.addEventListener('touchend', selectThisPose, { passive: false }); btn.addEventListener('click', selectThisPose);
-        poseDropdown.appendChild(btn);
-      });
-      poseDropdown.classList.add('open');
-    }
-
-    function closePoseDropdown() {
-      poseDropdown.classList.remove('open');
-      const petDrop = document.getElementById('pet-remove-dropdown');
-      if (petDrop) petDrop.classList.remove('open');
-    }
-
-    let lastScreenDoubleTap = 0;
-    function handleScreenDoubleTap(clientX) {
-      const now = Date.now();
-      if (now - lastScreenDoubleTap < 340) {
-        closePoseDropdown();
-        const worldRect = planetWorld.getBoundingClientRect();
-        leapSlotToWorldPercent(planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot'), ((clientX - worldRect.left) / worldRect.width) * 100);
-        lastScreenDoubleTap = 0;
-      } else lastScreenDoubleTap = now;
-    }
-
-    function startPan(clientX) { if (returnAnimFrame) cancelAnimationFrame(returnAnimFrame); isDraggingWorld = true; dragStartX = clientX; dragStartPan = worldPanX; totalDragDist = 0; }
-    function movePan(clientX) { if (!isDraggingWorld) return; const dx = clientX - dragStartX; totalDragDist = Math.max(totalDragDist, Math.abs(dx)); worldPanX = dragStartPan + dx; clampWorldPan(); }
-    function endPan(clientX) {
-      if (!isDraggingWorld) return; isDraggingWorld = false;
-      if (totalDragDist > 16) { userInFrontOfOther = !userInFrontOfOther; applyCharacterDepthOrder(); if (isSoloInRoom()) smoothReturnToSoloCharacter(); }
-      else if (totalDragDist <= 8 && typeof clientX === 'number') handleScreenDoubleTap(clientX);
-      else if (isSoloInRoom()) smoothReturnToSoloCharacter();
-    }
-
-    planetStage.addEventListener('touchstart', (e) => {
-      if (e.target.closest('.chat-input-bar,.planet-top-bar,#pose-dropdown,#pet-remove-dropdown,#side-drawer')) return;
-      closePoseDropdown(); closeSideDrawer();
-      if (e.touches && e.touches[0]) startPan(e.touches[0].clientX);
-    }, { passive: true });
-    planetStage.addEventListener('touchmove', (e) => { if (e.touches && e.touches[0]) movePan(e.touches[0].clientX); }, { passive: true });
-    planetStage.addEventListener('touchend', (e) => {
-      if (e.target.closest('#pose-dropdown,#pet-remove-dropdown')) return;
-      endPan(e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : undefined);
-    });
-    planetStage.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.chat-input-bar,.planet-top-bar,#pose-dropdown,#pet-remove-dropdown,#side-drawer')) return;
-      closePoseDropdown(); closeSideDrawer(); startPan(e.clientX);
-    });
-    window.addEventListener('mousemove', (e) => movePan(e.clientX));
-    window.addEventListener('mouseup', (e) => endPan(e.clientX));
-
-    function normalizeQuestionKey(str) { return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
-
-    function findRobBotAnswer(questionText) {
-      const norm = normalizeQuestionKey(questionText);
-      const matchers = [
-        { idx: 0, keys: ['what is hero verse', 'hero verse'] },
-        { idx: 1, keys: ['how to use send private messages', 'send private messages', 'private messages'] },
-        { idx: 2, keys: ['how can i move my character', 'move my character', 'move character'] },
-        { idx: 3, keys: ['how to change hero or character', 'change hero', 'change character'] },
-        { idx: 4, keys: ['how to visit my profile', 'visit my profile', 'my profile', 'profile'] },
-        { idx: 5, keys: ['how to get a pet', 'get a pet', 'pet'] },
-        { idx: 6, keys: ['what is auras', 'auras', 'aura'] },
-        { idx: 7, keys: ['what s are in the shop', 'whats are in the shop', 'what is in the shop', 'in the shop', 'shop'] }
-      ];
-      for (const m of matchers) { if (m.keys.some(k => norm.includes(k))) return robBotQA[m.idx]; }
-      return null;
-    }
-
-    function clearExistingAutoBotBubble() {
-      if (autoBotHideTimer) { clearTimeout(autoBotHideTimer); autoBotHideTimer = null; }
-      document.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
-    }
-
-    function showSingleTimedBotQABubble(questionStr, answerStr, isAutoCycle = false) {
-      const chatBox = document.getElementById('chat-messages');
-      clearExistingAutoBotBubble();
-      const row = document.createElement('div'); row.className = isAutoCycle ? 'msg-row bot-msg auto-bot-msg' : 'msg-row bot-msg';
-      const img = document.createElement('img'); img.className = 'msg-mini-avatar'; img.alt = ROB_BOT_NAME;
-      resolveRobBotAvatar((botSrc) => { img.src = botSrc; });
-      const bubble = document.createElement('div'); bubble.className = 'msg-bubble';
-      const qSpan = document.createElement('span'); qSpan.className = 'bot-qa-q'; qSpan.textContent = `Q: ${questionStr}`;
-      const aSpan = document.createElement('span'); aSpan.className = 'bot-qa-a'; aSpan.textContent = `A: ${answerStr}`;
-      bubble.appendChild(qSpan); bubble.appendChild(aSpan); row.appendChild(img); row.appendChild(bubble);
-      chatBox.appendChild(row);
-      triggerSlotJump(planetHeroesLineup.querySelector('.rob-bot-slot'));
-      autoBotHideTimer = setTimeout(() => { row.classList.add('fading-out'); setTimeout(() => { if (row.parentNode) row.remove(); }, 250); }, 5500);
-    }
-
-    function startAutoRobBotLoop() {
-      if (autoBotCycleTimer) clearInterval(autoBotCycleTimer);
-      const pushNextQA = () => {
-        const pair = robBotQA[autoBotIndex % robBotQA.length];
-        showSingleTimedBotQABubble(pair.q, pair.a, true);
-        autoBotIndex = (autoBotIndex + 1) % robBotQA.length;
-      };
-      pushNextQA();
-      autoBotCycleTimer = setInterval(pushNextQA, 6000);
-    }
-
-    function confirmCharacterSelection() {
-      selectedCharacter = characters[currentCharIndex];
-      activeAvatarSrc = selectedCharacter.avatar;
-      roomParticipants = [{ ...selectedCharacter, isSelf: true }];
-      slotCenterPct = 52; userInFrontOfOther = true; chatTargetIsBot = true;
-      updateChatTargetLabel();
-      loadCleanCharacterSrc(selectedCharacter.avatar, (cleanSrc) => {
-        activeAvatarSrc = cleanSrc; buildPlanetHeroesLineup();
-        document.getElementById('chat-messages').innerHTML = '';
-        startAutoRobBotLoop();
-      });
-      buildPlanetHeroesLineup();
-      openScreen('chat-window-page');
-      setTimeout(() => centerOnSlotPercent(slotCenterPct), 40);
-    }
-
-    function appendHeroMessage(text) {
-      const chatBox = document.getElementById('chat-messages');
-      clearExistingAutoBotBubble();
-      const row = document.createElement('div'); row.className = 'msg-row hero-msg';
-      const img = document.createElement('img'); img.className = 'msg-mini-avatar'; img.src = activeAvatarSrc; img.alt = selectedCharacter.name;
-      const bubble = document.createElement('div'); bubble.className = 'msg-bubble'; bubble.textContent = text;
-      row.appendChild(img); row.appendChild(bubble); chatBox.appendChild(row);
-      autoBotHideTimer = setTimeout(() => { row.classList.add('fading-out'); setTimeout(() => { if (row.parentNode) row.remove(); }, 250); }, 5500);
-    }
-
-    function sendMessage(e) {
-      e.preventDefault();
-      const text = chatInputEl.value.trim();
-      if (!text) return;
-      chatInputEl.value = '';
-      if (chatTargetIsBot) {
-        const matched = findRobBotAnswer(text);
-        showSingleTimedBotQABubble(
-          text,
-          matched ? matched.a : 'Please ask about Hero Verse features like What is Hero Verse ?, How to use send private messages ?, How can I move my Character?, How to change Hero or character?, How to visit my profile ?, How to get a pet?, What is Auras?, or What\'s are in the Shop?. Thanks for your cooperation',
-          false
-        );
+  function startOtpTimer(seconds) {
+    const section = document.getElementById('otp-section');
+    const note = document.getElementById('otp-timer-note');
+    section.style.display = 'flex';
+    if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+    let left = seconds;
+    note.textContent = `Time left: ${left}s`;
+    otpCountdownInterval = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(otpCountdownInterval);
+        section.style.display = 'none';
+        setRegNote('60s expired. Register Account dobara dabayein.', 'err');
       } else {
-        triggerSlotJump(document.querySelector('.planet-hero-slot.user-hero-slot'));
-        appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
+        note.textContent = `Time left: ${left}s`;
       }
-      startAutoRobBotLoop();
-      lockStationaryLayout();
+    }, 1000);
+  }
+
+  function renderRecoveryBox() {
+    const disp = document.getElementById('reg-recovery-display');
+    const btn = document.getElementById('reg-recovery-toggle');
+    if (!pendingReg.recoveryCode) { disp.textContent = '------'; btn.textContent = '□'; return; }
+    disp.textContent = pendingReg.revealed ? pendingReg.recoveryCode : '******';
+    btn.textContent = pendingReg.revealed ? '■' : '□';
+  }
+
+  function toggleRecoveryVisibility() {
+    if (!pendingReg.recoveryCode) return;
+    pendingReg.revealed = !pendingReg.revealed;
+    renderRecoveryBox();
+  }
+
+  async function verifyOtpAndGenerateRecovery() {
+    const otp = document.getElementById('reg-otp-input').value.trim();
+    if (!/^\d{4,6}$/.test(otp)) { setRegNote('Valid OTP code dalein.', 'err'); return; }
+
+    if (!API_AUTH_BASE.includes('YOUR-PROJECT')) {
+      const res = await fetch(`${API_AUTH_BASE}/verify-register-otp`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: pendingReg.username, email: pendingReg.email, otp })
+      });
+      const data = await res.json();
+      if (!res.ok) { setRegNote(data.error || 'OTP invalid.', 'err'); return; }
+      pendingReg.recoveryCode = data.recovery_code;
+    } else {
+      // Local preview code (replace with server-generated code for production)
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      pendingReg.recoveryCode = code;
     }
 
-    renderCharacterCarousel();
-    renderWalletBalanceUI();
+    clearInterval(otpCountdownInterval);
+    document.getElementById('otp-section').style.display = 'none';
+    pendingReg.revealed = false;
+    renderRecoveryBox();
+    setRegNote(`Registered (${pendingReg.email}). Use square button to view recovery code once.`, 'ok');
+  }
 
-    const splashCanvas = document.getElementById('space-canvas'), sCtx = splashCanvas.getContext('2d');
-    const loginCanvas = document.getElementById('login-canvas'), lCtx = loginCanvas.getContext('2d');
-    const planetCanvas = document.getElementById('planet-canvas'), pCtx = planetCanvas.getContext('2d');
-    let width, height, lWidth, lHeight, pWidth, pHeight;
+  async function loginWithUsernameAndRecovery() {
+    const username = document.getElementById('login-username').value.trim();
+    const recoveryCode = document.getElementById('login-recovery').value.trim().toUpperCase();
+    const note = document.getElementById('login-status-note');
 
-    function resize() {
-      lockStationaryLayout();
-      if (isKeyboardOpen) return;
-      width = splashCanvas.width = container.clientWidth || window.innerWidth;
-      height = splashCanvas.height = initialViewportHeight;
-      lWidth = loginCanvas.width = loginStage.clientWidth || width;
-      lHeight = loginCanvas.height = loginStage.clientHeight || height;
-      pWidth = planetCanvas.width = planetWorld.clientWidth || (width * 3.2);
-      pHeight = planetCanvas.height = planetWorld.clientHeight || height;
-      clampWorldPan();
-    }
-    window.addEventListener('resize', resize);
-    resize();
+    if (!username || !recoveryCode) { note.textContent = 'Username aur Recovery code dono dalein.'; note.className = 'status-note err'; return; }
 
-    function drawStar(ctx, cx, cy, outerR, innerR, alpha, color = '#fff0b4', glow = '#ffd700') {
-      let rot = Math.PI / 2 * 3; const step = Math.PI / 4;
-      ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy - outerR);
-      for (let i = 0; i < 4; i++) {
-        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR); rot += step;
-        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR); rot += step;
-      }
-      ctx.closePath(); ctx.fillStyle = color; ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.shadowBlur = 9; ctx.shadowColor = glow; ctx.fill(); ctx.restore();
+    if (!API_AUTH_BASE.includes('YOUR-PROJECT')) {
+      const res = await fetch(`${API_AUTH_BASE}/login-recovery`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, recovery_code: recoveryCode })
+      });
+      const data = await res.json();
+      if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; }
+      activeSession = data;
+    } else if (pendingReg.username === username && pendingReg.recoveryCode === recoveryCode) {
+      activeSession = { username, email: pendingReg.email };
+    } else {
+      note.textContent = 'Invalid Username or Recovery code.'; note.className = 'status-note err';
+      return;
     }
 
-    const splashStars = Array.from({ length: 48 }, () => ({ x: Math.random() * width, y: Math.random() * (height * 0.85), size: Math.random() * 2.4 + 1, alpha: Math.random(), speed: Math.random() * 0.03 + 0.012 }));
-    const loginSkyStars = Array.from({ length: 24 }, () => ({ rx: Math.random(), ry: Math.random() * 0.45, size: Math.random() * 1.9 + 0.8, alpha: Math.random(), speed: Math.random() * 0.032 + 0.01 }));
-    const planetSkyStars = Array.from({ length: 56 }, () => ({ rx: Math.random(), ry: Math.random() * 0.72, size: Math.random() * 2.1 + 0.8, alpha: Math.random(), speed: Math.random() * 0.032 + 0.012 }));
-    const logoSparkles = [
-      { rx: 0.28, ry: 0.19, size: 3.1, alpha: 0.2, speed: 0.032 }, { rx: 0.48, ry: 0.17, size: 2.8, alpha: 0.7, speed: 0.028 },
-      { rx: 0.69, ry: 0.19, size: 3.0, alpha: 0.1, speed: 0.036 }, { rx: 0.24, ry: 0.26, size: 2.7, alpha: 0.5, speed: 0.025 },
-      { rx: 0.44, ry: 0.28, size: 3.2, alpha: 0.9, speed: 0.030 }, { rx: 0.64, ry: 0.26, size: 2.8, alpha: 0.3, speed: 0.034 },
-      { rx: 0.76, ry: 0.28, size: 2.6, alpha: 0.6, speed: 0.027 }, { rx: 0.34, ry: 0.33, size: 2.5, alpha: 0.4, speed: 0.035 },
-      { rx: 0.58, ry: 0.33, size: 2.7, alpha: 0.8, speed: 0.029 }
-    ];
+    document.getElementById('session-user-pill').textContent = `${activeSession.username} (${activeSession.email})`;
+    openScreen('chat-window-page');
+  }
 
-    const shootingStars = [], chatShootingStars = [];
-    setInterval(() => {
-      const fromLeft = Math.random() > 0.5;
-      shootingStars.push({ x: fromLeft ? -20 : width + 20, y: Math.random() * (height * 0.55), vx: fromLeft ? (Math.random() * 6 + 5) : -(Math.random() * 6 + 5), vy: Math.random() * 3 + 1.5, alpha: 1 });
-    }, 1400);
-    setInterval(() => {
-      const fromLeft = Math.random() > 0.5;
-      chatShootingStars.push({ x: fromLeft ? -25 : pWidth + 25, y: Math.random() * (pHeight * 0.55), vx: fromLeft ? (Math.random() * 7 + 5) : -(Math.random() * 7 + 5), vy: (Math.random() - 0.35) * 3.2, alpha: 1 });
-    }, 1300);
-
-    function animate() {
-      sCtx.clearRect(0, 0, width, height);
-      splashStars.forEach(s => { s.alpha += s.speed; if (s.alpha >= 1 || s.alpha <= 0.1) s.speed = -s.speed; drawStar(sCtx, s.x, s.y, s.size * 2.2, s.size * 0.6, s.alpha); });
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const st = shootingStars[i]; st.x += st.vx; st.y += st.vy; st.alpha -= 0.012;
-        if (st.alpha <= 0) { shootingStars.splice(i, 1); continue; }
-        const grad = sCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
-        grad.addColorStop(0, `rgba(255, 220, 120, ${st.alpha})`); grad.addColorStop(0.5, `rgba(255, 110, 40, ${st.alpha * 0.6})`); grad.addColorStop(1, 'rgba(255, 110, 40, 0)');
-        sCtx.beginPath(); sCtx.strokeStyle = grad; sCtx.lineWidth = 3; sCtx.lineCap = 'round'; sCtx.moveTo(st.x, st.y); sCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8); sCtx.stroke();
-      }
-      lCtx.clearRect(0, 0, lWidth, lHeight);
-      loginSkyStars.forEach(s => { s.alpha += s.speed; if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed; drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2, s.size * 0.55, s.alpha, '#e0f7ff', '#7dff9b'); });
-      logoSparkles.forEach(s => { s.alpha += s.speed; if (s.alpha >= 1 || s.alpha <= 0.05) s.speed = -s.speed; drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff'); });
-      pCtx.clearRect(0, 0, pWidth, pHeight);
-      planetSkyStars.forEach(s => { s.alpha += s.speed; if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed; drawStar(pCtx, s.rx * pWidth, s.ry * pHeight, s.size * 2.2, s.size * 0.55, s.alpha, '#fff7cc', '#7dd3fc'); });
-      for (let i = chatShootingStars.length - 1; i >= 0; i--) {
-        const st = chatShootingStars[i]; st.x += st.vx; st.y += st.vy; st.alpha -= 0.012;
-        if (st.alpha <= 0) { chatShootingStars.splice(i, 1); continue; }
-        const grad = pCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
-        grad.addColorStop(0, `rgba(255, 240, 170, ${st.alpha})`); grad.addColorStop(0.5, `rgba(56, 189, 248, ${st.alpha * 0.65})`); grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        pCtx.beginPath(); pCtx.strokeStyle = grad; pCtx.lineWidth = 3; pCtx.lineCap = 'round'; pCtx.moveTo(st.x, st.y); pCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8); pCtx.stroke();
-      }
-      requestAnimationFrame(animate);
-    }
-    animate();
-  </script>
+  renderCharacterCarousel();
+</script>
 </body>
 </html>
