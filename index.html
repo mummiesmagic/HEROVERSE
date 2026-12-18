@@ -962,7 +962,7 @@
 
     .back-btn:active { transform: scale(0.95); }
 
-    /* Wallet & Top-Up Modals */
+    /* Wallet, Top-Up & Search Modals */
     .wallet-modal-backdrop {
       display: none;
       position: fixed;
@@ -1115,7 +1115,7 @@
       </div>
     </div>
 
-    <!-- Screen 4: Chatroom with Rob_Bot.png + 3-Line Side Drawer + Pets + Wallet -->
+    <!-- Screen 4: Chatroom with Rob_Bot.png + 3-Line Side Drawer + Pets + Search + Wallet -->
     <div id="chat-window-page" class="screen">
       <div id="planet-stage">
         <div class="planet-top-bar">
@@ -1145,6 +1145,10 @@
           <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Friends')">
             <span>Friends</span>
             <span>›</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()">
+            <span>Search</span>
+            <span>🔍</span>
           </button>
 
           <!-- Pets Option with Available Pets -->
@@ -1304,6 +1308,27 @@
         <div style="margin-top:12px;font-size:11px;color:#94a3b8;text-align:center;">
           Razorpay checkout connects once your backend API URL &amp; Key ID are set.
         </div>
+      </div>
+    </div>
+
+    <!-- SEARCH USERS MODAL -->
+    <div id="search-users-modal" class="wallet-modal-backdrop" onclick="closeSearchUsersModal()">
+      <div class="wallet-modal-card" onclick="event.stopPropagation()">
+        <div class="wallet-modal-header">
+          <strong class="wallet-modal-title">SEARCH USERS</strong>
+          <button type="button" class="wallet-close-btn" onclick="closeSearchUsersModal()">✕</button>
+        </div>
+
+        <input
+          id="user-search-input"
+          type="text"
+          placeholder="Search username (e.g. Johny, Angel, Jack)..."
+          oninput="filterSearchUsers(this.value)"
+          autocomplete="off"
+          style="width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(30,41,59,0.95);color:#ffffff;font-size:13.5px;outline:none;margin-bottom:12px;"
+        />
+
+        <div id="search-results-list" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
       </div>
     </div>
 
@@ -1488,7 +1513,7 @@
     function exitToLoginScreen() { closeSideDrawer(); openScreen('login-screen'); }
 
     // ==============================================
-    // GB WALLET & TOP UP ACCOUNT (UI + RAZORPAY)
+    // GB WALLET, TOP UP ACCOUNT & SEARCH USERS
     // ==============================================
     const GB_PACKS = [
       { inr: 30, coins: 1 }, { inr: 60, coins: 2 }, { inr: 100, coins: 3 },
@@ -1535,6 +1560,58 @@
     function closeWalletModals() {
       document.getElementById('gb-wallet-modal').classList.remove('open');
       document.getElementById('topup-modal').classList.remove('open');
+    }
+
+    function openSearchUsersModal() {
+      closeSideDrawer();
+      const input = document.getElementById('user-search-input');
+      if (input) input.value = '';
+      filterSearchUsers('');
+      document.getElementById('search-users-modal').classList.add('open');
+      setTimeout(() => { if (input) input.focus(); }, 100);
+    }
+
+    function closeSearchUsersModal() {
+      document.getElementById('search-users-modal').classList.remove('open');
+    }
+
+    function filterSearchUsers(query) {
+      const listEl = document.getElementById('search-results-list');
+      const q = String(query || '').trim().toLowerCase();
+      const allUsers = [
+        ...characters.map(c => ({ name: c.name, avatar: c.avatar, role: 'Hero' })),
+        { name: ROB_BOT_NAME, avatar: ROB_BOT_FILE, role: 'Guide Bot' }
+      ];
+      const matches = q ? allUsers.filter(u => u.name.toLowerCase().includes(q)) : allUsers;
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:12px;">No user found for "${query}"</div>`;
+        return;
+      }
+
+      listEl.innerHTML = matches.map(u => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(30,41,59,0.88);border:1px solid rgba(148,163,184,0.25);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img src="${u.avatar}" alt="${u.name}" style="width:32px;height:32px;border-radius:50%;object-fit:contain;background:#0f172a;border:1px solid #fde047;" onerror="this.style.display='none'" />
+            <div>
+              <div style="color:#f8fafc;font-size:13px;font-weight:700;">${u.name}</div>
+              <div style="color:#94a3b8;font-size:10.5px;">${u.role}</div>
+            </div>
+          </div>
+          <button type="button" onclick="sendPrivateMsgFromSearch('${u.name}')" style="padding:6px 10px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">
+            Send Private message
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function sendPrivateMsgFromSearch(username) {
+      closeSearchUsersModal();
+      if (username === ROB_BOT_NAME) {
+        chatTargetIsBot = true;
+        updateChatTargetLabel();
+      }
+      alert(`Private message chat with ${username} will open here once Supabase messaging is linked.`);
     }
 
     async function startRazorpayTopUp(packInr, coins) {
