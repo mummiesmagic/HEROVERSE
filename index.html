@@ -76,14 +76,14 @@
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
 
-    #chat-messages { position: relative; z-index: 14; padding: 4px 12px; display: flex; flex-direction: column; gap: 6px; }
+    #chat-messages { position: relative; z-index: 14; padding: 4px 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
     .msg-row { display: flex; align-items: flex-end; gap: 7px; max-width: 92%; align-self: flex-start; }
     .msg-mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #0f172a; border: 1px solid #38bdf8; flex-shrink: 0; }
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; transition: opacity 0.25s ease; }
     .msg-row.fading-out .msg-bubble { opacity: 0; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
 
-    #planet-world { position: absolute; top: 0; bottom: 46px; left: -65%; width: 320%; z-index: 1; }
+    #planet-world { position: absolute; top: 0; bottom: 46px; left: -65%; width: 320%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; }
     #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
     .planet-hero-slot { position: absolute; bottom: 0; width: 128px; height: 152px; transform: translateX(-50%); pointer-events: auto; }
@@ -152,33 +152,19 @@
           <button class="drawer-close-btn" type="button" onclick="closeSideDrawer()">✕</button>
         </div>
 
-        <button class="drawer-item-btn" type="button" onclick="toggleRegisterDropdown()">
-          <span>Register Account</span>
-          <span>▾</span>
+        <button class="drawer-item-btn" type="button" onclick="closeSideDrawer(); openLoginModal();">
+          <span>Profile</span>
+          <span>›</span>
         </button>
 
-        <div id="register-dropdown" class="drawer-dropdown">
-          <input id="reg-username" class="hv-input" type="text" placeholder="Username (unique)" autocomplete="off" />
-
-          <div class="recovery-row">
-            <div id="reg-recovery-display" class="recovery-box">------</div>
-            <button id="reg-recovery-toggle" class="square-toggle-btn" type="button" title="Show/Hide Recovery Code" onclick="toggleRecoveryVisibility()">□</button>
-          </div>
-
-          <button id="reg-start-btn" class="hv-btn blue" type="button" onclick="beginGmailOtpRegistration()">Register Account</button>
-
-          <div id="otp-section" style="display:none;flex-direction:column;gap:6px;">
-            <input id="reg-otp-input" class="hv-input" type="text" maxlength="6" placeholder="Put OTP code (60s)" autocomplete="off" />
-            <button class="hv-btn" type="button" onclick="verifyOtpAndGenerateRecovery()">Verify OTP</button>
-            <div id="otp-timer-note" class="status-note"></div>
-          </div>
-
-          <div id="reg-status-note" class="status-note">Username must be unique. OTP unlocks 6-char recovery code.</div>
-        </div>
+        <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()">
+          <span>Private Messages</span>
+          <span>💬</span>
+        </button>
 
         <button class="drawer-item-btn" type="button" onclick="openSearchUsersModal()">
-          <span>Search</span>
-          <span>🔍</span>
+          <span>Friends</span>
+          <span>👥</span>
         </button>
 
         <button class="drawer-item-btn" type="button" onclick="togglePetsDrawer()">
@@ -195,6 +181,11 @@
         </div>
 
         <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()">
+          <span>Shop</span>
+          <span>🛒</span>
+        </button>
+
+        <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()">
           <span>GB WALLET</span>
           <span style="display:inline-flex;align-items:center;gap:5px;color:#fde047;font-weight:800;">
             <img src="GB.png" alt="GB" style="width:18px;height:18px;object-fit:contain;" onerror="this.style.display='none'" />
@@ -203,13 +194,48 @@
         </button>
 
         <button class="drawer-item-btn" type="button" onclick="openTopUpModal()">
-          <span>TOP UP ACCOUNT</span>
+          <span>Top up account</span>
           <span style="color:#4ade80;font-weight:800;">₹</span>
         </button>
 
-        <button class="drawer-item-btn" type="button" onclick="openLoginModal()">
-          <span>Login</span>
-          <span>›</span>
+        <button class="drawer-item-btn" type="button" onclick="toggleSettingsDrawer()">
+          <span>Settings</span>
+          <span>▾</span>
+        </button>
+        <div id="drawer-settings-panel" class="drawer-dropdown">
+          <button class="drawer-item-btn" type="button" onclick="toggleRegisterDropdown()">
+            <span>Register Account</span>
+            <span>▾</span>
+          </button>
+
+          <div id="register-dropdown" class="drawer-dropdown">
+            <input id="reg-username" class="hv-input" type="text" placeholder="Username (unique)" autocomplete="off" />
+
+            <div class="recovery-row">
+              <div id="reg-recovery-display" class="recovery-box">------</div>
+              <button id="reg-recovery-toggle" class="square-toggle-btn" type="button" title="Show/Hide Recovery Code" onclick="toggleRecoveryVisibility()">□</button>
+            </div>
+
+            <button id="reg-start-btn" class="hv-btn blue" type="button" onclick="beginGmailOtpRegistration()">Register Account</button>
+
+            <div id="otp-section" style="display:none;flex-direction:column;gap:6px;">
+              <input id="reg-otp-input" class="hv-input" type="text" maxlength="6" placeholder="Put OTP code (60s)" autocomplete="off" />
+              <button class="hv-btn" type="button" onclick="verifyOtpAndGenerateRecovery()">Verify OTP</button>
+              <div id="otp-timer-note" class="status-note"></div>
+            </div>
+
+            <div id="reg-status-note" class="status-note">Username must be unique. OTP unlocks 6-char recovery code.</div>
+          </div>
+
+          <label style="font-size:11.5px;color:#bae6fd;">
+            Planet size: <span id="planet-size-label">100%</span>
+          </label>
+          <input id="planet-size-slider" type="range" min="80" max="140" step="5" value="100" oninput="setPlanetWorldSize(this.value)" />
+        </div>
+
+        <button class="drawer-item-btn" type="button" onclick="closeSideDrawer(); openScreen('login-screen');">
+          <span>Exit</span>
+          <span>⎋</span>
         </button>
       </aside>
 
@@ -256,7 +282,7 @@
     </div>
   </div>
 
-  <!-- SEARCH USERS MODAL (BLANK UNTIL TYPED) -->
+  <!-- SEARCH USERS MODAL -->
   <div id="search-users-modal" class="modal-backdrop" onclick="closeSearchUsersModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="drawer-header">
@@ -320,7 +346,6 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
   const API_AUTH_BASE = 'https://jgfxjlbphbpbyedinxrb.supabase.co/functions/v1';
-  
   const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
 
   const characters = [
@@ -357,6 +382,27 @@
   let otpCountdownInterval = null, activeSession = null;
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
 
+  let planetPanX = 0, planetPanY = 0, planetScale = 1;
+
+  function applyPlanetTransform() {
+    const world = document.getElementById('planet-world');
+    if (world) {
+      world.style.transform = `translate3d(${planetPanX}px, ${planetPanY}px, 0) scale(${planetScale})`;
+    }
+  }
+
+  function toggleSettingsDrawer() {
+    document.getElementById('drawer-settings-panel')?.classList.toggle('open');
+  }
+
+  function setPlanetWorldSize(pct) {
+    const val = Number(pct) || 100;
+    planetScale = val / 100;
+    const lbl = document.getElementById('planet-size-label');
+    if (lbl) lbl.textContent = `${val}%`;
+    applyPlanetTransform();
+  }
+
   function syncViewportLock() {
     const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     if (h) document.documentElement.style.setProperty('--locked-vh', `${Math.round(h)}px`);
@@ -375,7 +421,7 @@
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
   function toggleRegisterDropdown() { document.getElementById('register-dropdown').classList.toggle('open'); }
   function togglePetsDrawer() { document.getElementById('drawer-pets-panel').classList.toggle('open'); }
-  function openRegisterModal() { openScreen('chat-window-page'); openSideDrawer(); document.getElementById('register-dropdown').classList.add('open'); }
+  function openRegisterModal() { openScreen('chat-window-page'); openSideDrawer(); document.getElementById('drawer-settings-panel').classList.add('open'); document.getElementById('register-dropdown').classList.add('open'); }
   function openLoginModal() { openScreen('login-form-page'); }
 
   function renderCharacterCarousel() {
@@ -385,7 +431,6 @@
   }
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
   function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
-
   function selectPetForRoom(src) { activePetSrc = src; renderLineup(); closeSideDrawer(); }
   function confirmCharacterSelection() { renderLineup(); openScreen('chat-window-page'); startBotCycle(); }
 
@@ -401,7 +446,7 @@
   function showSingleBotQA(pair) {
     const box = document.getElementById('chat-messages');
     if (botHideTimer) clearTimeout(botHideTimer);
-    box.innerHTML = `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${pair.q}</span><span>A: ${pair.a}</span></div></div>`;
+    box.innerHTML = `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${pair.q}</span>A: ${pair.a}</div></div>`;
     botHideTimer = setTimeout(() => {
       const row = box.querySelector('.msg-row');
       if (row) { row.classList.add('fading-out'); setTimeout(() => { box.innerHTML = ''; }, 250); }
@@ -467,9 +512,9 @@
       });
       const data = await res.json();
       if (!res.ok) { setRegNote(data.error || 'Registration failed.', 'err'); return; }
+      startOtpTimer(60);
+      setRegNote(`OTP sent to ${email}. Enter within 60s.`, 'ok');
     }
-    startOtpTimer(60);
-    setRegNote(`OTP sent to ${email}. Enter within 60s.`, 'ok');
   }
 
   function startOtpTimer(seconds) {
@@ -481,7 +526,7 @@
     note.textContent = `Time left: ${left}s`;
     otpCountdownInterval = setInterval(() => {
       left -= 1;
-      if (left <= 0) { clearInterval(otpCountdownInterval); section.style.display = 'none'; setRegNote('60s expired. Register Account dobara dabayein.', 'err'); }
+      if (left <= 0) { clearInterval(otpCountdownInterval); section.style.display = 'none'; setRegNote('60s expired. Request OTP again.', 'err'); }
       else note.textContent = `Time left: ${left}s`;
     }, 1000);
   }
@@ -493,7 +538,6 @@
     disp.textContent = pendingReg.revealed ? pendingReg.recoveryCode : '******';
     btn.textContent = pendingReg.revealed ? '■' : '□';
   }
-
   function toggleRecoveryVisibility() { if (!pendingReg.recoveryCode) return; pendingReg.revealed = !pendingReg.revealed; renderRecoveryBox(); }
 
   async function verifyOtpAndGenerateRecovery() {
@@ -550,7 +594,7 @@
     closeSideDrawer();
     const input = document.getElementById('user-search-input');
     input.value = '';
-    document.getElementById('search-results-list').innerHTML = `<div class="status-note" style="text-align:center;padding:14px;">Type a username to search.</div>`;
+    document.getElementById('search-results-list').innerHTML = `<div class="status-note" style="text-align:center;padding:12px;">Type a username to search.</div>`;
     document.getElementById('search-users-modal').classList.add('open');
     setTimeout(() => input.focus(), 80);
   }
@@ -562,11 +606,11 @@
     const list = document.getElementById('search-results-list');
     if (!query) { list.innerHTML = `<div class="status-note" style="text-align:center;padding:14px;">Type a username to search.</div>`; return; }
     const hits = characters.filter(c => c.name.toLowerCase().includes(query));
-    if (!hits.length) { list.innerHTML = `<div class="status-note err" style="text-align:center;padding:12px;">No user found.</div>`; return; }
+    if (!hits.length) { list.innerHTML = `<div class="status-note err" style="text-align:center;padding:14px;">No user found.</div>`; return; }
     list.innerHTML = hits.map(u => `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#1e293b;">
-        <button type="button" onclick="openUserProfile('${u.name}')" style="background:none;border:none;color:#fde047;font-weight:800;text-decoration:underline;cursor:pointer;">${u.name}</button>
-        <button type="button" onclick="closeSearchUsersModal();alert('Private Messages with ${u.name}')" style="padding:6px 10px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:11px;font-weight:700;cursor:pointer;">Send Private Messages</button>
+        <button type="button" onclick="openUserProfile('${u.name}')" style="background:none;border:none;color:#fde047;font-weight:700;cursor:pointer;">${u.name}</button>
+        <button type="button" onclick="closeSearchUsersModal();alert('Private Messages with ${u.name}')" style="padding:5px 9px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:11px;cursor:pointer;">PM</button>
       </div>
     `).join('');
   }
@@ -593,7 +637,7 @@
     closeSideDrawer();
     document.getElementById('gb-packs-grid').innerHTML = GB_PACKS.map(p => `
       <button type="button" class="gb-pack-btn" onclick="startRazorpayTopUp(${p.inr},${p.coins})">
-        <span style="display:inline-flex;align-items:center;gap:4px;color:#fde047;font-weight:800;"><img src="GB.png" alt="" style="width:16px;height:16px;" onerror="this.style.display='none'" />${p.coins} GB</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;color:#fde047;font-weight:800;"><img src="GB.png" alt="" style="width:16px;height:16px;object-fit:contain;" onerror="this.style.display='none'" />${p.coins}</span>
         <span style="font-size:12px;color:#4ade80;">₹${p.inr}</span>
       </button>
     `).join('');
@@ -603,7 +647,7 @@
 
   async function startRazorpayTopUp(packInr, coins) {
     if (RAZORPAY_KEY_ID.includes('REPLACE_ME') || !walletState.authToken) {
-      alert(`Selected: ${coins} GB (₹${packInr}). Set backend API URL, Razorpay Key ID, and auth token for live payments.`);
+      alert(`Selected: ${coins} GB (₹${packInr}). Set backend API URL, Razorpay Key ID, and auth token for live payment.`);
       return;
     }
     const orderRes = await fetch(`${API_AUTH_BASE}/create-razorpay-order`, {
@@ -621,10 +665,35 @@
           body: JSON.stringify(resp)
         });
         const vData = await vRes.json();
-        if (vData.ok) { walletState.balance = Number(vData.gb_balance ?? walletState.balance); renderWalletBalanceUI(); closeWalletModals(); }
+        if (vData.ok) { walletState.balance = Number(vData.gb_balance ?? walletState.balance); renderWalletBalanceUI(); }
       }
     }).open();
   }
+
+  (function initPlanetTouchPan() {
+    const stage = document.getElementById('planet-stage');
+    const world = document.getElementById('planet-world');
+    if (!stage || !world) return;
+
+    let dragging = false, startX = 0, startY = 0;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
+      dragging = true;
+      startX = e.clientX - planetPanX;
+      startY = e.clientY - planetPanY;
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      planetPanX = Math.max(-240, Math.min(240, e.clientX - startX));
+      planetPanY = Math.max(-70, Math.min(70, e.clientY - startY));
+      applyPlanetTransform();
+    });
+
+    stage.addEventListener('pointerup', () => { dragging = false; });
+    stage.addEventListener('pointercancel', () => { dragging = false; });
+  })();
 
   syncViewportLock();
   renderCharacterCarousel();
