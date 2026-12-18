@@ -2,22 +2,50 @@ name: Deploy Supabase Edge Functions
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/**"
+      - ".github/workflows/deploy-supabase-functions.yml"
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
-      - name: Set secrets & deploy
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+
+      - name: Link project and set secrets
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
           supabase link --project-ref "$SUPABASE_PROJECT_REF"
-          supabase secrets set RESEND_API_KEY="$RESEND_API_KEY" FROM_EMAIL="onboarding@resend.dev"
-          supabase functions deploy request-register-otp --no-verify-jwt
-          supabase functions deploy verify-register-otp --no-verify-jwt
-          supabase functions deploy login-recovery --no-verify-jwt
+          if [ -n "$RESEND_API_KEY" ]; then
+            supabase secrets set RESEND_API_KEY="$RESEND_API_KEY"
+          fi
+
+      - name: Deploy existing Edge Functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          shopt -s nullglob
+          deployed=0
+          for fn_dir in supabase/functions/*/; do
+            fn_name="$(basename "$fn_dir")"
+            if [ -f "${fn_dir}index.ts" ]; then
+              echo "Deploying function: $fn_name"
+              supabase functions deploy "$fn_name" --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+              deployed=1
+            fi
+          done
+
+          if [ "$deployed" -eq 0 ]; then
+            echo "No Edge Functions with index.ts found under supabase/functions/. Skipping deploy."
+          fi
