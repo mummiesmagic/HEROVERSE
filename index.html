@@ -337,13 +337,8 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
-    #prev-char-btn {
-      left: 7.5%;
-    }
-
-    #next-char-btn {
-      right: 7.5%;
-    }
+    #prev-char-btn { left: 7.5%; }
+    #next-char-btn { right: 7.5%; }
 
     .yellow-arrow-btn:active {
       transform: translateY(-50%) scale(0.9);
@@ -411,9 +406,7 @@
       cursor: grab;
     }
 
-    #planet-world:active {
-      cursor: grabbing;
-    }
+    #planet-world:active { cursor: grabbing; }
 
     #chat-bg-img {
       position: absolute;
@@ -476,9 +469,7 @@
       z-index: 60;
     }
 
-    #side-drawer-backdrop.open {
-      display: block;
-    }
+    #side-drawer-backdrop.open { display: block; }
 
     #side-drawer {
       position: absolute;
@@ -502,9 +493,7 @@
       touch-action: manipulation;
     }
 
-    #side-drawer.open {
-      left: 0;
-    }
+    #side-drawer.open { left: 0; }
 
     .drawer-header {
       display: flex;
@@ -571,9 +560,7 @@
     }
 
     #drawer-pets-panel.open,
-    #drawer-settings-panel.open {
-      display: flex;
-    }
+    #drawer-settings-panel.open { display: flex; }
 
     .pet-choice-btn {
       width: 100%;
@@ -637,9 +624,7 @@
       background: rgba(15, 23, 42, 0.92);
     }
 
-    #planet-size-submenu.open {
-      display: flex;
-    }
+    #planet-size-submenu.open { display: flex; }
 
     .size-option-btn {
       width: 100%;
@@ -677,9 +662,7 @@
       line-height: 1.4;
     }
 
-    #drawer-info-banner.open {
-      display: block;
-    }
+    #drawer-info-banner.open { display: block; }
 
     #chat-messages {
       position: relative;
@@ -702,9 +685,7 @@
     }
 
     .msg-row.hero-msg,
-    .msg-row.bot-msg {
-      align-self: flex-start;
-    }
+    .msg-row.bot-msg { align-self: flex-start; }
 
     .msg-row.user-msg {
       align-self: flex-end;
@@ -751,9 +732,7 @@
       transition: opacity 0.25s ease;
     }
 
-    .bot-msg.fading-out .msg-bubble {
-      opacity: 0;
-    }
+    .bot-msg.fading-out .msg-bubble { opacity: 0; }
 
     .bot-qa-q {
       display: block;
@@ -805,19 +784,10 @@
       pointer-events: auto;
     }
 
-    .planet-hero-slot.rob-bot-slot {
-      left: 43%;
-    }
+    .planet-hero-slot.rob-bot-slot { left: 43%; }
+    .planet-hero-slot.user-hero-slot { z-index: 16; }
+    .planet-hero-slot.other-user-slot { z-index: 10; }
 
-    .planet-hero-slot.user-hero-slot {
-      z-index: 16;
-    }
-
-    .planet-hero-slot.other-user-slot {
-      z-index: 10;
-    }
-
-    /* Flying pets (Superdog & Catmeow) on right side */
     .pet-hero-slot {
       --char-scale: 1;
       --pet-lift: 22px;
@@ -860,7 +830,6 @@
       pointer-events: none;
     }
 
-    /* Pet Remove Dropdown when tapping the pet */
     #pet-remove-dropdown {
       display: none;
       position: absolute;
@@ -878,9 +847,7 @@
       touch-action: manipulation;
     }
 
-    #pet-remove-dropdown.open {
-      display: flex;
-    }
+    #pet-remove-dropdown.open { display: flex; }
 
     .pet-remove-btn {
       width: 100%;
@@ -952,9 +919,7 @@
       touch-action: manipulation;
     }
 
-    #pose-dropdown.open {
-      display: flex;
-    }
+    #pose-dropdown.open { display: flex; }
 
     .pose-option-btn {
       width: 100%;
@@ -990,7 +955,6 @@
       pointer-events: none;
     }
 
-    /* Always pinned at bottom: 0px so chatbox never jumps up over characters */
     .chat-input-bar {
       position: absolute;
       bottom: 0px;
@@ -1018,9 +982,7 @@
       outline: none;
     }
 
-    #chat-input:focus {
-      border-color: #38bdf8;
-    }
+    #chat-input:focus { border-color: #38bdf8; }
 
     #send-btn {
       height: 34px;
@@ -1034,9 +996,7 @@
       cursor: pointer;
     }
 
-    #send-btn:active {
-      transform: scale(0.95);
-    }
+    #send-btn:active { transform: scale(0.95); }
 
     /* ======================================== */
     /* SCREEN 5: LOGIN FORM SECTION             */
@@ -1060,18 +1020,8 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
 
-    .sub-card h2 {
-      font-size: 24px;
-      margin-bottom: 10px;
-      letter-spacing: 0.5px;
-    }
-
-    .sub-card p {
-      font-size: 14px;
-      color: #cbd5e1;
-      line-height: 1.5;
-      margin-bottom: 22px;
-    }
+    .sub-card h2 { font-size: 24px; margin-bottom: 10px; letter-spacing: 0.5px; }
+    .sub-card p { font-size: 14px; color: #cbd5e1; line-height: 1.5; margin-bottom: 22px; }
 
     .back-btn {
       padding: 10px 24px;
@@ -1084,9 +1034,111 @@
       cursor: pointer;
     }
 
-    .back-btn:active {
-      transform: scale(0.95);
+    .back-btn:active { transform: scale(0.95); }
+
+    /* Wallet & Top-Up Modals */
+    .wallet-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(2, 6, 23, 0.85);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
+
+    .wallet-modal-backdrop.open { display: flex; }
+
+    .wallet-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #11183a 0%, #090d24 100%);
+      border: 1.5px solid #38bdf8;
+      border-radius: 18px;
+      padding: 16px;
+      color: #f8fafc;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .wallet-modal-card.gold-border { border-color: #fde047; }
+
+    .wallet-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .wallet-modal-title {
+      color: #fde047;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .wallet-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #f87171;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wallet-balance-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .wallet-coin-img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .wallet-cta-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .gb-packs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .gb-pack-btn {
+      padding: 10px 6px;
+      border-radius: 11px;
+      border: 1px solid #38bdf8;
+      background: rgba(30, 41, 59, 0.92);
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .gb-pack-btn:active { transform: scale(0.96); }
 
     @keyframes splashFadeIn {
       0% { opacity: 0; }
@@ -1104,14 +1156,8 @@
     }
 
     @keyframes chestLogoPulse {
-      0% {
-        opacity: 0.35;
-        transform: translate(-50%, -50%) scale(0.88);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1.18);
-      }
+      0% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.88); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
     }
 
     @keyframes heroJumpBounce {
@@ -1186,7 +1232,7 @@
       </div>
     </div>
 
-    <!-- Screen 4: Chatroom with Rob_Bot.png + 3-Line Side Drawer + Pets -->
+    <!-- Screen 4: Chatroom with Rob_Bot.png + 3-Line Side Drawer + Pets + Wallet -->
     <div id="chat-window-page" class="screen">
       <div id="planet-stage">
         <div class="planet-top-bar">
@@ -1247,6 +1293,16 @@
           <button class="drawer-item-btn" type="button" onclick="selectDrawerSection('Shop')">
             <span>Shop</span>
             <span>›</span>
+          </button>
+
+          <!-- GB WALLET & TOP UP ACCOUNT -->
+          <button class="drawer-item-btn" type="button" onclick="openGbWalletModal()">
+            <span>GB WALLET</span>
+            <span id="drawer-gb-balance" style="color:#fde047;font-weight:800;">0.00</span>
+          </button>
+          <button class="drawer-item-btn" type="button" onclick="openTopUpModal()">
+            <span>TOP UP ACCOUNT</span>
+            <span style="color:#4ade80;font-weight:800;">₹</span>
           </button>
 
           <button id="drawer-settings-btn" class="drawer-item-btn" type="button" onclick="toggleDrawerSettings()">
@@ -1327,8 +1383,47 @@
       </div>
     </div>
 
+    <!-- GB WALLET MODAL -->
+    <div id="gb-wallet-modal" class="wallet-modal-backdrop" onclick="closeWalletModals()">
+      <div class="wallet-modal-card" onclick="event.stopPropagation()">
+        <div class="wallet-modal-header">
+          <strong class="wallet-modal-title">GB WALLET</strong>
+          <button type="button" class="wallet-close-btn" onclick="closeWalletModals()">✕</button>
+        </div>
+
+        <div class="wallet-balance-box">
+          <img src="GB_coin.png" alt="GB Coin" class="wallet-coin-img" onerror="this.style.display='none'" />
+          <div>
+            <div style="font-size:12px;color:#94a3b8;font-weight:600;">Available GB Coins</div>
+            <div id="wallet-modal-balance" style="font-size:24px;font-weight:800;color:#fde047;line-height:1.2;">0.00</div>
+          </div>
+        </div>
+
+        <button type="button" class="wallet-cta-btn" onclick="closeWalletModals(); openTopUpModal();">
+          + TOP UP GB COINS
+        </button>
+      </div>
+    </div>
+
+    <!-- TOP UP ACCOUNT MODAL -->
+    <div id="topup-modal" class="wallet-modal-backdrop" onclick="closeWalletModals()">
+      <div class="wallet-modal-card gold-border" onclick="event.stopPropagation()">
+        <div class="wallet-modal-header">
+          <strong class="wallet-modal-title">TOP UP ACCOUNT</strong>
+          <button type="button" class="wallet-close-btn" onclick="closeWalletModals()">✕</button>
+        </div>
+
+        <div id="gb-packs-grid" class="gb-packs-grid"></div>
+
+        <div style="margin-top:12px;font-size:11px;color:#94a3b8;text-align:center;">
+          Razorpay checkout connects once your backend API URL &amp; Key ID are set.
+        </div>
+      </div>
+    </div>
+
   </div>
 
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
     const container = document.getElementById('app-container');
     const loginStage = document.getElementById('login-stage');
@@ -1360,7 +1455,6 @@
         return;
       }
 
-      // Keep at most one active message bubble on screen at a time
       chatBox.querySelectorAll('.msg-row').forEach(el => {
         if (!el.classList.contains('draft-msg')) el.remove();
       });
@@ -1406,38 +1500,14 @@
     const ROB_BOT_FILE = 'Rob_Bot.png';
     const ROB_BOT_NAME = 'Rob Bot';
     const robBotQA = [
-      {
-        q: 'What is Hero Verse ?',
-        a: 'Hero Verse is a unique social chat and play app , where users can chat , play mini games , interact with other users , a unique world. Thanks for your cooperation'
-      },
-      {
-        q: 'How to use send private messages ?',
-        a: 'Click 3 dot menu line, after that click on Private messages , click search button, search the user whom you want to text , then click on its username , beside their username you can see  \'Send Private message" button. Thanks for your cooperation'
-      },
-      {
-        q: 'How can I move my Character?',
-        a: 'Swipe the screen with fingers , select users characters and type your messages. Thanks for your cooperation'
-      },
-      {
-        q: 'How to change Hero or character?',
-        a: 'On every chatroom there top on screen have a option "Change Hero" , click on that button and you can select any base characters from our menu. Thanks for your cooperation'
-      },
-      {
-        q: 'How to visit my profile ?',
-        a: 'Click on top 3 dot lines , thej click on Profile. There you can edit. Make a beautiful profile for your friends. Thanks for your cooperation'
-      },
-      {
-        q: 'How to get a pet?',
-        a: 'Click on top 3 dot lines , then click on pets option. There you can see many pets . Choose from there and give them your love. Thanks for your cooperation'
-      },
-      {
-        q: 'What is Auras?',
-        a: 'Auras are every characters background Soul , which makes you feel royal. Thanks for your cooperation'
-      },
-      {
-        q: 'What\'s are in the Shop?',
-        a: 'In the shop there you can get costumes , pets , Chests , Gifts cars. Thanks for your cooperation'
-      }
+      { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app , where users can chat , play mini games , interact with other users , a unique world. Thanks for your cooperation' },
+      { q: 'How to use send private messages ?', a: 'Click 3 dot menu line, after that click on Private messages , click search button, search the user whom you want to text , then click on its username , beside their username you can see  \'Send Private message" button. Thanks for your cooperation' },
+      { q: 'How can I move my Character?', a: 'Swipe the screen with fingers , select users characters and type your messages. Thanks for your cooperation' },
+      { q: 'How to change Hero or character?', a: 'On every chatroom there top on screen have a option "Change Hero" , click on that button and you can select any base characters from our menu. Thanks for your cooperation' },
+      { q: 'How to visit my profile ?', a: 'Click on top 3 dot lines , thej click on Profile. There you can edit. Make a beautiful profile for your friends. Thanks for your cooperation' },
+      { q: 'How to get a pet?', a: 'Click on top 3 dot lines , then click on pets option. There you can see many pets . Choose from there and give them your love. Thanks for your cooperation' },
+      { q: 'What is Auras?', a: 'Auras are every characters background Soul , which makes you feel royal. Thanks for your cooperation' },
+      { q: 'What\'s are in the Shop?', a: 'In the shop there you can get costumes , pets , Chests , Gifts cars. Thanks for your cooperation' }
     ];
 
     let robBotCleanAvatar = '';
@@ -1463,9 +1533,7 @@
       if (target) target.classList.add('active');
       closePoseDropdown();
       closeSideDrawer();
-      if (targetId === 'create-account-page') {
-        renderCharacterCarousel();
-      }
+      if (targetId === 'create-account-page') renderCharacterCarousel();
       resize();
     }
 
@@ -1487,18 +1555,10 @@
     };
     let activeRoomPet = null;
 
-    const planetSizeScales = {
-      small: 1,
-      medium: 1.32,
-      large: 1.65,
-      xlarge: 2.0,
-      ultralarge: 2.38
-    };
+    const planetSizeScales = { small: 1, medium: 1.32, large: 1.65, xlarge: 2.0, ultralarge: 2.38 };
     let currentPlanetSize = 'small';
 
-    function getActiveScaleValue() {
-      return planetSizeScales[currentPlanetSize] || 1;
-    }
+    function getActiveScaleValue() { return planetSizeScales[currentPlanetSize] || 1; }
 
     function openSideDrawer(e) {
       if (e) e.stopPropagation();
@@ -1542,14 +1602,10 @@
       const willOpen = !drawerSettingsPanel.classList.contains('open');
       drawerSettingsPanel.classList.toggle('open', willOpen);
       drawerSettingsBtn.classList.toggle('active', willOpen);
-      if (willOpen) {
-        planetSizeSubmenu.classList.add('open');
-      }
+      if (willOpen) planetSizeSubmenu.classList.add('open');
     }
 
-    function togglePlanetSizeSubmenu() {
-      planetSizeSubmenu.classList.toggle('open');
-    }
+    function togglePlanetSizeSubmenu() { planetSizeSubmenu.classList.toggle('open'); }
 
     function applyCharacterScaleToSlots() {
       const scaleVal = getActiveScaleValue();
@@ -1562,14 +1618,12 @@
       if (!planetSizeScales[sizeKey]) return;
       currentPlanetSize = sizeKey;
       applyCharacterScaleToSlots();
-
       document.querySelectorAll('.size-option-btn').forEach(btn => {
         const isSel = btn.dataset.size === sizeKey;
         btn.classList.toggle('selected', isSel);
         const checkSpan = btn.querySelectorAll('span')[1];
         if (checkSpan) checkSpan.textContent = isSel ? '✓' : '';
       });
-
       closeSideDrawer();
     }
 
@@ -1584,64 +1638,141 @@
     }
 
     // ==============================================
+    // GB WALLET & TOP UP ACCOUNT (UI + RAZORPAY)
+    // ==============================================
+    const GB_PACKS = [
+      { inr: 30, coins: 1 },
+      { inr: 60, coins: 2 },
+      { inr: 100, coins: 3 },
+      { inr: 300, coins: 10 },
+      { inr: 400, coins: 20 },
+      { inr: 800, coins: 30 },
+      { inr: 900, coins: 50 },
+      { inr: 2500, coins: 100 },
+      { inr: 5000, coins: 300 }
+    ];
+
+    const API_CREATE_ORDER = 'https://YOUR-PROJECT.functions.supabase.co/create-razorpay-order';
+    const API_VERIFY_PAYMENT = 'https://YOUR-PROJECT.functions.supabase.co/verify-razorpay-payment';
+    const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
+
+    // Default 0.00 for normal users; server-verified dev accounts set isUnlimitedDev = true
+    let walletState = {
+      balance: 0.00,
+      isUnlimitedDev: false,
+      authToken: ''
+    };
+    let isTopUpBusy = false;
+
+    function renderWalletBalanceUI() {
+      const label = walletState.isUnlimitedDev
+        ? 'Unlimited'
+        : Number(walletState.balance || 0).toFixed(2);
+      const drawerEl = document.getElementById('drawer-gb-balance');
+      const modalEl = document.getElementById('wallet-modal-balance');
+      if (drawerEl) drawerEl.textContent = label;
+      if (modalEl) modalEl.textContent = label;
+    }
+
+    function openGbWalletModal() {
+      closeSideDrawer();
+      renderWalletBalanceUI();
+      document.getElementById('gb-wallet-modal').classList.add('open');
+    }
+
+    function openTopUpModal() {
+      closeSideDrawer();
+      const grid = document.getElementById('gb-packs-grid');
+      grid.innerHTML = GB_PACKS.map(p => `
+        <button type="button" class="gb-pack-btn" onclick="startRazorpayTopUp(${p.inr}, ${p.coins})">
+          <img src="GB_coin.png" alt="" style="width:24px;height:24px;object-fit:contain;" onerror="this.style.display='none'" />
+          <div style="color:#fde047;font-size:13px;font-weight:800;">${p.coins} GB</div>
+          <div style="font-size:12px;color:#4ade80;font-weight:700;">₹${p.inr}</div>
+        </button>
+      `).join('');
+      document.getElementById('topup-modal').classList.add('open');
+    }
+
+    function closeWalletModals() {
+      document.getElementById('gb-wallet-modal').classList.remove('open');
+      document.getElementById('topup-modal').classList.remove('open');
+    }
+
+    async function startRazorpayTopUp(packInr, coins) {
+      if (isTopUpBusy) return;
+      if (RAZORPAY_KEY_ID.includes('REPLACE_ME') || !walletState.authToken) {
+        alert(`Selected: ${coins} GB Coin (₹${inrOrText(packInr)}).\nLive Razorpay ke liye backend URL, Key ID aur login token set karein.`);
+        return;
+      }
+      isTopUpBusy = true;
+      try {
+        const orderRes = await fetch(API_CREATE_ORDER, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${walletState.authToken}`
+          },
+          body: JSON.stringify({ pack_inr: packInr })
+        });
+        const orderData = await orderRes.json();
+        if (!orderRes.ok || !orderData.order_id) throw new Error(orderData.error || 'Order failed');
+
+        const rzp = new Razorpay({
+          key: RAZORPAY_KEY_ID,
+          amount: orderData.amount_paise,
+          currency: 'INR',
+          name: 'HERO VERSE',
+          description: `${orderData.coins} GB Coin Top-Up`,
+          order_id: orderData.order_id,
+          handler: async function (response) {
+            const verifyRes = await fetch(API_VERIFY_PAYMENT, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${walletState.authToken}`
+              },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.ok) {
+              walletState.balance = Number(verifyData.gb_balance ?? walletState.balance);
+              renderWalletBalanceUI();
+              closeWalletModals();
+              alert(verifyData.duplicate ? 'Payment already credited once.' : 'GB Coins credited!');
+            }
+          }
+        });
+        rzp.open();
+      } catch (err) {
+        alert(err.message || 'Top-up failed');
+      } finally {
+        isTopUpBusy = false;
+      }
+    }
+
+    function inrOrText(v) { return `₹${v}`; }
+
+    // ==============================================
     // 8 CHARACTERS LIST + SPECIAL DROPDOWN VARIANTS
     // ==============================================
     const characters = [
+      { name: 'Johny', layout: 'Johny_lay.png', avatar: 'Johny.png', greeting: 'Hey! Main Johny hu.' },
+      { name: 'Jennie', layout: 'Jennie_lay.png', avatar: 'Jennie.png', greeting: 'Hi! Main Jennie hu.' },
+      { name: 'Sylvia', layout: 'Sylvia_lay.png', avatar: 'Sylvia.png', greeting: 'Hello! Main Sylvia hu.' },
+      { name: 'Jason', layout: 'Jason_lay.png', avatar: 'Jason.png', greeting: 'Hey there! Main Jason hu.' },
+      { name: 'Rose', layout: 'Rose_lay.png', avatar: 'Rose.png', greeting: 'Hi! Main Rose hu.' },
+      { name: 'Emily', layout: 'Emily_lay.png', avatar: 'Emily.png', greeting: 'Hello! Main Emily hu.' },
       {
-        name: 'Johny',
-        layout: 'Johny_lay.png',
-        avatar: 'Johny.png',
-        greeting: 'Hey! Main Johny hu.'
+        name: 'Angel', layout: 'Angel_lay.png', avatar: 'Angel.png', greeting: 'Hey! Main Angel hu.',
+        variants: [{ label: 'Angel Front', img: 'Angel_front.png' }, { label: 'Angel Back', img: 'Angel_back.png' }]
       },
       {
-        name: 'Jennie',
-        layout: 'Jennie_lay.png',
-        avatar: 'Jennie.png',
-        greeting: 'Hi! Main Jennie hu.'
-      },
-      {
-        name: 'Sylvia',
-        layout: 'Sylvia_lay.png',
-        avatar: 'Sylvia.png',
-        greeting: 'Hello! Main Sylvia hu.'
-      },
-      {
-        name: 'Jason',
-        layout: 'Jason_lay.png',
-        avatar: 'Jason.png',
-        greeting: 'Hey there! Main Jason hu.'
-      },
-      {
-        name: 'Rose',
-        layout: 'Rose_lay.png',
-        avatar: 'Rose.png',
-        greeting: 'Hi! Main Rose hu.'
-      },
-      {
-        name: 'Emily',
-        layout: 'Emily_lay.png',
-        avatar: 'Emily.png',
-        greeting: 'Hello! Main Emily hu.'
-      },
-      {
-        name: 'Angel',
-        layout: 'Angel_lay.png',
-        avatar: 'Angel.png',
-        greeting: 'Hey! Main Angel hu.',
-        variants: [
-          { label: 'Angel Front', img: 'Angel_front.png' },
-          { label: 'Angel Back', img: 'Angel_back.png' }
-        ]
-      },
-      {
-        name: 'Jack',
-        layout: 'Jack_lay.png',
-        avatar: 'Jack.png',
-        greeting: 'Yo! Main Jack hu.',
-        variants: [
-          { label: 'Jack Front', img: 'Jack_front.png' },
-          { label: 'Jack Back', img: 'Jack_back.png' }
-        ]
+        name: 'Jack', layout: 'Jack_lay.png', avatar: 'Jack.png', greeting: 'Yo! Main Jack hu.',
+        variants: [{ label: 'Jack Front', img: 'Jack_front.png' }, { label: 'Jack Back', img: 'Jack_back.png' }]
       }
     ];
 
@@ -1652,78 +1783,44 @@
     const cleanedCache = {};
 
     function loadCleanCharacterSrc(src, callback) {
-      if (cleanedCache[src]) {
-        callback(cleanedCache[src], true);
-        return;
-      }
+      if (cleanedCache[src]) { callback(cleanedCache[src], true); return; }
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
         try {
           const c = document.createElement('canvas');
-          const w = img.naturalWidth;
-          const h = img.naturalHeight;
-          c.width = w;
-          c.height = h;
+          const w = img.naturalWidth, h = img.naturalHeight;
+          c.width = w; c.height = h;
           const ctx = c.getContext('2d');
           ctx.drawImage(img, 0, 0);
-
           const imgData = ctx.getImageData(0, 0, w, h);
           const data = imgData.data;
-
-          const isOuterBlack = (idx) =>
-            data[idx + 3] > 200 && data[idx] < 32 && data[idx + 1] < 32 && data[idx + 2] < 32;
-
+          const isOuterBlack = (idx) => data[idx + 3] > 200 && data[idx] < 32 && data[idx + 1] < 32 && data[idx + 2] < 32;
           const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
-          const hasBlackBg = corners.some(isOuterBlack);
-
-          if (!hasBlackBg) {
-            cleanedCache[src] = src;
-            callback(src, true);
-            return;
-          }
-
-          const visited = new Uint8Array(w * h);
-          const queue = [];
+          if (!corners.some(isOuterBlack)) { cleanedCache[src] = src; callback(src, true); return; }
+          const visited = new Uint8Array(w * h), queue = [];
           const pushIfBlack = (x, y) => {
             const p = y * w + x;
             if (visited[p]) return;
-            const i = p * 4;
-            if (isOuterBlack(i)) {
-              visited[p] = 1;
-              queue.push(p);
-            }
+            if (isOuterBlack(p * 4)) { visited[p] = 1; queue.push(p); }
           };
-
-          for (let x = 0; x < w; x++) {
-            pushIfBlack(x, 0);
-            pushIfBlack(x, h - 1);
-          }
-          for (let y = 0; y < h; y++) {
-            pushIfBlack(0, y);
-            pushIfBlack(w - 1, y);
-          }
-
+          for (let x = 0; x < w; x++) { pushIfBlack(x, 0); pushIfBlack(x, h - 1); }
+          for (let y = 0; y < h; y++) { pushIfBlack(0, y); pushIfBlack(w - 1, y); }
           let head = 0;
           while (head < queue.length) {
             const p = queue[head++];
-            const i = p * 4;
-            data[i + 3] = 0;
-            const x = p % w;
-            const y = (p - x) / w;
+            data[p * 4 + 3] = 0;
+            const x = p % w, y = (p - x) / w;
             if (x > 0) pushIfBlack(x - 1, y);
             if (x < w - 1) pushIfBlack(x + 1, y);
             if (y > 0) pushIfBlack(x, y - 1);
             if (y < h - 1) pushIfBlack(x, y + 1);
           }
-
           ctx.putImageData(imgData, 0, 0);
           const cleanUrl = c.toDataURL('image/png');
           cleanedCache[src] = cleanUrl;
           callback(cleanUrl, true);
-        } catch (err) {
-          callback(src, true);
-        }
+        } catch (err) { callback(src, true); }
       };
       img.onerror = () => callback(src, false);
       img.src = src;
@@ -1738,9 +1835,7 @@
     const chatTargetToggle = document.getElementById('chat-target-toggle');
 
     function updateChatTargetLabel() {
-      chatTargetToggle.textContent = chatTargetIsBot
-        ? `Chat: ${ROB_BOT_NAME}`
-        : `Chat: ${selectedCharacter.name}`;
+      chatTargetToggle.textContent = chatTargetIsBot ? `Chat: ${ROB_BOT_NAME}` : `Chat: ${selectedCharacter.name}`;
     }
 
     function toggleChatTarget() {
@@ -1753,52 +1848,23 @@
       charCounterBadge.textContent = `${item.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
       missingCharTitle.textContent = item.name.toUpperCase();
       missingCharFile.textContent = item.layout;
-
       charLayoutImg.style.opacity = '1';
       charLayoutImg.style.display = 'block';
       charMissingNote.style.display = 'none';
-
-      charLayoutImg.onload = () => {
-        charLayoutImg.style.display = 'block';
-        charLayoutImg.style.opacity = '1';
-        charMissingNote.style.display = 'none';
-      };
-
-      charLayoutImg.onerror = () => {
-        charLayoutImg.style.display = 'none';
-        charMissingNote.style.display = 'block';
-      };
-
+      charLayoutImg.onload = () => { charLayoutImg.style.display = 'block'; charLayoutImg.style.opacity = '1'; charMissingNote.style.display = 'none'; };
+      charLayoutImg.onerror = () => { charLayoutImg.style.display = 'none'; charMissingNote.style.display = 'block'; };
       charLayoutImg.src = `${item.layout}?cb=${Date.now()}`;
     }
 
-    function nextCharacter() {
-      currentCharIndex = (currentCharIndex + 1) % characters.length;
-      renderCharacterCarousel();
-    }
+    function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
+    function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
 
-    function prevCharacter() {
-      currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length;
-      renderCharacterCarousel();
-    }
-
-    // ==============================================
-    // CHATROOM PANNING, DOUBLE-TAP LEAP & SWIPE SWAP
-    // ==============================================
-    let worldPanX = 0;
-    let isDraggingWorld = false;
-    let dragStartX = 0;
-    let dragStartPan = 0;
-    let totalDragDist = 0;
-    let slotCenterPct = 52;
-    let leapAnimFrame = null;
-    let returnAnimFrame = null;
-    let userInFrontOfOther = true;
+    let worldPanX = 0, isDraggingWorld = false, dragStartX = 0, dragStartPan = 0, totalDragDist = 0;
+    let slotCenterPct = 52, leapAnimFrame = null, returnAnimFrame = null, userInFrontOfOther = true;
 
     function applyCharacterDepthOrder() {
       const userSlot = planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot');
       const otherSlots = planetHeroesLineup.querySelectorAll('.planet-hero-slot.other-user-slot, .planet-hero-slot.rob-bot-slot');
-
       if (userInFrontOfOther) {
         if (userSlot) userSlot.style.setProperty('--slot-z', '16');
         otherSlots.forEach(s => s.style.setProperty('--slot-z', '10'));
@@ -1808,9 +1874,7 @@
       }
     }
 
-    function getPetOffsetPercent() {
-      return 7.2;
-    }
+    function getPetOffsetPercent() { return 7.2; }
 
     function positionActivePetRelativeToUser() {
       const petSlot = planetHeroesLineup.querySelector('.pet-hero-slot');
@@ -1826,26 +1890,21 @@
       if (existingPet) existingPet.remove();
       const existingDrop = document.getElementById('pet-remove-dropdown');
       if (existingDrop) existingDrop.remove();
-
       if (!activeRoomPet) return;
 
       const petSlot = document.createElement('div');
       petSlot.className = 'pet-hero-slot';
       petSlot.dataset.petName = activeRoomPet.name;
       petSlot.style.setProperty('--char-scale', getActiveScaleValue());
-
       const petPct = slotCenterPct + getPetOffsetPercent();
       petSlot.style.left = `${petPct}%`;
 
       const shadow = document.createElement('div');
       shadow.className = 'ground-shadow';
-
       const img = document.createElement('img');
       img.className = 'pet-hero-img';
       img.alt = activeRoomPet.name;
-      loadCleanCharacterSrc(activeRoomPet.img, (cleanSrc) => {
-        img.src = cleanSrc;
-      });
+      loadCleanCharacterSrc(activeRoomPet.img, (cleanSrc) => { img.src = cleanSrc; });
 
       const removeDrop = document.createElement('div');
       removeDrop.id = 'pet-remove-dropdown';
@@ -1856,10 +1915,7 @@
       removeBtn.type = 'button';
       removeBtn.className = 'pet-remove-btn';
       removeBtn.textContent = 'Remove';
-      removeBtn.onclick = (ev) => {
-        ev.stopPropagation();
-        removeActivePet();
-      };
+      removeBtn.onclick = (ev) => { ev.stopPropagation(); removeActivePet(); };
       removeDrop.appendChild(removeBtn);
 
       petSlot.addEventListener('click', (e) => {
@@ -1876,24 +1932,19 @@
       planetHeroesLineup.appendChild(removeDrop);
     }
 
-    function isSoloInRoom() {
-      return roomParticipants.length <= 1;
-    }
+    function isSoloInRoom() { return roomParticipants.length <= 1; }
 
     function getPanBounds() {
       const stageW = planetStage.clientWidth || 360;
       const worldW = planetWorld.clientWidth || stageW * 3.2;
-      const maxPan = stageW * 0.45;
-      const minPan = Math.min(-stageW * 0.4, stageW - worldW - stageW * 0.45);
-      return { minPan, maxPan };
+      return { minPan: Math.min(-stageW * 0.4, stageW - worldW - stageW * 0.45), maxPan: stageW * 0.45 };
     }
 
     function getTargetPanForCharacter(pct) {
       const stageW = planetStage.clientWidth || 360;
       const worldW = planetWorld.clientWidth || stageW * 3.2;
       const worldLeftOffset = planetWorld.offsetLeft || (-stageW * 0.65);
-      const charCenterOnScreen = worldLeftOffset + (pct / 100) * worldW;
-      const rawPan = (stageW * 0.54) - charCenterOnScreen;
+      const rawPan = (stageW * 0.54) - (worldLeftOffset + (pct / 100) * worldW);
       const { minPan, maxPan } = getPanBounds();
       return Math.max(minPan, Math.min(maxPan, rawPan));
     }
@@ -1907,33 +1958,20 @@
     function smoothReturnToSoloCharacter() {
       if (!isSoloInRoom()) return;
       const targetPan = getTargetPanForCharacter(slotCenterPct);
-      const startPan = worldPanX;
-      const diff = targetPan - startPan;
-      if (Math.abs(diff) < 0.5) {
-        worldPanX = targetPan;
-        clampWorldPan();
-        return;
-      }
-      const duration = 320;
+      const startPan = worldPanX, diff = targetPan - startPan;
+      if (Math.abs(diff) < 0.5) { worldPanX = targetPan; clampWorldPan(); return; }
       const startTime = performance.now();
       if (returnAnimFrame) cancelAnimationFrame(returnAnimFrame);
-
       function step(now) {
-        const t = Math.min(1, (now - startTime) / duration);
-        const ease = 1 - Math.pow(1 - t, 3);
-        worldPanX = startPan + diff * ease;
+        const t = Math.min(1, (now - startTime) / 320);
+        worldPanX = startPan + diff * (1 - Math.pow(1 - t, 3));
         clampWorldPan();
-        if (t < 1) {
-          returnAnimFrame = requestAnimationFrame(step);
-        }
+        if (t < 1) returnAnimFrame = requestAnimationFrame(step);
       }
       returnAnimFrame = requestAnimationFrame(step);
     }
 
-    function centerOnSlotPercent(pct) {
-      worldPanX = getTargetPanForCharacter(pct);
-      clampWorldPan();
-    }
+    function centerOnSlotPercent(pct) { worldPanX = getTargetPanForCharacter(pct); clampWorldPan(); }
 
     function triggerSlotJump(slotEl) {
       if (!slotEl) return;
@@ -1946,28 +1984,15 @@
     function leapSlotToWorldPercent(slotEl, targetPct) {
       if (!slotEl) return;
       const clampedPct = Math.max(38, Math.min(88, targetPct));
-      const startPct = slotCenterPct;
-      const dxPct = clampedPct - startPct;
-      const duration = 420;
-      const startTime = performance.now();
-
+      const startPct = slotCenterPct, dxPct = clampedPct - startPct, startTime = performance.now();
       if (leapAnimFrame) cancelAnimationFrame(leapAnimFrame);
-
       function step(now) {
-        const t = Math.min(1, (now - startTime) / duration);
-        const ease = 1 - Math.pow(1 - t, 2);
-        const arcLiftPx = Math.sin(t * Math.PI) * 44;
-
-        slotCenterPct = startPct + dxPct * ease;
+        const t = Math.min(1, (now - startTime) / 420);
+        slotCenterPct = startPct + dxPct * (1 - Math.pow(1 - t, 2));
         slotEl.style.left = `${slotCenterPct}%`;
-        slotEl.style.bottom = `${arcLiftPx}px`;
+        slotEl.style.bottom = `${Math.sin(t * Math.PI) * 44}px`;
         positionActivePetRelativeToUser();
-
-        if (isSoloInRoom()) {
-          worldPanX = getTargetPanForCharacter(slotCenterPct);
-          clampWorldPan();
-        }
-
+        if (isSoloInRoom()) { worldPanX = getTargetPanForCharacter(slotCenterPct); clampWorldPan(); }
         if (t < 1) {
           leapAnimFrame = requestAnimationFrame(step);
         } else {
@@ -1976,12 +2001,9 @@
           slotEl.style.bottom = '0px';
           positionActivePetRelativeToUser();
           triggerSlotJump(slotEl);
-          if (isSoloInRoom()) {
-            smoothReturnToSoloCharacter();
-          }
+          if (isSoloInRoom()) smoothReturnToSoloCharacter();
         }
       }
-
       leapAnimFrame = requestAnimationFrame(step);
     }
 
@@ -1991,113 +2013,60 @@
         const slotEl = planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot');
         if (slotEl) {
           const heroImg = slotEl.querySelector('.slot-hero-img');
-          if (heroImg) {
-            heroImg.style.display = 'block';
-            heroImg.style.opacity = '1';
-            heroImg.src = cleanSrc;
-          }
+          if (heroImg) { heroImg.style.display = 'block'; heroImg.style.opacity = '1'; heroImg.src = cleanSrc; }
         }
-        document.querySelectorAll(`#chat-messages .msg-row.hero-msg .msg-mini-avatar`).forEach(av => {
-          av.src = cleanSrc;
-        });
+        document.querySelectorAll(`#chat-messages .msg-row.hero-msg .msg-mini-avatar`).forEach(av => { av.src = cleanSrc; });
       });
     }
 
     function buildPlanetHeroesLineup() {
       planetHeroesLineup.innerHTML = '';
       const scaleVal = getActiveScaleValue();
-
       const botSlot = document.createElement('div');
       botSlot.className = 'planet-hero-slot rob-bot-slot';
       botSlot.dataset.charName = ROB_BOT_NAME;
       botSlot.style.setProperty('--char-scale', scaleVal);
-
-      const botShadow = document.createElement('div');
-      botShadow.className = 'ground-shadow';
-
-      const botImg = document.createElement('img');
-      botImg.className = 'slot-hero-img';
-      botImg.alt = ROB_BOT_NAME;
-      resolveRobBotAvatar((botSrc) => {
-        botImg.src = botSrc;
-      });
-
+      const botShadow = document.createElement('div'); botShadow.className = 'ground-shadow';
+      const botImg = document.createElement('img'); botImg.className = 'slot-hero-img'; botImg.alt = ROB_BOT_NAME;
+      resolveRobBotAvatar((botSrc) => { botImg.src = botSrc; });
       let botLastTap = 0;
       botSlot.addEventListener('click', (e) => {
         if (totalDragDist > 8) return;
-        e.stopPropagation();
-        closeSideDrawer();
-        closePoseDropdown();
-        chatTargetIsBot = true;
-        updateChatTargetLabel();
-
+        e.stopPropagation(); closeSideDrawer(); closePoseDropdown();
+        chatTargetIsBot = true; updateChatTargetLabel();
         const now = Date.now();
-        if (now - botLastTap < 320) {
-          triggerSlotJump(botSlot);
-        }
+        if (now - botLastTap < 320) triggerSlotJump(botSlot);
         botLastTap = now;
       });
-
-      botSlot.appendChild(botShadow);
-      botSlot.appendChild(botImg);
-      planetHeroesLineup.appendChild(botSlot);
+      botSlot.appendChild(botShadow); botSlot.appendChild(botImg); planetHeroesLineup.appendChild(botSlot);
 
       const total = roomParticipants.length;
       roomParticipants.forEach((charItem, idx) => {
         const isSelfSlot = charItem.name === selectedCharacter.name && idx === 0;
         const slot = document.createElement('div');
-        slot.className = isSelfSlot
-          ? 'planet-hero-slot user-hero-slot'
-          : 'planet-hero-slot other-user-slot';
+        slot.className = isSelfSlot ? 'planet-hero-slot user-hero-slot' : 'planet-hero-slot other-user-slot';
         slot.dataset.charName = charItem.name;
         slot.style.setProperty('--char-scale', scaleVal);
-
-        const initialPct = total === 1
-          ? slotCenterPct
-          : 52 + (idx / Math.max(1, total - 1)) * 28;
+        const initialPct = total === 1 ? slotCenterPct : 52 + (idx / Math.max(1, total - 1)) * 28;
         if (isSelfSlot) slotCenterPct = initialPct;
         slot.style.left = `${initialPct}%`;
-
-        const shadow = document.createElement('div');
-        shadow.className = 'ground-shadow';
-
-        const img = document.createElement('img');
-        img.className = 'slot-hero-img';
-        img.alt = charItem.name;
-        const desiredSrc = isSelfSlot ? activeAvatarSrc : charItem.avatar;
-        loadCleanCharacterSrc(desiredSrc, (cleanSrc) => {
-          img.src = cleanSrc;
-        });
-
-        let lastTap = 0;
-        let tapTimer = null;
-
+        const shadow = document.createElement('div'); shadow.className = 'ground-shadow';
+        const img = document.createElement('img'); img.className = 'slot-hero-img'; img.alt = charItem.name;
+        loadCleanCharacterSrc(isSelfSlot ? activeAvatarSrc : charItem.avatar, (cleanSrc) => { img.src = cleanSrc; });
+        let lastTap = 0, tapTimer = null;
         slot.addEventListener('click', (e) => {
           if (totalDragDist > 8) return;
-          e.stopPropagation();
-          closeSideDrawer();
-          chatTargetIsBot = false;
-          updateChatTargetLabel();
-
-          const now = Date.now();
-          const isDoubleTap = (now - lastTap) < 320;
+          e.stopPropagation(); closeSideDrawer();
+          chatTargetIsBot = false; updateChatTargetLabel();
+          const now = Date.now(), isDoubleTap = (now - lastTap) < 320;
           lastTap = now;
-
-          if (isDoubleTap) {
+          if (isDoubleTap) { clearTimeout(tapTimer); closePoseDropdown(); triggerSlotJump(slot); }
+          else if (charItem.variants && charItem.variants.length > 0) {
             clearTimeout(tapTimer);
-            closePoseDropdown();
-            triggerSlotJump(slot);
-          } else if (charItem.variants && charItem.variants.length > 0) {
-            clearTimeout(tapTimer);
-            tapTimer = setTimeout(() => {
-              openPoseDropdownForSlot(charItem);
-            }, 120);
+            tapTimer = setTimeout(() => openPoseDropdownForSlot(charItem), 120);
           }
         });
-
-        slot.appendChild(shadow);
-        slot.appendChild(img);
-        planetHeroesLineup.appendChild(slot);
+        slot.appendChild(shadow); slot.appendChild(img); planetHeroesLineup.appendChild(slot);
       });
 
       renderActivePetSlot();
@@ -2105,50 +2074,19 @@
       applyCharacterScaleToSlots();
     }
 
-    window.addPlayerToPlanetRoom = function(characterName) {
-      const found = characters.find(c => c.name.toLowerCase() === String(characterName).toLowerCase());
-      if (!found) return;
-      if (!roomParticipants.some(p => p.name === found.name)) {
-        roomParticipants.push({ ...found, isSelf: false });
-        buildPlanetHeroesLineup();
-      }
-    };
-
     function openPoseDropdownForSlot(character) {
       poseDropdown.innerHTML = '';
       character.variants.forEach((variant) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pose-option-btn';
-
-        const thumb = document.createElement('img');
-        thumb.className = 'pose-thumb';
-        thumb.alt = variant.label;
-        loadCleanCharacterSrc(variant.img, (cleanSrc) => {
-          thumb.src = cleanSrc;
-          if (activeAvatarSrc === cleanSrc || activeAvatarSrc === variant.img) {
-            btn.classList.add('active');
-          }
-        });
-
-        const label = document.createElement('span');
-        label.textContent = variant.label;
-
-        btn.appendChild(thumb);
-        btn.appendChild(label);
-
-        const selectThisPose = (ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          applyVariantImageToRoom(variant.img);
-          closePoseDropdown();
-        };
-
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pose-option-btn';
+        const thumb = document.createElement('img'); thumb.className = 'pose-thumb'; thumb.alt = variant.label;
+        loadCleanCharacterSrc(variant.img, (cleanSrc) => { thumb.src = cleanSrc; });
+        const label = document.createElement('span'); label.textContent = variant.label;
+        btn.appendChild(thumb); btn.appendChild(label);
+        const selectThisPose = (ev) => { ev.preventDefault(); ev.stopPropagation(); applyVariantImageToRoom(variant.img); closePoseDropdown(); };
         btn.addEventListener('touchend', selectThisPose, { passive: false });
         btn.addEventListener('click', selectThisPose);
         poseDropdown.appendChild(btn);
       });
-
       poseDropdown.classList.add('open');
     }
 
@@ -2165,94 +2103,39 @@
         closePoseDropdown();
         const worldRect = planetWorld.getBoundingClientRect();
         const targetPct = ((clientX - worldRect.left) / worldRect.width) * 100;
-        const primarySlot = planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot');
-        leapSlotToWorldPercent(primarySlot, targetPct);
+        leapSlotToWorldPercent(planetHeroesLineup.querySelector('.planet-hero-slot.user-hero-slot'), targetPct);
         lastScreenDoubleTap = 0;
-      } else {
-        lastScreenDoubleTap = now;
-      }
+      } else { lastScreenDoubleTap = now; }
     }
 
-    function startPan(clientX) {
-      if (returnAnimFrame) cancelAnimationFrame(returnAnimFrame);
-      isDraggingWorld = true;
-      dragStartX = clientX;
-      dragStartPan = worldPanX;
-      totalDragDist = 0;
-    }
-
-    function movePan(clientX) {
-      if (!isDraggingWorld) return;
-      const dx = clientX - dragStartX;
-      totalDragDist = Math.max(totalDragDist, Math.abs(dx));
-      worldPanX = dragStartPan + dx;
-      clampWorldPan();
-    }
-
+    function startPan(clientX) { if (returnAnimFrame) cancelAnimationFrame(returnAnimFrame); isDraggingWorld = true; dragStartX = clientX; dragStartPan = worldPanX; totalDragDist = 0; }
+    function movePan(clientX) { if (!isDraggingWorld) return; const dx = clientX - dragStartX; totalDragDist = Math.max(totalDragDist, Math.abs(dx)); worldPanX = dragStartPan + dx; clampWorldPan(); }
     function endPan(clientX) {
       if (!isDraggingWorld) return;
       isDraggingWorld = false;
-
-      if (totalDragDist > 16) {
-        userInFrontOfOther = !userInFrontOfOther;
-        applyCharacterDepthOrder();
-
-        if (isSoloInRoom()) {
-          smoothReturnToSoloCharacter();
-        }
-      } else if (totalDragDist <= 8 && typeof clientX === 'number') {
-        handleScreenDoubleTap(clientX);
-      } else if (isSoloInRoom()) {
-        smoothReturnToSoloCharacter();
-      }
+      if (totalDragDist > 16) { userInFrontOfOther = !userInFrontOfOther; applyCharacterDepthOrder(); if (isSoloInRoom()) smoothReturnToSoloCharacter(); }
+      else if (totalDragDist <= 8 && typeof clientX === 'number') handleScreenDoubleTap(clientX);
+      else if (isSoloInRoom()) smoothReturnToSoloCharacter();
     }
 
     planetStage.addEventListener('touchstart', (e) => {
-      if (
-        e.target.closest('.chat-input-bar') ||
-        e.target.closest('.planet-top-bar') ||
-        e.target.closest('#pose-dropdown') ||
-        e.target.closest('#pet-remove-dropdown') ||
-        e.target.closest('#side-drawer')
-      ) return;
-      closePoseDropdown();
-      closeSideDrawer();
+      if (e.target.closest('.chat-input-bar,.planet-top-bar,#pose-dropdown,#pet-remove-dropdown,#side-drawer')) return;
+      closePoseDropdown(); closeSideDrawer();
       if (e.touches && e.touches[0]) startPan(e.touches[0].clientX);
     }, { passive: true });
-
-    planetStage.addEventListener('touchmove', (e) => {
-      if (e.touches && e.touches[0]) movePan(e.touches[0].clientX);
-    }, { passive: true });
-
+    planetStage.addEventListener('touchmove', (e) => { if (e.touches && e.touches[0]) movePan(e.touches[0].clientX); }, { passive: true });
     planetStage.addEventListener('touchend', (e) => {
-      if (e.target.closest('#pose-dropdown') || e.target.closest('#pet-remove-dropdown')) return;
-      const tx = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : undefined;
-      endPan(tx);
+      if (e.target.closest('#pose-dropdown,#pet-remove-dropdown')) return;
+      endPan(e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : undefined);
     });
-
     planetStage.addEventListener('mousedown', (e) => {
-      if (
-        e.target.closest('.chat-input-bar') ||
-        e.target.closest('.planet-top-bar') ||
-        e.target.closest('#pose-dropdown') ||
-        e.target.closest('#pet-remove-dropdown') ||
-        e.target.closest('#side-drawer')
-      ) return;
-      closePoseDropdown();
-      closeSideDrawer();
-      startPan(e.clientX);
+      if (e.target.closest('.chat-input-bar,.planet-top-bar,#pose-dropdown,#pet-remove-dropdown,#side-drawer')) return;
+      closePoseDropdown(); closeSideDrawer(); startPan(e.clientX);
     });
-
     window.addEventListener('mousemove', (e) => movePan(e.clientX));
     window.addEventListener('mouseup', (e) => endPan(e.clientX));
 
-    function normalizeQuestionKey(str) {
-      return String(str || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
+    function normalizeQuestionKey(str) { return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
 
     function findRobBotAnswer(questionText) {
       const norm = normalizeQuestionKey(questionText);
@@ -2266,64 +2149,31 @@
         { idx: 6, keys: ['what is auras', 'auras', 'aura'] },
         { idx: 7, keys: ['what s are in the shop', 'whats are in the shop', 'what is in the shop', 'in the shop', 'shop'] }
       ];
-
-      for (const m of matchers) {
-        if (m.keys.some(k => norm.includes(k))) {
-          return robBotQA[m.idx];
-        }
-      }
+      for (const m of matchers) { if (m.keys.some(k => norm.includes(k))) return robBotQA[m.idx]; }
       return null;
     }
 
     function clearExistingAutoBotBubble() {
-      if (autoBotHideTimer) {
-        clearTimeout(autoBotHideTimer);
-        autoBotHideTimer = null;
-      }
+      if (autoBotHideTimer) { clearTimeout(autoBotHideTimer); autoBotHideTimer = null; }
       document.querySelectorAll('#chat-messages .msg-row').forEach(el => el.remove());
     }
 
     function showSingleTimedBotQABubble(questionStr, answerStr, isAutoCycle = false) {
       const chatBox = document.getElementById('chat-messages');
-      // Always clear any existing bubble so only ONE message is on screen at a time
       clearExistingAutoBotBubble();
-
       const row = document.createElement('div');
       row.className = isAutoCycle ? 'msg-row bot-msg auto-bot-msg' : 'msg-row bot-msg';
-
-      const img = document.createElement('img');
-      img.className = 'msg-mini-avatar';
-      img.alt = ROB_BOT_NAME;
-      resolveRobBotAvatar((botSrc) => {
-        img.src = botSrc;
-      });
-
-      const bubble = document.createElement('div');
-      bubble.className = 'msg-bubble';
-
-      const qSpan = document.createElement('span');
-      qSpan.className = 'bot-qa-q';
-      qSpan.textContent = `Q: ${questionStr}`;
-
-      const aSpan = document.createElement('span');
-      aSpan.className = 'bot-qa-a';
-      aSpan.textContent = `A: ${answerStr}`;
-
-      bubble.appendChild(qSpan);
-      bubble.appendChild(aSpan);
-      row.appendChild(img);
-      row.appendChild(bubble);
+      const img = document.createElement('img'); img.className = 'msg-mini-avatar'; img.alt = ROB_BOT_NAME;
+      resolveRobBotAvatar((botSrc) => { img.src = botSrc; });
+      const bubble = document.createElement('div'); bubble.className = 'msg-bubble';
+      const qSpan = document.createElement('span'); qSpan.className = 'bot-qa-q'; qSpan.textContent = `Q: ${questionStr}`;
+      const aSpan = document.createElement('span'); aSpan.className = 'bot-qa-a'; aSpan.textContent = `A: ${answerStr}`;
+      bubble.appendChild(qSpan); bubble.appendChild(aSpan); row.appendChild(img); row.appendChild(bubble);
       chatBox.appendChild(row);
-
-      const botSlot = planetHeroesLineup.querySelector('.rob-bot-slot');
-      triggerSlotJump(botSlot);
-
-      // Remove bubble before next 6s cycle message arrives
+      triggerSlotJump(planetHeroesLineup.querySelector('.rob-bot-slot'));
       autoBotHideTimer = setTimeout(() => {
         row.classList.add('fading-out');
-        setTimeout(() => {
-          if (row.parentNode) row.remove();
-        }, 250);
+        setTimeout(() => { if (row.parentNode) row.remove(); }, 250);
       }, 5500);
     }
 
@@ -2342,19 +2192,14 @@
       selectedCharacter = characters[currentCharIndex];
       activeAvatarSrc = selectedCharacter.avatar;
       roomParticipants = [{ ...selectedCharacter, isSelf: true }];
-      slotCenterPct = 52;
-      userInFrontOfOther = true;
-      chatTargetIsBot = true;
+      slotCenterPct = 52; userInFrontOfOther = true; chatTargetIsBot = true;
       updateChatTargetLabel();
-
       loadCleanCharacterSrc(selectedCharacter.avatar, (cleanSrc) => {
         activeAvatarSrc = cleanSrc;
         buildPlanetHeroesLineup();
-        const chatBox = document.getElementById('chat-messages');
-        chatBox.innerHTML = '';
+        document.getElementById('chat-messages').innerHTML = '';
         startAutoRobBotLoop();
       });
-
       buildPlanetHeroesLineup();
       openScreen('chat-window-page');
       setTimeout(() => centerOnSlotPercent(slotCenterPct), 40);
@@ -2363,76 +2208,44 @@
     function appendHeroMessage(text) {
       const chatBox = document.getElementById('chat-messages');
       clearExistingAutoBotBubble();
-
-      const row = document.createElement('div');
-      row.className = 'msg-row hero-msg';
-
-      const img = document.createElement('img');
-      img.className = 'msg-mini-avatar';
-      img.src = activeAvatarSrc;
-      img.alt = selectedCharacter.name;
-
-      const bubble = document.createElement('div');
-      bubble.className = 'msg-bubble';
-      bubble.textContent = text;
-
-      row.appendChild(img);
-      row.appendChild(bubble);
-      chatBox.appendChild(row);
-
-      autoBotHideTimer = setTimeout(() => {
-        row.classList.add('fading-out');
-        setTimeout(() => {
-          if (row.parentNode) row.remove();
-        }, 250);
-      }, 5500);
+      const row = document.createElement('div'); row.className = 'msg-row hero-msg';
+      const img = document.createElement('img'); img.className = 'msg-mini-avatar'; img.src = activeAvatarSrc; img.alt = selectedCharacter.name;
+      const bubble = document.createElement('div'); bubble.className = 'msg-bubble'; bubble.textContent = text;
+      row.appendChild(img); row.appendChild(bubble); chatBox.appendChild(row);
+      autoBotHideTimer = setTimeout(() => { row.classList.add('fading-out'); setTimeout(() => { if (row.parentNode) row.remove(); }, 250); }, 5500);
     }
 
     function sendMessage(e) {
       e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
+      const text = chatInputEl.value.trim();
       if (!text) return;
-
-      input.value = '';
-
+      chatInputEl.value = '';
       if (chatTargetIsBot) {
         const matched = findRobBotAnswer(text);
-        if (matched) {
-          showSingleTimedBotQABubble(text, matched.a, false);
-        } else {
-          showSingleTimedBotQABubble(
-            text,
-            'Please ask about Hero Verse features like What is Hero Verse ?, How to use send private messages ?, How can I move my Character?, How to change Hero or character?, How to visit my profile ?, How to get a pet?, What is Auras?, or What\'s are in the Shop?. Thanks for your cooperation',
-            false
-          );
-        }
+        showSingleTimedBotQABubble(
+          text,
+          matched ? matched.a : 'Please ask about Hero Verse features like What is Hero Verse ?, How to use send private messages ?, How can I move my Character?, How to change Hero or character?, How to visit my profile ?, How to get a pet?, What is Auras?, or What\'s are in the Shop?. Thanks for your cooperation',
+          false
+        );
       } else {
-        const activeSlot = document.querySelector('.planet-hero-slot.user-hero-slot');
-        triggerSlotJump(activeSlot);
+        triggerSlotJump(document.querySelector('.planet-hero-slot.user-hero-slot'));
         appendHeroMessage(`${selectedCharacter.name}: "${text}"`);
       }
-
-      // Restart 6-second cycle cleanly after user message
       startAutoRobBotLoop();
       lockStationaryLayout();
     }
 
     renderCharacterCarousel();
+    renderWalletBalanceUI();
 
     // ==============================================
-    // CANVAS ANIMATIONS (SPLIT1, SPLIT2 & Backlo1.png)
+    // CANVAS ANIMATIONS
     // ==============================================
-    const splashCanvas = document.getElementById('space-canvas');
-    const sCtx = splashCanvas.getContext('2d');
-
-    const loginCanvas = document.getElementById('login-canvas');
-    const lCtx = loginCanvas.getContext('2d');
-
-    const planetCanvas = document.getElementById('planet-canvas');
-    const pCtx = planetCanvas.getContext('2d');
-
+    const splashCanvas = document.getElementById('space-canvas'), sCtx = splashCanvas.getContext('2d');
+    const loginCanvas = document.getElementById('login-canvas'), lCtx = loginCanvas.getContext('2d');
+    const planetCanvas = document.getElementById('planet-canvas'), pCtx = planetCanvas.getContext('2d');
     let width, height, lWidth, lHeight, pWidth, pHeight;
+
     function resize() {
       lockStationaryLayout();
       if (isKeyboardOpen) return;
@@ -2448,158 +2261,59 @@
     resize();
 
     function drawStar(ctx, cx, cy, outerR, innerR, alpha, color = '#fff0b4', glow = '#ffd700') {
-      let rot = Math.PI / 2 * 3;
-      const step = Math.PI / 4;
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - outerR);
+      let rot = Math.PI / 2 * 3; const step = Math.PI / 4;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy - outerR);
       for (let i = 0; i < 4; i++) {
-        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
-        rot += step;
-        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
-        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR); rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR); rot += step;
       }
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.shadowBlur = 9;
-      ctx.shadowColor = glow;
-      ctx.fill();
-      ctx.restore();
+      ctx.closePath(); ctx.fillStyle = color; ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.shadowBlur = 9; ctx.shadowColor = glow; ctx.fill(); ctx.restore();
     }
 
-    const splashStars = Array.from({ length: 48 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * (height * 0.85),
-      size: Math.random() * 2.4 + 1,
-      alpha: Math.random(),
-      speed: Math.random() * 0.03 + 0.012
-    }));
-
-    const loginSkyStars = Array.from({ length: 24 }, () => ({
-      rx: Math.random(),
-      ry: Math.random() * 0.45,
-      size: Math.random() * 1.9 + 0.8,
-      alpha: Math.random(),
-      speed: Math.random() * 0.032 + 0.01
-    }));
-
-    const planetSkyStars = Array.from({ length: 56 }, () => ({
-      rx: Math.random(),
-      ry: Math.random() * 0.72,
-      size: Math.random() * 2.1 + 0.8,
-      alpha: Math.random(),
-      speed: Math.random() * 0.032 + 0.012
-    }));
-
+    const splashStars = Array.from({ length: 48 }, () => ({ x: Math.random() * width, y: Math.random() * (height * 0.85), size: Math.random() * 2.4 + 1, alpha: Math.random(), speed: Math.random() * 0.03 + 0.012 }));
+    const loginSkyStars = Array.from({ length: 24 }, () => ({ rx: Math.random(), ry: Math.random() * 0.45, size: Math.random() * 1.9 + 0.8, alpha: Math.random(), speed: Math.random() * 0.032 + 0.01 }));
+    const planetSkyStars = Array.from({ length: 56 }, () => ({ rx: Math.random(), ry: Math.random() * 0.72, size: Math.random() * 2.1 + 0.8, alpha: Math.random(), speed: Math.random() * 0.032 + 0.012 }));
     const logoSparkles = [
-      { rx: 0.28, ry: 0.19, size: 3.1, alpha: 0.2, speed: 0.032 },
-      { rx: 0.48, ry: 0.17, size: 2.8, alpha: 0.7, speed: 0.028 },
-      { rx: 0.69, ry: 0.19, size: 3.0, alpha: 0.1, speed: 0.036 },
-      { rx: 0.24, ry: 0.26, size: 2.7, alpha: 0.5, speed: 0.025 },
-      { rx: 0.44, ry: 0.28, size: 3.2, alpha: 0.9, speed: 0.030 },
-      { rx: 0.64, ry: 0.26, size: 2.8, alpha: 0.3, speed: 0.034 },
-      { rx: 0.76, ry: 0.28, size: 2.6, alpha: 0.6, speed: 0.027 },
-      { rx: 0.34, ry: 0.33, size: 2.5, alpha: 0.4, speed: 0.035 },
+      { rx: 0.28, ry: 0.19, size: 3.1, alpha: 0.2, speed: 0.032 }, { rx: 0.48, ry: 0.17, size: 2.8, alpha: 0.7, speed: 0.028 },
+      { rx: 0.69, ry: 0.19, size: 3.0, alpha: 0.1, speed: 0.036 }, { rx: 0.24, ry: 0.26, size: 2.7, alpha: 0.5, speed: 0.025 },
+      { rx: 0.44, ry: 0.28, size: 3.2, alpha: 0.9, speed: 0.030 }, { rx: 0.64, ry: 0.26, size: 2.8, alpha: 0.3, speed: 0.034 },
+      { rx: 0.76, ry: 0.28, size: 2.6, alpha: 0.6, speed: 0.027 }, { rx: 0.34, ry: 0.33, size: 2.5, alpha: 0.4, speed: 0.035 },
       { rx: 0.58, ry: 0.33, size: 2.7, alpha: 0.8, speed: 0.029 }
     ];
 
-    const shootingStars = [];
+    const shootingStars = [], chatShootingStars = [];
     setInterval(() => {
       const fromLeft = Math.random() > 0.5;
-      shootingStars.push({
-        x: fromLeft ? -20 : width + 20,
-        y: Math.random() * (height * 0.55),
-        vx: fromLeft ? (Math.random() * 6 + 5) : -(Math.random() * 6 + 5),
-        vy: Math.random() * 3 + 1.5,
-        alpha: 1
-      });
+      shootingStars.push({ x: fromLeft ? -20 : width + 20, y: Math.random() * (height * 0.55), vx: fromLeft ? (Math.random() * 6 + 5) : -(Math.random() * 6 + 5), vy: Math.random() * 3 + 1.5, alpha: 1 });
     }, 1400);
-
-    const chatShootingStars = [];
     setInterval(() => {
       const fromLeft = Math.random() > 0.5;
-      chatShootingStars.push({
-        x: fromLeft ? -25 : pWidth + 25,
-        y: Math.random() * (pHeight * 0.55),
-        vx: fromLeft ? (Math.random() * 7 + 5) : -(Math.random() * 7 + 5),
-        vy: (Math.random() - 0.35) * 3.2,
-        alpha: 1
-      });
+      chatShootingStars.push({ x: fromLeft ? -25 : pWidth + 25, y: Math.random() * (pHeight * 0.55), vx: fromLeft ? (Math.random() * 7 + 5) : -(Math.random() * 7 + 5), vy: (Math.random() - 0.35) * 3.2, alpha: 1 });
     }, 1300);
 
     function animate() {
       sCtx.clearRect(0, 0, width, height);
-      splashStars.forEach(s => {
-        s.alpha += s.speed;
-        if (s.alpha >= 1 || s.alpha <= 0.1) s.speed = -s.speed;
-        drawStar(sCtx, s.x, s.y, s.size * 2.2, s.size * 0.6, s.alpha);
-      });
-
+      splashStars.forEach(s => { s.alpha += s.speed; if (s.alpha >= 1 || s.alpha <= 0.1) s.speed = -s.speed; drawStar(sCtx, s.x, s.y, s.size * 2.2, s.size * 0.6, s.alpha); });
       for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const st = shootingStars[i];
-        st.x += st.vx;
-        st.y += st.vy;
-        st.alpha -= 0.012;
-        if (st.alpha <= 0) {
-          shootingStars.splice(i, 1);
-          continue;
-        }
+        const st = shootingStars[i]; st.x += st.vx; st.y += st.vy; st.alpha -= 0.012;
+        if (st.alpha <= 0) { shootingStars.splice(i, 1); continue; }
         const grad = sCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
-        grad.addColorStop(0, `rgba(255, 220, 120, ${st.alpha})`);
-        grad.addColorStop(0.5, `rgba(255, 110, 40, ${st.alpha * 0.6})`);
-        grad.addColorStop(1, 'rgba(255, 110, 40, 0)');
-        sCtx.beginPath();
-        sCtx.strokeStyle = grad;
-        sCtx.lineWidth = 3;
-        sCtx.lineCap = 'round';
-        sCtx.moveTo(st.x, st.y);
-        sCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
-        sCtx.stroke();
+        grad.addColorStop(0, `rgba(255, 220, 120, ${st.alpha})`); grad.addColorStop(0.5, `rgba(255, 110, 40, ${st.alpha * 0.6})`); grad.addColorStop(1, 'rgba(255, 110, 40, 0)');
+        sCtx.beginPath(); sCtx.strokeStyle = grad; sCtx.lineWidth = 3; sCtx.lineCap = 'round'; sCtx.moveTo(st.x, st.y); sCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8); sCtx.stroke();
       }
-
       lCtx.clearRect(0, 0, lWidth, lHeight);
-      loginSkyStars.forEach(s => {
-        s.alpha += s.speed;
-        if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed;
-        drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2, s.size * 0.55, s.alpha, '#e0f7ff', '#7dff9b');
-      });
-
-      logoSparkles.forEach(s => {
-        s.alpha += s.speed;
-        if (s.alpha >= 1 || s.alpha <= 0.05) s.speed = -s.speed;
-        drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff');
-      });
-
+      loginSkyStars.forEach(s => { s.alpha += s.speed; if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed; drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2, s.size * 0.55, s.alpha, '#e0f7ff', '#7dff9b'); });
+      logoSparkles.forEach(s => { s.alpha += s.speed; if (s.alpha >= 1 || s.alpha <= 0.05) s.speed = -s.speed; drawStar(lCtx, s.rx * lWidth, s.ry * lHeight, s.size * 2.4, s.size * 0.5, s.alpha, '#ffffff', '#66e0ff'); });
       pCtx.clearRect(0, 0, pWidth, pHeight);
-      planetSkyStars.forEach(s => {
-        s.alpha += s.speed;
-        if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed;
-        drawStar(pCtx, s.rx * pWidth, s.ry * pHeight, s.size * 2.2, s.size * 0.55, s.alpha, '#fff7cc', '#7dd3fc');
-      });
-
+      planetSkyStars.forEach(s => { s.alpha += s.speed; if (s.alpha >= 1 || s.alpha <= 0.08) s.speed = -s.speed; drawStar(pCtx, s.rx * pWidth, s.ry * pHeight, s.size * 2.2, s.size * 0.55, s.alpha, '#fff7cc', '#7dd3fc'); });
       for (let i = chatShootingStars.length - 1; i >= 0; i--) {
-        const st = chatShootingStars[i];
-        st.x += st.vx;
-        st.y += st.vy;
-        st.alpha -= 0.012;
-        if (st.alpha <= 0) {
-          chatShootingStars.splice(i, 1);
-          continue;
-        }
+        const st = chatShootingStars[i]; st.x += st.vx; st.y += st.vy; st.alpha -= 0.012;
+        if (st.alpha <= 0) { chatShootingStars.splice(i, 1); continue; }
         const grad = pCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
-        grad.addColorStop(0, `rgba(255, 240, 170, ${st.alpha})`);
-        grad.addColorStop(0.5, `rgba(56, 189, 248, ${st.alpha * 0.65})`);
-        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        pCtx.beginPath();
-        pCtx.strokeStyle = grad;
-        pCtx.lineWidth = 3;
-        pCtx.lineCap = 'round';
-        pCtx.moveTo(st.x, st.y);
-        pCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
-        pCtx.stroke();
+        grad.addColorStop(0, `rgba(255, 240, 170, ${st.alpha})`); grad.addColorStop(0.5, `rgba(56, 189, 248, ${st.alpha * 0.65})`); grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        pCtx.beginPath(); pCtx.strokeStyle = grad; pCtx.lineWidth = 3; pCtx.lineCap = 'round'; pCtx.moveTo(st.x, st.y); pCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8); sCtx.stroke();
       }
-
       requestAnimationFrame(animate);
     }
     animate();
