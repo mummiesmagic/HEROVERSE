@@ -62,10 +62,25 @@ serve(async (req) => {
 
     await supabase.from("otp_verifications").delete().eq("email", cleanEmail);
 
+    const finalUser = (row.username || cleanUser).toLowerCase();
     const recovery_code = makeRecoveryCode();
 
+    const { error: userErr } = await supabase
+      .from("hero_users")
+      .upsert(
+        { username: finalUser, email: cleanEmail, recovery_code },
+        { onConflict: "username" }
+      );
+
+    if (userErr) {
+      return new Response(JSON.stringify({ error: userErr.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     return new Response(
-      JSON.stringify({ ok: true, username: row.username || cleanUser, recovery_code }),
+      JSON.stringify({ ok: true, username: finalUser, recovery_code }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
