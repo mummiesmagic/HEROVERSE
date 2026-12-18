@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HERO VERSE - Chat and Play</title>
   <style>
-    :root { --locked-vh: 100dvh; --hero-scale: 1; }
+    :root { --locked-vh: 100dvh; --hero-scale: 1; --bot-scale: 1.24; --johny-scale: 1.18; }
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html {
       width: 100%; height: var(--locked-vh); background-color: #0b0214; overflow: hidden;
@@ -104,11 +104,13 @@
       position: absolute; bottom: 6px; width: 128px; height: 152px; pointer-events: auto;
       background: transparent;
       --slot-x: 0px;
-      transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(var(--hero-scale));
+      --char-boost: 1;
+      transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost)));
       transform-origin: bottom center;
     }
-    .planet-hero-slot.rob-bot-slot { left: 42%; }
+    .planet-hero-slot.rob-bot-slot { left: 42%; --char-boost: var(--bot-scale); }
     .planet-hero-slot.user-hero-slot { left: 56%; }
+    .planet-hero-slot.user-hero-slot[data-char="Johny"] { --char-boost: var(--johny-scale); }
     .planet-hero-slot.other-user-slot { left: 68%; }
 
     .pet-hero-slot {
@@ -138,10 +140,10 @@
       50% { transform: translateX(-50%) translateY(-6px) scale(var(--hero-scale)); }
     }
     @keyframes hvHeroJump {
-      0%   { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(var(--hero-scale)); }
-      35%  { transform: translate3d(calc(-50% + var(--slot-x)), -72px, 0) scale(calc(var(--hero-scale) * 1.06)); }
-      65%  { transform: translate3d(calc(-50% + var(--slot-x)), -18px, 0) scale(calc(var(--hero-scale) * 0.98)); }
-      100% { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(var(--hero-scale)); }
+      0%   { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost))); }
+      35%  { transform: translate3d(calc(-50% + var(--slot-x)), -72px, 0) scale(calc(var(--hero-scale) * var(--char-boost) * 1.06)); }
+      65%  { transform: translate3d(calc(-50% + var(--slot-x)), -18px, 0) scale(calc(var(--hero-scale) * var(--char-boost) * 0.98)); }
+      100% { transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost))); }
     }
     .planet-hero-slot.jumping { animation: hvHeroJump 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important; }
 
@@ -389,6 +391,7 @@
   ];
 
   let currentCharIndex = 0, activePetSrc = '';
+  let roomOtherUsers = []; // Populate with online users from Supabase/realtime when present
   let botIndex = 0, botTimer = null, botHideTimer = null;
   let pendingReg = { username: '', email: '', recoveryCode: '', revealed: false };
   let otpCountdownInterval = null, activeSession = null;
@@ -537,18 +540,21 @@
 
   function renderLineup() {
     const c = characters[currentCharIndex];
-    const other = characters[(currentCharIndex + 1) % characters.length];
+    const othersHtml = roomOtherUsers
+      .filter(u => u && u.avatar)
+      .map((u, idx) => `<div class="planet-hero-slot other-user-slot" style="left:${68 + idx * 11}%;"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name || 'User'}" onerror="this.style.display='none'" /></div>`)
+      .join('');
     const petHtml = activePetSrc
       ? `<div class="pet-hero-slot" onclick="event.stopPropagation(); openPetActionModal();"><span class="pet-remove-tag">Tap: Remove</span><img class="slot-hero-img" src="${activePetSrc}" alt="Pet" onerror="this.style.display='none'" /></div>`
       : '';
 
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" data-no-key="1" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
-      <div class="planet-hero-slot user-hero-slot">
+      <div class="planet-hero-slot user-hero-slot" data-char="${c.name}">
         <img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
         ${petHtml}
       </div>
-      <div class="planet-hero-slot other-user-slot"><img class="slot-hero-img" src="${other.avatar}" alt="${other.name}" onerror="this.style.display='none'" /></div>
+      ${othersHtml}
     `;
     applyHeroOffset();
     hydrateKeyedImages();
@@ -692,7 +698,6 @@
     new Razorpay({ key: RAZORPAY_KEY_ID, amount: orderData.amount_paise, currency: 'INR', name: 'HERO VERSE', description: `${orderData.coins} GB Coin Top-Up`, order_id: orderData.order_id, handler: async (resp) => { const vRes = await fetch(`${API_AUTH_BASE}/verify-razorpay-payment`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${walletState.authToken}` }, body: JSON.stringify(resp) }); const vData = await vRes.json(); if (vData.ok) { walletState.balance = Number(vData.gb_balance ?? walletState.balance); renderWalletBalanceUI(); } } }).open();
   }
 
-  /* Automatic camera: if alone, snap back to your chosen hero. If bot/other users are present, pan freely. */
   (function initPlanetTouchAndJump() {
     const stage = document.getElementById('planet-stage');
     if (!stage) return;
