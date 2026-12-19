@@ -94,43 +94,36 @@
       letter-spacing: 0.6px; pointer-events: none; white-space: nowrap;
     }
 
-    /* 3-dot red blink light across villain eye masks */
-    .villain-eyes-3dot {
+    /* Burning red eye-mask glow locked strictly to left & right eyes */
+    .villain-eyes-layer {
+      position: absolute; inset: 0;
+      pointer-events: none; z-index: 7;
+    }
+    .villain-eyes-layer.hidden { display: none; }
+    .villain-eye-bulb {
       position: absolute;
-      left: 50%;
-      width: 28%;
-      height: 5px;
-      transform: translateX(-50%);
-      pointer-events: none;
-      z-index: 6;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .villain-eyes-3dot.hidden { display: none; }
-    .villain-eyes-3dot .eye-dot {
-      width: 4.5px;
-      height: 4.5px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #ff2a2a 55%, rgba(220, 0, 0, 0) 100%);
-      box-shadow: 0 0 6px #ff0000, 0 0 12px #ff2a2a;
+      width: 6.5px; height: 4.5px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #ffffff 0%, #ff1e1e 55%, rgba(255, 0, 0, 0) 100%);
+      box-shadow: 0 0 6px #ff0000, 0 0 12px #ff1e1e, 0 0 18px rgba(255, 0, 0, 0.95);
       mix-blend-mode: screen;
-      animation: hv3DotEyeBlink 1.7s ease-in-out infinite;
+      animation: hvBurningEyeBlink 1.65s ease-in-out infinite;
     }
-    .villain-eyes-3dot .eye-dot:nth-child(2) { animation-delay: 0.14s; }
-    .villain-eyes-3dot .eye-dot:nth-child(3) { animation-delay: 0.28s; }
+    .tc-hero-box .villain-eyes-layer[data-code="VL1"] .eye-l { top: 29.6%; left: 45.2%; }
+    .tc-hero-box .villain-eyes-layer[data-code="VL1"] .eye-r { top: 29.6%; left: 54.8%; animation-delay: 0.05s; }
+    .tc-hero-box .villain-eyes-layer[data-code="VL2"] .eye-l { top: 30.9%; left: 45.5%; }
+    .tc-hero-box .villain-eyes-layer[data-code="VL2"] .eye-r { top: 30.9%; left: 54.5%; animation-delay: 0.05s; }
 
-    .tc-hero-box .villain-eyes-3dot[data-code="VL1"] { top: 29.8%; width: 26%; }
-    .tc-hero-box .villain-eyes-3dot[data-code="VL2"] { top: 31.2%; width: 25%; }
-    .user-hero-body .villain-eyes-3dot { top: 22%; width: 30%; }
+    .user-hero-body .villain-eyes-layer .eye-l { top: 21.6%; left: 44.5%; width: 7.5px; height: 5px; }
+    .user-hero-body .villain-eyes-layer .eye-r { top: 21.6%; left: 55.5%; width: 7.5px; height: 5px; animation-delay: 0.05s; }
 
-    @keyframes hv3DotEyeBlink {
-      0%, 30% { opacity: 0.12; transform: scale(0.55); }
-      45% { opacity: 1; transform: scale(1.35); }
-      62% { opacity: 0.9; transform: scale(1.05); }
-      72% { opacity: 0.08; transform: scale(0.45); }
-      84% { opacity: 1; transform: scale(1.25); }
-      100% { opacity: 0.12; transform: scale(0.55); }
+    @keyframes hvBurningEyeBlink {
+      0%, 28% { opacity: 0.08; transform: translate(-50%, -50%) scaleY(0.18) scaleX(0.85); }
+      42% { opacity: 1; transform: translate(-50%, -50%) scaleY(1.35) scaleX(1.2); }
+      58% { opacity: 0.95; transform: translate(-50%, -50%) scaleY(1.1) scaleX(1.05); }
+      68% { opacity: 0.05; transform: translate(-50%, -50%) scaleY(0.12) scaleX(0.8); }
+      80% { opacity: 1; transform: translate(-50%, -50%) scaleY(1.3) scaleX(1.15); }
+      100% { opacity: 0.08; transform: translate(-50%, -50%) scaleY(0.18) scaleX(0.85); }
     }
 
     @keyframes hvCapsuleFloat {
@@ -344,10 +337,9 @@
       <div id="tc-capsule-card" onclick="confirmCharacterSelection()">
         <div class="tc-hero-box">
           <img id="tc-hero-img" src="SH1.png" alt="Earth" onerror="this.style.display='none'" />
-          <div id="tc-villain-eyes" class="villain-eyes-3dot hidden" data-code="SH1">
-            <span class="eye-dot"></span>
-            <span class="eye-dot"></span>
-            <span class="eye-dot"></span>
+          <div id="tc-villain-eyes" class="villain-eyes-layer hidden" data-code="SH1">
+            <span class="villain-eye-bulb eye-l"></span>
+            <span class="villain-eye-bulb eye-r"></span>
           </div>
         </div>
         <img id="tc-frame-img" src="TC.png" alt="Time Capsule" onerror="this.style.display='none'" />
@@ -769,7 +761,7 @@
     const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map((u, idx) => `<div class="planet-hero-slot other-user-slot" style="left:${68 + idx * 11}%;"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name || 'User'}" onerror="this.style.display='none'" /></div>`).join('');
     const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="${aura.label}" onerror="this.style.display='none'" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
     const eyesHtml = c.isVillain
-      ? `<div class="villain-eyes-3dot" data-code="${c.code}"><span class="eye-dot"></span><span class="eye-dot"></span><span class="eye-dot"></span></div>`
+      ? `<div class="villain-eyes-layer" data-code="${c.code}"><span class="villain-eye-bulb eye-l"></span><span class="villain-eye-bulb eye-r"></span></div>`
       : '';
 
     document.getElementById('planet-heroes-lineup').innerHTML = `
