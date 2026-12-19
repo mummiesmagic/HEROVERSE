@@ -36,11 +36,43 @@
     #btn-login { top: 87.3%; }
 
     #create-account-page, #chat-window-page, #login-form-page { background: radial-gradient(circle at top, #1b1144 0%, #070314 100%); color: #fff; }
-    #char-stage { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    #char-stage { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; padding: 66px 18px 82px; gap: 10px; }
     #char-layout-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 1; }
 
+    /* Matrix-style bio panel above TC.png with black font */
+    #matrix-bio-hud {
+      position: relative; z-index: 24; width: min(360px, 94%);
+      padding: 9px 12px 10px; border-radius: 10px;
+      background: rgba(186, 230, 253, 0.78);
+      border: 1.5px solid rgba(15, 23, 42, 0.85);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), inset 0 0 10px rgba(255, 255, 255, 0.35);
+      font-family: 'Courier New', Consolas, monospace;
+      color: #05080a;
+      backdrop-filter: blur(4px);
+    }
+    .matrix-hud-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 9.5px; font-weight: 900; letter-spacing: 1px;
+      padding-bottom: 5px; margin-bottom: 6px;
+      border-bottom: 1px solid rgba(5, 8, 10, 0.38);
+      text-transform: uppercase;
+    }
+    #matrix-bio-text {
+      font-size: 12px; font-weight: 800; line-height: 1.42;
+      color: #05080a; white-space: pre-wrap; min-height: 52px;
+    }
+    .matrix-cursor {
+      display: inline-block; width: 8px; height: 13px; margin-left: 3px;
+      vertical-align: -2px; background: #05080a;
+      animation: hvMatrixBlink 0.7s steps(1, end) infinite;
+    }
+    @keyframes hvMatrixBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
     #tc-capsule-card {
-      position: relative; z-index: 20; width: min(290px, 78%); aspect-ratio: 3 / 4;
+      position: relative; z-index: 20; width: min(265px, 74%); aspect-ratio: 3 / 4;
       display: flex; justify-content: center; align-items: center; cursor: pointer;
       filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.55));
       transition: transform 0.2s ease;
@@ -55,9 +87,9 @@
       object-fit: contain; pointer-events: none;
     }
     .tc-select-hint {
-      position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%); z-index: 25;
-      padding: 7px 16px; border-radius: 999px; background: rgba(15, 23, 42, 0.9);
-      border: 1.5px solid #facc15; color: #fde047; font-size: 12px; font-weight: 800;
+      position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); z-index: 25;
+      padding: 6px 14px; border-radius: 999px; background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 800;
       letter-spacing: 0.6px; pointer-events: none; white-space: nowrap;
     }
 
@@ -69,9 +101,9 @@
     .char-top-bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 30; }
     .mini-pill-btn { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #facc15; color: #fde047; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .char-name-badge { padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1.5px solid #38bdf8; color: #e0f2fe; font-size: 11.5px; font-weight: 700; }
-    .yellow-arrow-btn { position: absolute; top: 47%; transform: translateY(-50%); width: 46px; height: 54px; border-radius: 14px; border: 2px solid #fef08a; background: #facc15; color: #1e1b4b; font-size: 20px; font-weight: 900; cursor: pointer; z-index: 32; }
-    #prev-char-btn { left: 6%; } #next-char-btn { right: 6%; }
-    #select-char-btn { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fecaca; background: #dc2626; color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; z-index: 32; }
+    .yellow-arrow-btn { position: absolute; top: 54%; transform: translateY(-50%); width: 44px; height: 52px; border-radius: 14px; border: 2px solid #fef08a; background: #facc15; color: #1e1b4b; font-size: 20px; font-weight: 900; cursor: pointer; z-index: 32; }
+    #prev-char-btn { left: 4.5%; } #next-char-btn { right: 4.5%; }
+    #select-char-btn { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fecaca; background: #dc2626; color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; z-index: 32; }
 
     #planet-stage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: none; background: #070314; }
     .planet-top-bar { position: relative; z-index: 30; padding: max(10px, env(safe-area-inset-top)) 12px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -219,11 +251,20 @@
     <div id="char-stage">
       <div class="char-top-bar">
         <button class="mini-pill-btn" type="button" onclick="openScreen('login-screen')">← Back</button>
-        <div id="char-counter-badge" class="char-name-badge">HERO 1 (1 / 10)</div>
+        <div id="char-counter-badge" class="char-name-badge">EARTH (1 / 10)</div>
       </div>
       <img id="char-layout-img" src="lay_blue.png" alt="Layout" onerror="this.style.display='none'" />
+
+      <div id="matrix-bio-hud">
+        <div class="matrix-hud-header">
+          <span>MODE: MATRIX BIO SCAN</span>
+          <span id="matrix-slot-code">SH1</span>
+        </div>
+        <div id="matrix-bio-text"></div><span class="matrix-cursor"></span>
+      </div>
+
       <div id="tc-capsule-card" onclick="confirmCharacterSelection()">
-        <img id="tc-hero-img" src="SH1.png" alt="Hero 1" onerror="this.style.display='none'" />
+        <img id="tc-hero-img" src="SH1.png" alt="Earth" onerror="this.style.display='none'" />
         <img id="tc-frame-img" src="TC.png" alt="Time Capsule" onerror="this.style.display='none'" />
         <div class="tc-select-hint">Tap Capsule to Select</div>
       </div>
@@ -367,16 +408,16 @@
   const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
 
   const characters = [
-    { name: 'Hero 1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH1.png', role: 'Superhero' },
-    { name: 'Hero 2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH2.png', role: 'Superhero' },
-    { name: 'Hero 3', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH3.png', role: 'Superhero' },
-    { name: 'Hero 4', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH4.png', role: 'Superhero' },
-    { name: 'Hero 5', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH5.png', role: 'Superhero' },
-    { name: 'Hero 6', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW1.png', role: 'Female Superhero' },
-    { name: 'Hero 7', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW2.png', role: 'Female Superhero' },
-    { name: 'Hero 8', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW3.png', role: 'Female Superhero' },
-    { name: 'Hero 9', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW4.png', role: 'Female Superhero' },
-    { name: 'Hero 10', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW5.png', role: 'Female Superhero' }
+    { name: 'Earth', code: 'SH1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH1.png', role: 'Superhero', bio: 'Name : Earth\nAge : unknown\nPower : Power of Earth' },
+    { name: 'Arrow', code: 'SH2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH2.png', role: 'Superhero', bio: 'Name : Arrow\nAge : unknown\nPower : Power of Red  Arrows' },
+    { name: 'Horus', code: 'SH3', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH3.png', role: 'Superhero', bio: 'Name : Horus\nAge : unknown\nPower : Power of Sun' },
+    { name: 'Tornado', code: 'SH4', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH4.png', role: 'Superhero', bio: 'Name : Tornado\nAge : unknown\nPower : Power of Tornado' },
+    { name: 'Smoke', code: 'SH5', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH5.png', role: 'Superhero', bio: 'Name : Smoke\nAge : unknown\nPower : Power of Smoke' },
+    { name: 'Earth', code: 'SW1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW1.png', role: 'Female Superhero', bio: 'Name : Earth\nAge : unknown\nPower : Power of Earth' },
+    { name: 'Arrow', code: 'SW2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW2.png', role: 'Female Superhero', bio: 'Name : Arrow\nAge : unknown\nPower : Power of Red  Arrows' },
+    { name: 'Horus', code: 'SW3', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW3.png', role: 'Female Superhero', bio: 'Name : Horus\nAge : unknown\nPower : Power of Sun' },
+    { name: 'Tornado', code: 'SW4', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW4.png', role: 'Female Superhero', bio: 'Name : Tornado\nAge : unknown\nPower : Power of Tornado' },
+    { name: 'Smoke', code: 'SW5', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW5.png', role: 'Female Superhero', bio: 'Name : Smoke\nAge : unknown\nPower : Power of Smoke' }
   ];
 
   const AURAS = [
@@ -408,11 +449,44 @@
   let currentCharIndex = 0;
   let activeAuraId = '';
   let auraCurrentRaf = null;
+  let matrixTypeTimer = null;
   let roomOtherUsers = [];
   let botIndex = 0, botTimer = null, botHideTimer = null;
   let activeSession = null;
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
+
+  function typeMatrixBio(bioText) {
+    const el = document.getElementById('matrix-bio-text');
+    if (!el) return;
+    if (matrixTypeTimer) { clearInterval(matrixTypeTimer); matrixTypeTimer = null; }
+    el.textContent = '';
+    const glyphs = '01#<>/*+';
+    let idx = 0;
+    matrixTypeTimer = setInterval(() => {
+      if (idx >= bioText.length) {
+        clearInterval(matrixTypeTimer);
+        matrixTypeTimer = null;
+        return;
+      }
+      const ch = bioText[idx];
+      if (ch === '\n' || ch === ' ' || ch === ':') {
+        el.textContent += ch;
+        idx += 1;
+        return;
+      }
+      const scramble = glyphs[Math.floor(Math.random() * glyphs.length)];
+      el.textContent += scramble;
+      const pos = idx;
+      setTimeout(() => {
+        const cur = el.textContent;
+        if (cur.length > pos) {
+          el.textContent = cur.slice(0, pos) + ch + cur.slice(pos + 1);
+        }
+      }, 28);
+      idx += 1;
+    }, 22);
+  }
 
   function renderAurasDrawer() {
     const panel = document.getElementById('drawer-auras-panel');
@@ -535,11 +609,13 @@
   function renderCharacterCarousel() {
     const c = characters[currentCharIndex] || characters[0];
     document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
+    document.getElementById('matrix-slot-code').textContent = c.code;
     const layoutImg = document.getElementById('char-layout-img');
     const heroImg = document.getElementById('tc-hero-img');
     const frameImg = document.getElementById('tc-frame-img');
     layoutImg.style.display = 'block'; heroImg.style.display = 'block'; frameImg.style.display = 'block';
     layoutImg.src = c.layout; heroImg.src = c.avatar; frameImg.src = c.capsule;
+    typeMatrixBio(c.bio);
   }
 
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
@@ -669,13 +745,13 @@
   function filterSearchUsers(q) {
     const query = String(q || '').trim().toLowerCase(), list = document.getElementById('search-results-list');
     if (!query) { list.innerHTML = `<div class="status-note" style="text-align:center;padding:14px;">Type a username to search.</div>`; return; }
-    const hits = characters.filter(c => c.name.toLowerCase().includes(query));
-    list.innerHTML = hits.length ? hits.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#1e293b;"><button type="button" onclick="openUserProfile('${u.name}')" style="background:none;border:none;color:#fde047;font-weight:700;cursor:pointer;">${u.name}</button><button type="button" onclick="closeSearchUsersModal();alert('Private Messages with ${u.name}')" style="padding:5px 9px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:11px;cursor:pointer;">PM</button></div>`).join('') : `<div class="status-note err" style="text-align:center;padding:14px;">No user found.</div>`;
+    const hits = characters.filter(c => c.name.toLowerCase().includes(query) || c.code.toLowerCase().includes(query));
+    list.innerHTML = hits.length ? hits.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#1e293b;"><button type="button" onclick="openUserProfile('${u.code}')" style="background:none;border:none;color:#fde047;font-weight:700;cursor:pointer;">${u.name} (${u.code})</button><button type="button" onclick="closeSearchUsersModal();alert('Private Messages with ${u.name}')" style="padding:5px 9px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:11px;cursor:pointer;">PM</button></div>`).join('') : `<div class="status-note err" style="text-align:center;padding:14px;">No user found.</div>`;
   }
-  function openUserProfile(name) {
-    const u = characters.find(c => c.name === name); if (!u) return; closeSearchUsersModal();
+  function openUserProfile(code) {
+    const u = characters.find(c => c.code === code); if (!u) return; closeSearchUsersModal();
     document.getElementById('profile-modal-title').textContent = `${u.name.toUpperCase()} PROFILE`;
-    document.getElementById('profile-modal-username').textContent = u.name;
+    document.getElementById('profile-modal-username').textContent = `${u.name} (${u.code})`;
     document.getElementById('profile-modal-role').textContent = u.role;
     document.getElementById('profile-modal-avatar').src = u.avatar;
     document.getElementById('profile-send-pm-btn').onclick = () => { closeUserProfileModal(); alert(`Private Messages with ${u.name}`); };
