@@ -115,8 +115,8 @@
     #side-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 60; }
     #side-drawer-backdrop.open { display: block; }
     #side-drawer {
-      position: fixed; top: 0; left: -82%; width: 78%; max-width: 300px; height: calc(var(--locked-vh) - 46px);
-      background: #0f172a; border-right: 1.5px solid #38bdf8; z-index: 75; padding: 14px 12px;
+      position: fixed; top: 0; left: -82%; width: 72%; max-width: 270px; height: calc(var(--locked-vh) - 46px);
+      background: #0f172a; border-right: 1.5px solid #38bdf8; z-index: 75; padding: 12px 10px;
       display: flex; flex-direction: column; gap: 6px; overflow-y: auto; transition: left 0.25s ease;
     }
     #side-drawer.open { left: 0; }
@@ -795,6 +795,14 @@
   }
   function setRegNote(msg, cls = '') { const el = document.getElementById('reg-status-note'); el.textContent = msg; el.className = `status-note ${cls}`; }
 
+  function getLocalUsers() {
+    try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); }
+    catch (_) { return {}; }
+  }
+  function saveLocalUsers(users) {
+    localStorage.setItem('hv_local_users', JSON.stringify(users));
+  }
+
   async function registerWithUsernamePassword() {
     const username = document.getElementById('reg-username').value.trim(), password = document.getElementById('reg-password').value;
     if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) { setRegNote('Username 3-16 letters/numbers/_ hona chahiye.', 'err'); return; }
@@ -807,7 +815,17 @@
       activeSession = data; walletState.balance = Number(data.gb_balance || 0); walletState.authToken = data.token || '';
       renderWalletBalanceUI(); document.getElementById('session-user-pill').textContent = username;
       setRegNote('Account created! Ab aap username & password se login kar sakte hain.', 'ok');
-    } catch (_) { setRegNote('Edge Function deploy hone ke baad register kaam karega.', 'err'); }
+    } catch (_) {
+      const key = username.toLowerCase();
+      const users = getLocalUsers();
+      if (users[key]) { setRegNote('Yeh username pehle se registered hai.', 'err'); return; }
+      users[key] = { username, password, hero_name: heroName, gb_balance: 0 };
+      saveLocalUsers(users);
+      activeSession = { username, token: 'local-demo-token' };
+      walletState.balance = 0; walletState.authToken = 'local-demo-token';
+      renderWalletBalanceUI(); document.getElementById('session-user-pill').textContent = username;
+      setRegNote('Local account created! Ab Login page se sign in kar sakte hain.', 'ok');
+    }
   }
 
   async function loginWithUsernamePassword() {
@@ -820,7 +838,18 @@
       if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; }
       activeSession = data; walletState.isUnlimitedDev = Boolean(data.is_unlimited_dev); walletState.balance = Number(data.gb_balance || 0); walletState.authToken = data.token || '';
       renderWalletBalanceUI(); document.getElementById('session-user-pill').textContent = data.username || username; openScreen('chat-window-page');
-    } catch (_) { note.textContent = 'Server reach nahi ho pa raha. Edge Function check karein.'; note.className = 'status-note err'; }
+    } catch (_) {
+      const user = getLocalUsers()[username.toLowerCase()];
+      if (!user || user.password !== password) {
+        note.textContent = 'Invalid username ya password (ya Edge Function deploy karein).';
+        note.className = 'status-note err';
+        return;
+      }
+      activeSession = { username: user.username, token: 'local-demo-token' };
+      walletState.balance = Number(user.gb_balance || 0); walletState.authToken = 'local-demo-token';
+      renderWalletBalanceUI(); document.getElementById('session-user-pill').textContent = user.username;
+      openScreen('chat-window-page');
+    }
   }
 
   function openSearchUsersModal() { closeSideDrawer(); const input = document.getElementById('user-search-input'); input.value = ''; document.getElementById('search-results-list').innerHTML = `<div class="status-note" style="text-align:center;padding:12px;">Type a username to search.</div>`; document.getElementById('search-users-modal').classList.add('open'); setTimeout(() => input.focus(), 80); }
