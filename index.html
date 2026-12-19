@@ -94,38 +94,6 @@
       letter-spacing: 0.6px; pointer-events: none; white-space: nowrap;
     }
 
-    /* Burning red eye-mask glow locked strictly to left & right eyes */
-    .villain-eyes-layer {
-      position: absolute; inset: 0;
-      pointer-events: none; z-index: 7;
-    }
-    .villain-eyes-layer.hidden { display: none; }
-    .villain-eye-bulb {
-      position: absolute;
-      width: 6.5px; height: 4.5px;
-      border-radius: 999px;
-      background: radial-gradient(circle, #ffffff 0%, #ff1e1e 55%, rgba(255, 0, 0, 0) 100%);
-      box-shadow: 0 0 6px #ff0000, 0 0 12px #ff1e1e, 0 0 18px rgba(255, 0, 0, 0.95);
-      mix-blend-mode: screen;
-      animation: hvBurningEyeBlink 1.65s ease-in-out infinite;
-    }
-    .tc-hero-box .villain-eyes-layer[data-code="VL1"] .eye-l { top: 29.6%; left: 45.2%; }
-    .tc-hero-box .villain-eyes-layer[data-code="VL1"] .eye-r { top: 29.6%; left: 54.8%; animation-delay: 0.05s; }
-    .tc-hero-box .villain-eyes-layer[data-code="VL2"] .eye-l { top: 30.9%; left: 45.5%; }
-    .tc-hero-box .villain-eyes-layer[data-code="VL2"] .eye-r { top: 30.9%; left: 54.5%; animation-delay: 0.05s; }
-
-    .user-hero-body .villain-eyes-layer .eye-l { top: 21.6%; left: 44.5%; width: 7.5px; height: 5px; }
-    .user-hero-body .villain-eyes-layer .eye-r { top: 21.6%; left: 55.5%; width: 7.5px; height: 5px; animation-delay: 0.05s; }
-
-    @keyframes hvBurningEyeBlink {
-      0%, 28% { opacity: 0.08; transform: translate(-50%, -50%) scaleY(0.18) scaleX(0.85); }
-      42% { opacity: 1; transform: translate(-50%, -50%) scaleY(1.35) scaleX(1.2); }
-      58% { opacity: 0.95; transform: translate(-50%, -50%) scaleY(1.1) scaleX(1.05); }
-      68% { opacity: 0.05; transform: translate(-50%, -50%) scaleY(0.12) scaleX(0.8); }
-      80% { opacity: 1; transform: translate(-50%, -50%) scaleY(1.3) scaleX(1.15); }
-      100% { opacity: 0.08; transform: translate(-50%, -50%) scaleY(0.18) scaleX(0.85); }
-    }
-
     @keyframes hvCapsuleFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-10px); }
@@ -337,10 +305,6 @@
       <div id="tc-capsule-card" onclick="confirmCharacterSelection()">
         <div class="tc-hero-box">
           <img id="tc-hero-img" src="SH1.png" alt="Earth" onerror="this.style.display='none'" />
-          <div id="tc-villain-eyes" class="villain-eyes-layer hidden" data-code="SH1">
-            <span class="villain-eye-bulb eye-l"></span>
-            <span class="villain-eye-bulb eye-r"></span>
-          </div>
         </div>
         <img id="tc-frame-img" src="TC.png" alt="Time Capsule" onerror="this.style.display='none'" />
         <div class="tc-select-hint">Tap Capsule to Select</div>
@@ -493,18 +457,18 @@
   const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
 
   const characters = [
-    { name: 'Earth', code: 'SH1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH1.png', role: 'Superhero', isVillain: false, bio: 'Name : Earth\nAge : unknown\nPower : Power of Earth' },
-    { name: 'Arrow', code: 'SH2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH2.png', role: 'Superhero', isVillain: false, bio: 'Name : Arrow\nAge : unknown\nPower : Power of Red  Arrows' },
-    { name: 'Horus', code: 'SH3', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH3.png', role: 'Superhero', isVillain: false, bio: 'Name : Horus\nAge : unknown\nPower : Power of Sun' },
-    { name: 'Tornado', code: 'SH4', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH4.png', role: 'Superhero', isVillain: false, bio: 'Name : Tornado\nAge : unknown\nPower : Power of Tornado' },
-    { name: 'Smoke', code: 'SH5', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH5.png', role: 'Superhero', isVillain: false, bio: 'Name : Smoke\nAge : unknown\nPower : Power of Smoke' },
-    { name: 'Earth', code: 'SW1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW1.png', role: 'Female Superhero', isVillain: false, bio: 'Name : Earth\nAge : unknown\nPower : Power of Earth' },
-    { name: 'Arrow', code: 'SW2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW2.png', role: 'Female Superhero', isVillain: false, bio: 'Name : Arrow\nAge : unknown\nPower : Power of Red  Arrows' },
-    { name: 'Horus', code: 'SW3', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW3.png', role: 'Female Superhero', isVillain: false, bio: 'Name : Horus\nAge : unknown\nPower : Power of Sun' },
-    { name: 'Tornado', code: 'SW4', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW4.png', role: 'Female Superhero', isVillain: false, bio: 'Name : Tornado\nAge : unknown\nPower : Power of Tornado' },
-    { name: 'Smoke', code: 'SW5', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW5.png', role: 'Female Superhero', isVillain: false, bio: 'Name : Smoke\nAge : unknown\nPower : Power of Smoke' },
-    { name: 'Doom', code: 'VL1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'VL1.png', role: 'Villain', isVillain: true, bio: 'Name : Doom\nAge : Unknown\nPower : Power of Darkness' },
-    { name: 'Nightmare', code: 'VL2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'VL2.png', role: 'Female Villain', isVillain: true, bio: 'Name : Nightmare\nAge : Unknown\nPower : Power of Fear' }
+    { name: 'Earth', code: 'SH1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH1.png', role: 'Superhero', bio: 'Name : Earth\nAge : unknown\nPower : Power of Earth' },
+    { name: 'Arrow', code: 'SH2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH2.png', role: 'Superhero', bio: 'Name : Arrow\nAge : unknown\nPower : Power of Red  Arrows' },
+    { name: 'Horus', code: 'SH3', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH3.png', role: 'Superhero', bio: 'Name : Horus\nAge : unknown\nPower : Power of Sun' },
+    { name: 'Tornado', code: 'SH4', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH4.png', role: 'Superhero', bio: 'Name : Tornado\nAge : unknown\nPower : Power of Tornado' },
+    { name: 'Smoke', code: 'SH5', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH5.png', role: 'Superhero', bio: 'Name : Smoke\nAge : unknown\nPower : Power of Smoke' },
+    { name: 'Earth', code: 'SW1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW1.png', role: 'Female Superhero', bio: 'Name : Earth\nAge : unknown\nPower : Power of Earth' },
+    { name: 'Arrow', code: 'SW2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW2.png', role: 'Female Superhero', bio: 'Name : Arrow\nAge : unknown\nPower : Power of Red  Arrows' },
+    { name: 'Horus', code: 'SW3', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW3.png', role: 'Female Superhero', bio: 'Name : Horus\nAge : unknown\nPower : Power of Sun' },
+    { name: 'Tornado', code: 'SW4', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW4.png', role: 'Female Superhero', bio: 'Name : Tornado\nAge : unknown\nPower : Power of Tornado' },
+    { name: 'Smoke', code: 'SW5', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SW5.png', role: 'Female Superhero', bio: 'Name : Smoke\nAge : unknown\nPower : Power of Smoke' },
+    { name: 'Doom', code: 'VL1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'VL1.png', role: 'Villain', bio: 'Name : Doom\nAge : Unknown\nPower : Power of Darkness' },
+    { name: 'Nightmare', code: 'VL2', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'VL2.png', role: 'Female Villain', bio: 'Name : Nightmare\nAge : Unknown\nPower : Power of Fear' }
   ];
 
   const AURAS = [
@@ -741,13 +705,8 @@
     const layoutImg = document.getElementById('char-layout-img');
     const heroImg = document.getElementById('tc-hero-img');
     const frameImg = document.getElementById('tc-frame-img');
-    const villainEyes = document.getElementById('tc-villain-eyes');
     layoutImg.style.display = 'block'; heroImg.style.display = 'block'; frameImg.style.display = 'block';
     layoutImg.src = c.layout; heroImg.src = c.avatar; frameImg.src = c.capsule;
-    if (villainEyes) {
-      villainEyes.dataset.code = c.code;
-      villainEyes.classList.toggle('hidden', !c.isVillain);
-    }
     typeMatrixBio(c.bio);
   }
 
@@ -760,9 +719,6 @@
     const aura = AURAS.find(a => a.id === activeAuraId) || null;
     const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map((u, idx) => `<div class="planet-hero-slot other-user-slot" style="left:${68 + idx * 11}%;"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name || 'User'}" onerror="this.style.display='none'" /></div>`).join('');
     const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="${aura.label}" onerror="this.style.display='none'" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
-    const eyesHtml = c.isVillain
-      ? `<div class="villain-eyes-layer" data-code="${c.code}"><span class="villain-eye-bulb eye-l"></span><span class="villain-eye-bulb eye-r"></span></div>`
-      : '';
 
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
@@ -770,7 +726,6 @@
         ${auraHtml}
         <div class="user-hero-body">
           <img id="user-hero-avatar-img" class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
-          ${eyesHtml}
         </div>
         <canvas id="hero-fx-canvas"></canvas>
       </div>
