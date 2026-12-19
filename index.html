@@ -179,6 +179,16 @@
       z-index: 2; pointer-events: none; mix-blend-mode: screen;
     }
 
+    /* Power FX canvas centered around the hero */
+    #hero-fx-canvas {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 340px; height: 340px;
+      transform: translate(-50%, -56%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
     .slot-hero-img {
       position: relative; z-index: 3;
       width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
@@ -190,6 +200,40 @@
       animation: hvHeroFloat 2.6s ease-in-out infinite;
     }
     .rob-bot-slot .slot-hero-img { animation: hvIdleBreath 2.8s ease-in-out infinite 0.4s; }
+
+    /* Hand sign button & dropdown right above the Send button */
+    #hand-anim-control {
+      position: absolute; right: 12px; bottom: 54px; z-index: 82;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    }
+    #hand-anim-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid #facc15;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde047; font-size: 21px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+    #hand-anim-btn.running {
+      border-color: #4ade80;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.65);
+    }
+    #hand-anim-dropdown {
+      display: none; flex-direction: column; gap: 5px;
+      padding: 6px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+      min-width: 112px;
+    }
+    #hand-anim-dropdown.open { display: flex; }
+    .hand-opt-btn {
+      width: 100%; padding: 8px 12px; border-radius: 8px;
+      border: none; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; text-align: center;
+    }
+    .hand-opt-btn.animate { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+    .hand-opt-btn.stop { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
 
     @keyframes hvAuraPulse {
       0% { transform: scale(0.97); opacity: 0.85; }
@@ -329,6 +373,15 @@
         <div id="planet-heroes-lineup"></div>
       </div>
 
+      <!-- Hand sign animation control above Send button -->
+      <div id="hand-anim-control">
+        <div id="hand-anim-dropdown">
+          <button type="button" class="hand-opt-btn animate" onclick="startHeroPowerAnimations()">Animate</button>
+          <button type="button" class="hand-opt-btn stop" onclick="stopHeroPowerAnimations()">Stop</button>
+        </div>
+        <button id="hand-anim-btn" type="button" title="Character Animations" onclick="toggleHandAnimDropdown(event)">&#9995;</button>
+      </div>
+
       <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
         <input id="chat-input" type="text" placeholder="Ask Rob Bot in English..." autocomplete="off" />
         <button id="send-btn" type="submit">Send</button>
@@ -431,7 +484,8 @@
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app. Thanks for your cooperation' },
     { q: 'How to use send private messages ?', a: 'Click menu, Search username, then tap Send Private Messages. Thanks for your cooperation' },
     { q: 'How can I move my Character?', a: 'Double-tap anywhere left or right to jump there. Swipe to pan the room.' },
-    { q: 'How to use Auras?', a: 'Open Menu > Auras to equip one aura, and tap Remove inside the Auras list to clear it.' }
+    { q: 'How to use Auras?', a: 'Open Menu > Auras to equip one aura, and tap Remove inside the Auras list to clear it.' },
+    { q: 'How to animate my Hero?', a: 'Tap the hand button above Send, then choose Animate or Stop.' }
   ];
 
   const GB_PACKS = [
@@ -449,6 +503,238 @@
   let activeSession = null;
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
+
+  /* 5-Second Random Hero Power Animation State */
+  let fxActive = false;
+  let fxInterval = null;
+  let fxRaf = null;
+  let fxParticles = [];
+  let lastFxType = -1;
+
+  function toggleHandAnimDropdown(e) {
+    if (e) e.stopPropagation();
+    document.getElementById('hand-anim-dropdown')?.classList.toggle('open');
+  }
+
+  function closeHandAnimDropdown() {
+    document.getElementById('hand-anim-dropdown')?.classList.remove('open');
+  }
+
+  function spawnFxBurst(type) {
+    const count = type === 4 ? 16 : 14;
+    const cx = 170, cy = 170;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const speed = 2.0 + Math.random() * 1.4;
+      fxParticles.push({
+        type,
+        x: cx + Math.cos(angle) * 20,
+        y: cy + Math.sin(angle) * 24,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (type === 4 ? 0.8 : 0),
+        angle,
+        spin: (Math.random() > 0.5 ? 1 : -1) * (0.18 + Math.random() * 0.16),
+        rot: angle,
+        size: type === 3 ? (9 + Math.random() * 5) : (10 + Math.random() * 4),
+        life: 1,
+        decay: 0.0085 + Math.random() * 0.003
+      });
+    }
+  }
+
+  function drawRedArrow(ctx, s) {
+    ctx.save();
+    ctx.shadowColor = '#ef4444';
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = '#ff2a2a';
+    ctx.fillStyle = '#ff2a2a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-s * 1.35, 0);
+    ctx.lineTo(s * 0.65, 0);
+    ctx.stroke();
+    // Arrowhead
+    ctx.beginPath();
+    ctx.moveTo(s * 1.25, 0);
+    ctx.lineTo(s * 0.4, -s * 0.5);
+    ctx.lineTo(s * 0.4, s * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    // Tail feathers
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-s * 1.35, 0); ctx.lineTo(-s * 1.75, -s * 0.42);
+    ctx.moveTo(-s * 1.35, 0); ctx.lineTo(-s * 1.75, s * 0.42);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawYellowShuriken(ctx, s) {
+    ctx.save();
+    ctx.shadowColor = '#facc15';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#fde047';
+    ctx.strokeStyle = '#ca8a04';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const a = (Math.PI / 2) * i;
+      const tipX = Math.cos(a) * s * 1.2;
+      const tipY = Math.sin(a) * s * 1.2;
+      const midX = Math.cos(a + 0.55) * s * 0.36;
+      const midY = Math.sin(a + 0.55) * s * 0.36;
+      if (i === 0) ctx.moveTo(tipX, tipY);
+      else ctx.lineTo(tipX, tipY);
+      ctx.lineTo(midX, midY);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGreenKnife(ctx, s) {
+    ctx.save();
+    ctx.shadowColor = '#22c55e';
+    ctx.shadowBlur = 10;
+    // Blade
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.moveTo(s * 1.35, 0);
+    ctx.lineTo(-s * 0.1, -s * 0.32);
+    ctx.lineTo(-s * 0.35, 0);
+    ctx.lineTo(-s * 0.1, s * 0.32);
+    ctx.closePath();
+    ctx.fill();
+    // Guard
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(-s * 0.42, -s * 0.48, s * 0.18, s * 0.96);
+    // Handle
+    ctx.fillStyle = '#052e16';
+    ctx.fillRect(-s * 1.12, -s * 0.18, s * 0.72, s * 0.36);
+    ctx.restore();
+  }
+
+  function drawFireBall(ctx, s) {
+    ctx.save();
+    ctx.shadowColor = '#f97316';
+    ctx.shadowBlur = 14;
+    // Flame tail
+    const tailGrad = ctx.createLinearGradient(0, 0, -s * 1.9, 0);
+    tailGrad.addColorStop(0, 'rgba(249, 115, 22, 0.95)');
+    tailGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    ctx.fillStyle = tailGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.7);
+    ctx.lineTo(-s * 1.9, 0);
+    ctx.lineTo(0, s * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    // Core orb
+    const orbGrad = ctx.createRadialGradient(s * 0.15, 0, s * 0.1, 0, 0, s * 0.85);
+    orbGrad.addColorStop(0, '#fef08a');
+    orbGrad.addColorStop(0.55, '#f97316');
+    orbGrad.addColorStop(1, '#dc2626');
+    ctx.fillStyle = orbGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPinkHeart(ctx, s) {
+    ctx.save();
+    ctx.shadowColor = '#ec4899';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#f472b6';
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.35);
+    ctx.bezierCurveTo(-s * 0.95, -s * 0.25, -s * 0.85, -s * 1.05, 0, -s * 0.45);
+    ctx.bezierCurveTo(s * 0.85, -s * 1.05, s * 0.95, -s * 0.25, 0, s * 0.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function runHeroFxLoop() {
+    if (fxRaf) cancelAnimationFrame(fxRaf);
+    const tick = () => {
+      const canvas = document.getElementById('hero-fx-canvas');
+      if (canvas) {
+        if (canvas.width !== 340) canvas.width = 340;
+        if (canvas.height !== 340) canvas.height = 340;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 340, 340);
+
+        for (let i = fxParticles.length - 1; i >= 0; i--) {
+          const p = fxParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.type === 1) p.rot += p.spin; // spin shuriken
+          p.life -= p.decay;
+          if (p.life <= 0) { fxParticles.splice(i, 1); continue; }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+          ctx.translate(p.x, p.y);
+          if (p.type === 4) {
+            drawPinkHeart(ctx, p.size);
+          } else {
+            ctx.rotate(p.rot);
+            if (p.type === 0) drawRedArrow(ctx, p.size);
+            else if (p.type === 1) drawYellowShuriken(ctx, p.size);
+            else if (p.type === 2) drawGreenKnife(ctx, p.size);
+            else if (p.type === 3) drawFireBall(ctx, p.size);
+          }
+          ctx.restore();
+        }
+      }
+      if (fxActive || fxParticles.length > 0) {
+        fxRaf = requestAnimationFrame(tick);
+      } else {
+        fxRaf = null;
+      }
+    };
+    fxRaf = requestAnimationFrame(tick);
+  }
+
+  function triggerRandomPowerAnimation() {
+    let next = Math.floor(Math.random() * 5);
+    if (next === lastFxType) next = (next + 1) % 5;
+    lastFxType = next;
+    fxParticles = [];
+    spawnFxBurst(next);
+    runHeroFxLoop();
+  }
+
+  function startHeroPowerAnimations() {
+    closeHandAnimDropdown();
+    fxActive = true;
+    document.getElementById('hand-anim-btn')?.classList.add('running');
+    if (fxInterval) clearInterval(fxInterval);
+    triggerRandomPowerAnimation();
+    fxInterval = setInterval(() => {
+      if (fxActive) triggerRandomPowerAnimation();
+    }, 5000);
+  }
+
+  function stopHeroPowerAnimations() {
+    closeHandAnimDropdown();
+    fxActive = false;
+    document.getElementById('hand-anim-btn')?.classList.remove('running');
+    if (fxInterval) { clearInterval(fxInterval); fxInterval = null; }
+    fxParticles = [];
+    if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
+    const canvas = document.getElementById('hero-fx-canvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
 
   function typeMatrixBio(bioText) {
     const el = document.getElementById('matrix-bio-text');
@@ -589,11 +875,12 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     closeSideDrawer();
+    closeHandAnimDropdown();
     syncViewportLock();
     if (id === 'create-account-page') renderCharacterCarousel();
     if (id === 'chat-window-page') { renderLineup(); startBotCycle(); }
   }
-  function openSideDrawer(e) { if (e) e.stopPropagation(); renderAurasDrawer(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
+  function openSideDrawer(e) { if (e) e.stopPropagation(); closeHandAnimDropdown(); renderAurasDrawer(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
   function toggleRegisterDropdown() { document.getElementById('register-dropdown').classList.toggle('open'); }
   function openRegisterModal() { openScreen('chat-window-page'); openSideDrawer(); document.getElementById('drawer-settings-panel').classList.add('open'); document.getElementById('register-dropdown').classList.add('open'); }
@@ -635,12 +922,14 @@
       <div class="planet-hero-slot user-hero-slot" data-char="${c.name}">
         ${auraHtml}
         <img id="user-hero-avatar-img" class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
+        <canvas id="hero-fx-canvas"></canvas>
       </div>
       ${othersHtml}
     `;
     applyHeroOffset();
     if (aura) startAuraCurrentAnimation(aura);
     else if (auraCurrentRaf) { cancelAnimationFrame(auraCurrentRaf); auraCurrentRaf = null; }
+    if (fxActive || fxParticles.length > 0) runHeroFxLoop();
   }
 
   function showSingleBotQA(pair) {
@@ -821,7 +1110,8 @@
     }
 
     stage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, input, aside, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
+      if (e.target.closest('button, input, aside, #hand-anim-control, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
+      closeHandAnimDropdown();
       const now = Date.now();
       if (now - lastTap < 320) { triggerJumpToClientX(e.clientX); lastTap = 0; mode = null; return; }
       lastTap = now;
