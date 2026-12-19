@@ -94,32 +94,43 @@
       letter-spacing: 0.6px; pointer-events: none; white-space: nowrap;
     }
 
-    /* Villain chest circle red light blink overlay */
-    .villain-chest-core {
+    /* 3-dot red blink light across villain eye masks */
+    .villain-eyes-3dot {
       position: absolute;
       left: 50%;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
+      width: 28%;
+      height: 5px;
       transform: translateX(-50%);
       pointer-events: none;
       z-index: 6;
-      background: radial-gradient(circle, #ffffff 0%, #ff2a2a 48%, rgba(220, 0, 0, 0.9) 75%, rgba(255, 0, 0, 0) 100%);
-      border: 1.5px solid rgba(255, 180, 180, 0.9);
-      box-shadow: 0 0 8px #ff0000, 0 0 16px #ff2a2a;
-      mix-blend-mode: screen;
-      animation: hvChestRedBlink 1.3s ease-in-out infinite;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .villain-chest-core.hidden { display: none; }
-    .tc-hero-box .villain-chest-core[data-code="VL1"] { top: 47.5%; width: 13px; height: 13px; }
-    .tc-hero-box .villain-chest-core[data-code="VL2"] { top: 48.5%; width: 12px; height: 12px; }
-    .user-hero-body .villain-chest-core { top: 43%; width: 14px; height: 14px; }
+    .villain-eyes-3dot.hidden { display: none; }
+    .villain-eyes-3dot .eye-dot {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ff2a2a 55%, rgba(220, 0, 0, 0) 100%);
+      box-shadow: 0 0 6px #ff0000, 0 0 12px #ff2a2a;
+      mix-blend-mode: screen;
+      animation: hv3DotEyeBlink 1.7s ease-in-out infinite;
+    }
+    .villain-eyes-3dot .eye-dot:nth-child(2) { animation-delay: 0.14s; }
+    .villain-eyes-3dot .eye-dot:nth-child(3) { animation-delay: 0.28s; }
 
-    @keyframes hvChestRedBlink {
-      0%, 30% { opacity: 0.25; transform: translateX(-50%) scale(0.75); }
-      55% { opacity: 1; transform: translateX(-50%) scale(1.28); }
-      80% { opacity: 0.85; transform: translateX(-50%) scale(1.05); }
-      100% { opacity: 0.25; transform: translateX(-50%) scale(0.75); }
+    .tc-hero-box .villain-eyes-3dot[data-code="VL1"] { top: 29.8%; width: 26%; }
+    .tc-hero-box .villain-eyes-3dot[data-code="VL2"] { top: 31.2%; width: 25%; }
+    .user-hero-body .villain-eyes-3dot { top: 22%; width: 30%; }
+
+    @keyframes hv3DotEyeBlink {
+      0%, 30% { opacity: 0.12; transform: scale(0.55); }
+      45% { opacity: 1; transform: scale(1.35); }
+      62% { opacity: 0.9; transform: scale(1.05); }
+      72% { opacity: 0.08; transform: scale(0.45); }
+      84% { opacity: 1; transform: scale(1.25); }
+      100% { opacity: 0.12; transform: scale(0.55); }
     }
 
     @keyframes hvCapsuleFloat {
@@ -333,7 +344,11 @@
       <div id="tc-capsule-card" onclick="confirmCharacterSelection()">
         <div class="tc-hero-box">
           <img id="tc-hero-img" src="SH1.png" alt="Earth" onerror="this.style.display='none'" />
-          <div id="tc-villain-chest" class="villain-chest-core hidden" data-code="SH1"></div>
+          <div id="tc-villain-eyes" class="villain-eyes-3dot hidden" data-code="SH1">
+            <span class="eye-dot"></span>
+            <span class="eye-dot"></span>
+            <span class="eye-dot"></span>
+          </div>
         </div>
         <img id="tc-frame-img" src="TC.png" alt="Time Capsule" onerror="this.style.display='none'" />
         <div class="tc-select-hint">Tap Capsule to Select</div>
@@ -734,12 +749,12 @@
     const layoutImg = document.getElementById('char-layout-img');
     const heroImg = document.getElementById('tc-hero-img');
     const frameImg = document.getElementById('tc-frame-img');
-    const villainChest = document.getElementById('tc-villain-chest');
+    const villainEyes = document.getElementById('tc-villain-eyes');
     layoutImg.style.display = 'block'; heroImg.style.display = 'block'; frameImg.style.display = 'block';
     layoutImg.src = c.layout; heroImg.src = c.avatar; frameImg.src = c.capsule;
-    if (villainChest) {
-      villainChest.dataset.code = c.code;
-      villainChest.classList.toggle('hidden', !c.isVillain);
+    if (villainEyes) {
+      villainEyes.dataset.code = c.code;
+      villainEyes.classList.toggle('hidden', !c.isVillain);
     }
     typeMatrixBio(c.bio);
   }
@@ -753,7 +768,9 @@
     const aura = AURAS.find(a => a.id === activeAuraId) || null;
     const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map((u, idx) => `<div class="planet-hero-slot other-user-slot" style="left:${68 + idx * 11}%;"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name || 'User'}" onerror="this.style.display='none'" /></div>`).join('');
     const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="${aura.label}" onerror="this.style.display='none'" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
-    const chestHtml = c.isVillain ? `<div class="villain-chest-core" data-code="${c.code}"></div>` : '';
+    const eyesHtml = c.isVillain
+      ? `<div class="villain-eyes-3dot" data-code="${c.code}"><span class="eye-dot"></span><span class="eye-dot"></span><span class="eye-dot"></span></div>`
+      : '';
 
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
@@ -761,7 +778,7 @@
         ${auraHtml}
         <div class="user-hero-body">
           <img id="user-hero-avatar-img" class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
-          ${chestHtml}
+          ${eyesHtml}
         </div>
         <canvas id="hero-fx-canvas"></canvas>
       </div>
