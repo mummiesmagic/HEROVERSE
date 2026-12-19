@@ -139,7 +139,7 @@
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
 
-    #chat-messages { position: relative; z-index: 25; padding: 4px 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    #chat-messages { position: relative; z-index: 25; padding: 4px 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; max-height: 36vh; overflow-y: auto; }
     .msg-row { display: flex; align-items: flex-end; gap: 7px; max-width: 92%; align-self: flex-start; }
     .msg-mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #0f172a; border: 1px solid #38bdf8; flex-shrink: 0; }
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; transition: opacity 0.25s ease; }
@@ -504,6 +504,7 @@
   let matrixTypeTimer = null;
   let roomOtherUsers = [];
   let botIndex = 0, botTimer = null, botHideTimer = null;
+  let chatHistoryItems = [];
   let activeSession = null;
   let walletState = { balance: 0.00, isUnlimitedDev: false, authToken: '' };
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
@@ -736,11 +737,41 @@
     if (fxActive || fxParticles.length > 0) runHeroFxLoop();
   }
 
-  function showSingleBotQA(pair) {
+  function renderChatOverlay() {
     const box = document.getElementById('chat-messages');
+    if (!box) return;
+    const activeHero = characters[currentCharIndex] || characters[0];
+    box.innerHTML = chatHistoryItems.slice(-4).map(item => {
+      if (item.sender === 'user') {
+        return `
+          <div class="msg-row" style="align-self:flex-end;">
+            <div class="msg-bubble" style="border-color:#facc15;color:#fef9c3;">
+              <span class="bot-qa-q">You:</span>${item.text}
+            </div>
+            <img class="msg-mini-avatar" src="${activeHero.avatar}" alt="" onerror="this.style.display='none'" />
+          </div>
+        `;
+      }
+      return `
+        <div class="msg-row">
+          <img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" />
+          <div class="msg-bubble">
+            <span class="bot-qa-q">Q: ${item.q}</span>A: ${item.a}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function showSingleBotQA(pair) {
+    chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot');
+    chatHistoryItems.push({ sender: 'bot', q: pair.q, a: pair.a });
+    renderChatOverlay();
     if (botHideTimer) clearTimeout(botHideTimer);
-    box.innerHTML = `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${pair.q}</span>A: ${pair.a}</div></div>`;
-    botHideTimer = setTimeout(() => { const row = box.querySelector('.msg-row'); if (row) { row.classList.add('fading-out'); setTimeout(() => { box.innerHTML = ''; }, 250); } }, 5500);
+    botHideTimer = setTimeout(() => {
+      chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot');
+      renderChatOverlay();
+    }, 5500);
   }
   function startBotCycle() {
     if (botTimer) clearInterval(botTimer);
@@ -748,9 +779,19 @@
     run(); botTimer = setInterval(run, 6000);
   }
   function sendChatMessage(e) {
-    e.preventDefault(); const input = document.getElementById('chat-input'); const q = input.value.trim(); if (!q) return; input.value = '';
+    e.preventDefault();
+    const input = document.getElementById('chat-input');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    chatHistoryItems.push({ sender: 'user', text: q });
+    renderChatOverlay();
     const hit = robBotQA.find(x => x.q.toLowerCase().includes(q.toLowerCase()));
-    showSingleBotQA({ q, a: hit ? hit.a : 'Thanks for your cooperation.' }); startBotCycle();
+    const reply = hit ? hit.a : 'Thanks for your cooperation.';
+    setTimeout(() => {
+      showSingleBotQA({ q, a: reply });
+      startBotCycle();
+    }, 250);
   }
   function setRegNote(msg, cls = '') { const el = document.getElementById('reg-status-note'); el.textContent = msg; el.className = `status-note ${cls}`; }
 
