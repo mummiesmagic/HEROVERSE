@@ -112,9 +112,27 @@
     .planet-hero-slot.rob-bot-slot { left: 42%; bottom: 6px; --char-boost: var(--bot-scale); }
     .planet-hero-slot.user-hero-slot { left: 56%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
     .planet-hero-slot.other-user-slot { left: 56%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
-    .other-user-tag { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); padding: 2px 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); border: 1px solid #fde047; color: #fde047; font-size: 9.5px; font-weight: 800; white-space: nowrap; }
-    .user-hero-body { position: relative; width: 100%; height: 100%; z-index: 3; animation: hvHeroFloat 2.6s ease-in-out infinite; }
 
+    .other-user-tag {
+      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+      padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #fde047; color: #fde047; font-size: 10px; font-weight: 800;
+      white-space: nowrap; cursor: pointer; z-index: 12; pointer-events: auto;
+    }
+    .user-tag-popup {
+      display: none; position: absolute; top: -56px; left: 50%; transform: translateX(-50%);
+      z-index: 30; pointer-events: auto; background: rgba(24, 2, 2, 0.97);
+      border: 1.5px solid #ff4d4d; border-radius: 10px; padding: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+    }
+    .user-tag-popup.open { display: block; }
+    .user-tag-popup button {
+      padding: 6px 14px; border-radius: 7px; border: none;
+      background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+
+    .user-hero-body { position: relative; width: 100%; height: 100%; z-index: 3; animation: hvHeroFloat 2.6s ease-in-out infinite; }
     .aura-wrap { position: absolute; inset: -24px -22px -10px -22px; z-index: 1; pointer-events: none; display: flex; align-items: center; justify-content: center; animation: hvHeroFloat 2.6s ease-in-out infinite; --aura-core: #ef4444; --aura-glow: rgba(239, 68, 68, 0.85); --aura-arc: rgba(254, 202, 202, 0.95); }
     .aura-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 14px var(--aura-glow)) drop-shadow(0 0 28px var(--aura-core)); animation: hvAuraPulse 1.1s ease-in-out infinite alternate; }
     .aura-current-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; mix-blend-mode: screen; }
@@ -155,151 +173,44 @@
     .planet-hero-slot.user-hero-slot.warping-out { animation: hvWarpLaunchUp 0.55s cubic-bezier(0.32, 0, 0.67, 0) forwards !important; pointer-events: none; }
     .planet-hero-slot.user-hero-slot.warping-in { animation: hvWarpArriveFromTop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important; }
 
-    /* Futuristic Red Profile Page + Matrix CRT */
-    #profile-page {
+    #profile-page, #visitor-profile-page {
       background: radial-gradient(circle at top, #7f1d1d 0%, #3b0707 58%, #180202 100%);
-      color: #fecaca;
-      overflow-y: auto;
-      padding: max(14px, env(safe-area-inset-top)) 14px 24px;
+      color: #fecaca; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) 14px 24px;
     }
     .cyber-red-shell {
-      position: relative;
-      border: 1.5px solid #ff4d4d;
-      border-radius: 16px;
-      padding: 14px;
-      background: rgba(24, 2, 2, 0.88);
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.45), inset 0 0 16px rgba(127, 29, 29, 0.65);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      position: relative; border: 1.5px solid #ff4d4d; border-radius: 16px; padding: 14px;
+      background: rgba(24, 2, 2, 0.88); box-shadow: 0 0 24px rgba(239, 68, 68, 0.45), inset 0 0 16px rgba(127, 29, 29, 0.65);
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .profile-top-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .profile-mode-badge {
-      font-family: 'Courier New', Consolas, monospace;
-      font-size: 12px;
-      font-weight: 900;
-      color: #fde047;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: rgba(127, 29, 29, 0.75);
-      border: 1px solid #f87171;
-    }
+    .profile-top-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .profile-mode-badge { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; color: #fde047; padding: 5px 10px; border-radius: 8px; background: rgba(127, 29, 29, 0.75); border: 1px solid #f87171; }
     .profile-action-row { display: flex; gap: 6px; align-items: center; }
-    .cyber-save-btn {
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1.5px solid #fca5a5;
-      background: linear-gradient(135deg, #dc2626, #991b1b);
-      color: #fff;
-      font-family: 'Courier New', Consolas, monospace;
-      font-size: 11.5px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .cyber-save-btn.saved {
-      border-color: #4ade80;
-      background: linear-gradient(135deg, #15803d, #166534);
-      color: #dcfce7;
-    }
-    .cyber-edit-pencil {
-      width: 34px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1.5px solid #fde047;
-      background: rgba(15, 23, 42, 0.9);
-      color: #fde047;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .profile-pic-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .profile-pic-frame {
-      width: 108px;
-      height: 108px;
-      border-radius: 18px;
-      border: 2px solid #ff6b6b;
-      background: rgba(69, 10, 10, 0.85);
-      box-shadow: 0 0 18px rgba(255, 77, 77, 0.55);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      position: relative;
-    }
+    .cyber-save-btn { padding: 6px 12px; border-radius: 8px; border: 1.5px solid #fca5a5; background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 11.5px; font-weight: 900; cursor: pointer; }
+    .cyber-save-btn.saved { border-color: #4ade80; background: linear-gradient(135deg, #15803d, #166534); color: #dcfce7; }
+    .cyber-edit-pencil { width: 34px; height: 32px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(15, 23, 42, 0.9); color: #fde047; font-size: 15px; cursor: pointer; }
+    .profile-pic-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .profile-pic-frame { width: 108px; height: 108px; border-radius: 18px; border: 2px solid #ff6b6b; background: rgba(69, 10, 10, 0.85); box-shadow: 0 0 18px rgba(255, 77, 77, 0.55); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .profile-pic-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .profile-pic-caption {
-      font-family: 'Courier New', Consolas, monospace;
-      font-size: 11px;
-      color: #fca5a5;
-    }
-    .profile-field-row {
-      display: grid;
-      grid-template-columns: 146px 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-    .profile-field-label {
-      font-family: 'Courier New', Consolas, monospace;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fecaca;
-    }
-    .profile-field-box {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1.5px solid #f87171;
-      background: rgba(45, 5, 5, 0.92);
-      color: #fff;
-      font-family: 'Courier New', Consolas, monospace;
-      font-size: 12.5px;
-      outline: none;
-    }
-    .profile-field-box:disabled {
-      border-color: rgba(248, 113, 113, 0.45);
-      background: rgba(20, 2, 2, 0.72);
-      color: #fca5a5;
-    }
+    .profile-pic-caption { font-family: 'Courier New', Consolas, monospace; font-size: 11px; color: #fca5a5; }
+    .profile-field-row { display: grid; grid-template-columns: 146px 1fr; align-items: center; gap: 8px; }
+    .profile-field-label { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 800; color: #fecaca; }
+    .profile-field-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #f87171; background: rgba(45, 5, 5, 0.92); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; outline: none; }
+    .profile-field-box:disabled { border-color: rgba(248, 113, 113, 0.45); background: rgba(20, 2, 2, 0.72); color: #fca5a5; }
+
     .matrix-crt-card {
-      position: relative;
-      display: none;
-      margin-top: 4px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #041309;
-      border: 1.5px solid #22c55e;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.35), inset 0 0 22px rgba(0, 0, 0, 0.85);
-      font-family: 'Courier New', Consolas, monospace;
-      color: #4ade80;
-      overflow: hidden;
+      position: relative; display: none; margin-top: 4px; padding: 14px; border-radius: 12px;
+      background: #041309; border: 1.5px solid #22c55e;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4), inset 0 0 24px rgba(0, 0, 0, 0.88);
+      font-family: 'Courier New', Consolas, monospace; color: #4ade80; overflow: hidden;
     }
     .matrix-crt-card.show { display: block; }
     .matrix-crt-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(74, 222, 128, 0.08) 0px,
-        rgba(74, 222, 128, 0.08) 1px,
-        transparent 2px,
-        transparent 4px
-      );
+      content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(to bottom, rgba(74, 222, 128, 0.09) 0px, rgba(74, 222, 128, 0.09) 1px, transparent 2px, transparent 4px);
       pointer-events: none;
     }
-    .matrix-crt-title { font-size: 10.5px; font-weight: 900; letter-spacing: 1px; color: #86efac; margin-bottom: 6px; }
-    #matrix-crt-output { font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+    .matrix-crt-title { font-size: 10.5px; font-weight: 900; letter-spacing: 1px; color: #86efac; margin-bottom: 8px; }
+    #matrix-crt-output, #visitor-crt-output { font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; min-height: 76px; }
 
     .chat-input-bar { position: absolute; bottom: 0; left: 0; z-index: 80; width: 100%; height: 46px; padding: 5px 10px; background: rgba(15,23,42,0.95); border-top: 1.5px solid #a78bfa; display: flex; gap: 8px; align-items: center; }
     #chat-input { flex: 1; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid #94a3b8; background: #1e293b; color: #fff; outline: none; }
@@ -456,6 +367,26 @@
     </div>
   </div>
 
+  <div id="visitor-profile-page" class="screen">
+    <div class="cyber-red-shell">
+      <div class="profile-top-controls">
+        <button class="back-btn" type="button" onclick="openScreen('chat-window-page')">← Back</button>
+        <span id="visitor-username-badge" class="profile-mode-badge">USER</span>
+      </div>
+
+      <div class="profile-pic-wrap">
+        <div class="profile-pic-frame" style="cursor:default;">
+          <img id="visitor-pic-preview" src="SH1.png" alt="User Profile Pic" onerror="this.src='SH1.png'" />
+        </div>
+      </div>
+
+      <div class="matrix-crt-card show">
+        <div class="matrix-crt-title">MATRIX CRT // STREAM</div>
+        <div id="visitor-crt-output"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="login-form-page" class="screen">
     <div class="sub-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -504,6 +435,7 @@
   const PRESENCE_URL = 'https://jgfxjlbphbpbyedinxrb.supabase.co/rest/v1/room_presence';
   const MSG_URL = 'https://jgfxjlbphbpbyedinxrb.supabase.co/rest/v1/room_messages';
   const FR_URL = 'https://jgfxjlbphbpbyedinxrb.supabase.co/rest/v1/friend_requests';
+  const PROFILE_URL = 'https://jgfxjlbphbpbyedinxrb.supabase.co/rest/v1/user_profiles';
   const PRESENCE_KEY = 'sb_publishable_pcsm36y8lAP7q_qi17iScw_PZJmQ2ru';
 
   const ROB_BOT_ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: `rob-bot-${i + 1}`, name: `Rob Bot * ${i + 1}`, bg: 'Backlo1.png' }));
@@ -532,116 +464,130 @@
     { q: 'How to animate my Hero?', a: 'Tap the hand button above Send, then choose Animate or Stop.' }
   ];
 
-  let currentCharIndex = 0, activeAuraId = '', auraCurrentRaf = null, matrixTypeTimer = null;
+  let currentCharIndex = 0, activeAuraId = '', auraCurrentRaf = null, matrixTypeTimer = null, crtAnimTimer = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
   let activeSession = null, isRegisteredUser = false, activeRoomId = 'rob-bot-guest', isRoomWarping = false;
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
   let fxActive = false, fxInterval = null, fxSequenceTimer = null, fxSequenceStep = 0, fxRaf = null, fxParticles = [];
 
-  function hvHeaders(extra = {}) {
-    return Object.assign({ 'apikey': PRESENCE_KEY, 'Authorization': `Bearer ${PRESENCE_KEY}` }, extra);
-  }
-  function getCurrentHvUsername() {
-    return String(activeSession?.username || document.getElementById('session-user-pill')?.textContent || '').trim().toLowerCase();
-  }
+  function hvHeaders(extra = {}) { return Object.assign({ 'apikey': PRESENCE_KEY, 'Authorization': `Bearer ${PRESENCE_KEY}` }, extra); }
+  function getCurrentHvUsername() { return String(activeSession?.username || document.getElementById('session-user-pill')?.textContent || '').trim().toLowerCase(); }
   function getLocalUsers() { try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); } catch (_) { return {}; } }
   function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
-  function computeAssignedRoomId(u) {
-    const clean = String(u || '').toLowerCase(); let h = 0;
-    for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0;
-    return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id;
-  }
+  function computeAssignedRoomId(u) { const clean = String(u || '').toLowerCase(); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
   function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
-  function getProfileStorageKey() {
-    const u = getCurrentHvUsername();
-    return `hv_cyber_profile_${u && u !== 'guest' ? u : 'default'}`;
+  function getProfileStorageKey(uname = getCurrentHvUsername()) { return `hv_cyber_profile_${uname && uname !== 'guest' ? uname : 'default'}`; }
+  function getStoredProfile(uname = getCurrentHvUsername()) { try { return JSON.parse(localStorage.getItem(getProfileStorageKey(uname)) || 'null'); } catch (_) { return null; } }
+
+  function typeMatrixLines(el, lines) {
+    if (crtAnimTimer) clearInterval(crtAnimTimer);
+    const full = lines.join('\n');
+    el.textContent = '';
+    let i = 0;
+    crtAnimTimer = setInterval(() => {
+      el.textContent += full[i++];
+      if (i >= full.length) clearInterval(crtAnimTimer);
+    }, 16);
   }
-  function getStoredProfile() {
-    try { return JSON.parse(localStorage.getItem(getProfileStorageKey()) || 'null'); } catch (_) { return null; }
+  function buildProfileCrtLines(data) {
+    return [data.name, data.age, data.city, data.status, data.bio].filter(v => v && String(v).trim()).map(v => `> ${String(v).trim()}`);
   }
   function renderMatrixCrt(data) {
     const card = document.getElementById('matrix-crt-card');
     const out = document.getElementById('matrix-crt-output');
     if (!data || !data.saved) { card.classList.remove('show'); return; }
-    out.textContent = [
-      `> NAME   : ${data.name || '-'}`,
-      `> AGE    : ${data.age || '-'}`,
-      `> CITY   : ${data.city || '-'}`,
-      `> STATUS : ${data.status || '-'}`,
-      `> BIO    : ${data.bio || '-'}`
-    ].join('\n');
     card.classList.add('show');
+    typeMatrixLines(out, buildProfileCrtLines(data));
   }
   function setProfileInputsLocked(locked) {
-    ['pf-name', 'pf-age', 'pf-city', 'pf-status', 'pf-bio'].forEach(id => {
-      document.getElementById(id).disabled = locked;
-    });
+    ['pf-name', 'pf-age', 'pf-city', 'pf-status', 'pf-bio'].forEach(id => { document.getElementById(id).disabled = locked; });
     document.getElementById('profile-pic-input').disabled = locked;
   }
-  function openProfilePage() {
+  async function openProfilePage() {
     const hero = characters[currentCharIndex] || characters[0];
-    const saved = getStoredProfile();
+    const uname = getCurrentHvUsername();
+    let saved = getStoredProfile(uname);
+    if (uname && uname !== 'guest') {
+      try {
+        const res = await fetch(`${PROFILE_URL}?username=eq.${encodeURIComponent(uname)}&select=*`, { headers: hvHeaders() });
+        if (res.ok) { const rows = await res.json(); if (rows[0]) { saved = Object.assign({ saved: true }, rows[0]); localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(saved)); } }
+      } catch (_) {}
+    }
     document.getElementById('profile-pic-preview').src = (saved && saved.pic) || hero.avatar || 'SH1.png';
     document.getElementById('pf-name').value = (saved && saved.name) || '';
     document.getElementById('pf-age').value = (saved && saved.age) || '';
     document.getElementById('pf-city').value = (saved && saved.city) || '';
     document.getElementById('pf-status').value = (saved && saved.status) || '';
     document.getElementById('pf-bio').value = (saved && saved.bio) || '';
-
     const saveBtn = document.getElementById('profile-save-btn');
-    const editLabel = document.getElementById('profile-edit-label');
-    if (saved && saved.saved) {
-      editLabel.textContent = 'Edit profile';
-      saveBtn.textContent = 'Profile Saved';
-      saveBtn.classList.add('saved');
-      setProfileInputsLocked(true);
-      renderMatrixCrt(saved);
-    } else {
-      editLabel.textContent = 'Edit profile';
-      saveBtn.textContent = 'Save';
-      saveBtn.classList.remove('saved');
-      setProfileInputsLocked(false);
-      renderMatrixCrt(null);
-    }
-    openScreen('profile-page');
+    if (saved && saved.saved) { saveBtn.textContent = 'Profile Saved'; saveBtn.classList.add('saved'); setProfileInputsLocked(true); openScreen('profile-page'); renderMatrixCrt(saved); }
+    else { saveBtn.textContent = 'Save'; saveBtn.classList.remove('saved'); setProfileInputsLocked(false); renderMatrixCrt(null); openScreen('profile-page'); }
   }
   function handleProfilePicUpload(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
+    const file = e.target.files && e.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       document.getElementById('profile-pic-preview').src = reader.result;
-      const cur = getStoredProfile() || {};
-      cur.pic = reader.result;
+      const cur = getStoredProfile() || {}; cur.pic = reader.result;
       localStorage.setItem(getProfileStorageKey(), JSON.stringify(cur));
     };
     reader.readAsDataURL(file);
   }
-  function saveCyberProfile() {
-    const prev = getStoredProfile() || {};
+  async function saveCyberProfile() {
+    const uname = getCurrentHvUsername();
+    const prev = getStoredProfile(uname) || {};
     const data = {
+      username: uname && uname !== 'guest' ? uname : 'default',
       pic: document.getElementById('profile-pic-preview').src || prev.pic || 'SH1.png',
       name: document.getElementById('pf-name').value.trim(),
       age: document.getElementById('pf-age').value.trim(),
       city: document.getElementById('pf-city').value.trim(),
       status: document.getElementById('pf-status').value.trim(),
       bio: document.getElementById('pf-bio').value.trim(),
-      saved: true
+      saved: true,
+      updated_at: new Date().toISOString()
     };
-    localStorage.setItem(getProfileStorageKey(), JSON.stringify(data));
+    localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(data));
+    if (uname && uname !== 'guest') {
+      try {
+        await fetch(`${PROFILE_URL}?on_conflict=username`, {
+          method: 'POST',
+          headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({ username: data.username, pic: data.pic, name: data.name, age: data.age, city: data.city, status: data.status, bio: data.bio, updated_at: data.updated_at })
+        });
+      } catch (_) {}
+    }
     const saveBtn = document.getElementById('profile-save-btn');
-    saveBtn.textContent = 'Profile Saved';
-    saveBtn.classList.add('saved');
-    setProfileInputsLocked(true);
-    renderMatrixCrt(data);
+    saveBtn.textContent = 'Profile Saved'; saveBtn.classList.add('saved');
+    setProfileInputsLocked(true); renderMatrixCrt(data);
   }
   function enableProfileEdit() {
     setProfileInputsLocked(false);
     const saveBtn = document.getElementById('profile-save-btn');
-    saveBtn.textContent = 'Save';
-    saveBtn.classList.remove('saved');
+    saveBtn.textContent = 'Save'; saveBtn.classList.remove('saved');
     document.getElementById('pf-name').focus();
+  }
+
+  function toggleUserTagPopup(e, username) {
+    e.stopPropagation();
+    document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
+    const popup = document.getElementById(`popup-${username}`);
+    if (popup) popup.classList.add('open');
+  }
+  async function openVisitorProfilePage(username, fallbackAvatar) {
+    document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
+    const clean = String(username || '').trim().toLowerCase();
+    document.getElementById('visitor-username-badge').textContent = clean.toUpperCase();
+    let profile = getStoredProfile(clean);
+    try {
+      const res = await fetch(`${PROFILE_URL}?username=eq.${encodeURIComponent(clean)}&select=*`, { headers: hvHeaders() });
+      if (res.ok) { const rows = await res.json(); if (rows[0]) profile = rows[0]; }
+    } catch (_) {}
+    document.getElementById('visitor-pic-preview').src = (profile && profile.pic) || fallbackAvatar || 'SH1.png';
+    openScreen('visitor-profile-page');
+    const lines = profile ? buildProfileCrtLines(profile) : [];
+    typeMatrixLines(document.getElementById('visitor-crt-output'), lines.length ? lines : ['> No details saved yet']);
   }
 
   function syncViewportLock() { const h = window.visualViewport ? window.visualViewport.height : window.innerHeight; if (h) document.documentElement.style.setProperty('--locked-vh', `${Math.round(h)}px`); }
@@ -669,8 +615,7 @@
     btn.textContent = `${room.name} ▾`;
   }
   function toggleRobRoomsDropdown(e) {
-    if (e) e.stopPropagation();
-    if (!isRegisteredUser) return;
+    if (e) e.stopPropagation(); if (!isRegisteredUser) return;
     const dd = document.getElementById('rob-rooms-dropdown');
     dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join('');
     dd.classList.toggle('open');
@@ -696,55 +641,18 @@
     isRoomWarping = false;
   }
 
-  function typeMatrixBio(bioText) {
-    const el = document.getElementById('matrix-bio-text');
-    if (matrixTypeTimer) clearInterval(matrixTypeTimer);
-    el.textContent = ''; let i = 0;
-    matrixTypeTimer = setInterval(() => { el.textContent += bioText[i++]; if (i >= bioText.length) clearInterval(matrixTypeTimer); }, 18);
-  }
-  function renderCharacterCarousel() {
-    const c = characters[currentCharIndex] || characters[0];
-    document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`;
-    document.getElementById('matrix-slot-code').textContent = c.code;
-    document.getElementById('char-layout-img').src = c.layout;
-    document.getElementById('tc-hero-img').src = c.avatar;
-    document.getElementById('tc-frame-img').src = c.capsule;
-    typeMatrixBio(c.bio);
-  }
+  function typeMatrixBio(bioText) { const el = document.getElementById('matrix-bio-text'); if (matrixTypeTimer) clearInterval(matrixTypeTimer); el.textContent = ''; let i = 0; matrixTypeTimer = setInterval(() => { el.textContent += bioText[i++]; if (i >= bioText.length) clearInterval(matrixTypeTimer); }, 18); }
+  function renderCharacterCarousel() { const c = characters[currentCharIndex] || characters[0]; document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`; document.getElementById('matrix-slot-code').textContent = c.code; document.getElementById('char-layout-img').src = c.layout; document.getElementById('tc-hero-img').src = c.avatar; document.getElementById('tc-frame-img').src = c.capsule; typeMatrixBio(c.bio); }
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
   function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
-  function confirmCharacterSelection() {
-    heroOffsetX = 0; planetPanX = 0;
-    const hero = characters[currentCharIndex] || characters[0], uname = getCurrentHvUsername();
-    if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar);
-    openScreen('chat-window-page');
-  }
+  function confirmCharacterSelection() { heroOffsetX = 0; planetPanX = 0; const hero = characters[currentCharIndex] || characters[0], uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); openScreen('chat-window-page'); }
 
-  function renderAurasDrawer() {
-    const panel = document.getElementById('drawer-auras-panel');
-    document.getElementById('aura-drawer-label').textContent = activeAuraId || '▾';
-    panel.innerHTML = AURAS.map(a => `<button class="drawer-item-btn ${a.id === activeAuraId ? 'active-aura' : ''}" type="button" onclick="selectAura('${a.id}')"><span>${a.label}</span><span>${a.id}</span></button>`).join('') + `<button class="aura-remove-btn" type="button" onclick="removeActiveAura()">Remove</button>`;
-  }
+  function renderAurasDrawer() { const panel = document.getElementById('drawer-auras-panel'); document.getElementById('aura-drawer-label').textContent = activeAuraId || '▾'; panel.innerHTML = AURAS.map(a => `<button class="drawer-item-btn ${a.id === activeAuraId ? 'active-aura' : ''}" type="button" onclick="selectAura('${a.id}')"><span>${a.label}</span><span>${a.id}</span></button>`).join('') + `<button class="aura-remove-btn" type="button" onclick="removeActiveAura()">Remove</button>`; }
   function toggleAurasDrawer() { renderAurasDrawer(); document.getElementById('drawer-auras-panel').classList.toggle('open'); }
   function selectAura(id) { activeAuraId = id; renderAurasDrawer(); renderLineup(); closeSideDrawer(); }
   function removeActiveAura() { activeAuraId = ''; renderAurasDrawer(); renderLineup(); }
 
-  function startAuraCurrentAnimation(aura) {
-    if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf);
-    const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return;
-    const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188;
-    const tick = () => {
-      ctx.clearRect(0, 0, 172, 188);
-      for (let i = 0; i < 4; i++) {
-        const a = Math.random() * Math.PI * 2;
-        ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke();
-      }
-      auraCurrentRaf = requestAnimationFrame(tick);
-    };
-    auraCurrentRaf = requestAnimationFrame(tick);
-  }
-
+  function startAuraCurrentAnimation(aura) { if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf); const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188; const tick = () => { ctx.clearRect(0, 0, 172, 188); for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2; ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke(); } auraCurrentRaf = requestAnimationFrame(tick); }; auraCurrentRaf = requestAnimationFrame(tick); }
   function applyPlanetTransform(smooth = false) { const w = document.getElementById('planet-world'); w.style.transition = smooth ? 'transform 0.32s ease-out' : 'none'; w.style.transform = `translate3d(${planetPanX}px,0px,0) scale(${planetScale})`; }
   function applyHeroOffset() { const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`); }
   function setPlanetWorldSize(pct) { planetScale = (Number(pct) || 100) / 100; document.documentElement.style.setProperty('--hero-scale', String(planetScale)); document.getElementById('planet-size-label').textContent = `${pct}%`; applyPlanetTransform(false); }
@@ -754,7 +662,10 @@
     const aura = AURAS.find(a => a.id === activeAuraId) || null;
     const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map(u => `
       <div class="planet-hero-slot other-user-slot" style="left:56%; --slot-x:${u.posX || 0}px;">
-        <span class="other-user-tag">${u.name}</span>
+        <div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()">
+          <button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button>
+        </div>
+        <span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span>
         <div class="user-hero-body"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div>
       </div>`).join('');
     const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
@@ -767,169 +678,43 @@
     if (fxActive || fxParticles.length > 0) runHeroFxLoop();
   }
 
-  function spawnFxBurst(type) {
-    const count = 16, cx = 170, cy = 170;
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-      const speed = 1.65 + Math.random() * 1.15;
-      fxParticles.push({ type, x: cx + Math.cos(angle) * 26, y: cy + Math.sin(angle) * 28, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.45, rot: angle, spin: (Math.random() > 0.5 ? 1 : -1) * 0.16, size: 11 + Math.random() * 4, life: 1, decay: 0.011 + Math.random() * 0.003 });
-    }
-  }
-  function drawFxShape(ctx, p) {
-    const s = p.size; ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life)); ctx.translate(p.x, p.y);
-    if (p.type === 0) {
-      ctx.rotate(p.rot); ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12; ctx.strokeStyle = '#ff2a2a'; ctx.fillStyle = '#ff2a2a'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-s * 1.3, 0); ctx.lineTo(s * 0.65, 0); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(s * 1.3, 0); ctx.lineTo(s * 0.45, -s * 0.48); ctx.lineTo(s * 0.45, s * 0.48); ctx.closePath(); ctx.fill();
-    } else if (p.type === 1) {
-      ctx.rotate(p.rot); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12; ctx.fillStyle = '#fde047'; ctx.beginPath();
-      for (let i = 0; i < 4; i++) { const a = (Math.PI / 2) * i, tx = Math.cos(a) * s * 1.25, ty = Math.sin(a) * s * 1.25, mx = Math.cos(a + 0.55) * s * 0.35, my = Math.sin(a + 0.55) * s * 0.35; if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty); ctx.lineTo(mx, my); }
-      ctx.closePath(); ctx.fill();
-    } else if (p.type === 2) {
-      ctx.rotate(p.rot); ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 12; ctx.fillStyle = '#4ade80'; ctx.beginPath();
-      ctx.moveTo(s * 1.45, 0); ctx.lineTo(-s * 0.55, -s * 0.42); ctx.lineTo(-s * 0.25, 0); ctx.lineTo(-s * 0.55, s * 0.42); ctx.closePath(); ctx.fill();
-    } else if (p.type === 3) {
-      ctx.shadowColor = '#ec4899'; ctx.shadowBlur = 12; ctx.fillStyle = '#f472b6'; ctx.beginPath();
-      ctx.moveTo(0, s * 0.4); ctx.bezierCurveTo(-s * 1.0, -s * 0.25, -s * 0.9, -s * 1.1, 0, -s * 0.45); ctx.bezierCurveTo(s * 0.9, -s * 1.1, s * 1.0, -s * 0.25, 0, s * 0.4); ctx.closePath(); ctx.fill();
-    } else {
-      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 0, s * 0.55, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
-  }
-  function runHeroFxLoop() {
-    if (fxRaf) cancelAnimationFrame(fxRaf);
-    const tick = () => {
-      const canvas = document.getElementById('hero-fx-canvas');
-      if (canvas) {
-        canvas.width = 340; canvas.height = 340; const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 340, 340);
-        for (let i = fxParticles.length - 1; i >= 0; i--) { const p = fxParticles[i]; p.x += p.vx; p.y += p.vy; if (p.type === 1) p.rot += p.spin; p.life -= p.decay; if (p.life <= 0) { fxParticles.splice(i, 1); continue; } drawFxShape(ctx, p); }
-      }
-      if (fxActive || fxParticles.length > 0) fxRaf = requestAnimationFrame(tick); else fxRaf = null;
-    };
-    fxRaf = requestAnimationFrame(tick);
-  }
+  function spawnFxBurst(type) { const count = 16, cx = 170, cy = 170; for (let i = 0; i < count; i++) { const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2; const speed = 1.65 + Math.random() * 1.15; fxParticles.push({ type, x: cx + Math.cos(angle) * 26, y: cy + Math.sin(angle) * 28, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.45, rot: angle, spin: (Math.random() > 0.5 ? 1 : -1) * 0.16, size: 11 + Math.random() * 4, life: 1, decay: 0.011 + Math.random() * 0.003 }); } }
+  function drawFxShape(ctx, p) { const s = p.size; ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life)); ctx.translate(p.x, p.y); if (p.type === 0) { ctx.rotate(p.rot); ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12; ctx.strokeStyle = '#ff2a2a'; ctx.fillStyle = '#ff2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-s * 1.3, 0); ctx.lineTo(s * 0.65, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(s * 1.3, 0); ctx.lineTo(s * 0.45, -s * 0.48); ctx.lineTo(s * 0.45, s * 0.48); ctx.closePath(); ctx.fill(); } else if (p.type === 1) { ctx.rotate(p.rot); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12; ctx.fillStyle = '#fde047'; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = (Math.PI / 2) * i, tx = Math.cos(a) * s * 1.25, ty = Math.sin(a) * s * 1.25, mx = Math.cos(a + 0.55) * s * 0.35, my = Math.sin(a + 0.55) * s * 0.35; if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty); ctx.lineTo(mx, my); } ctx.closePath(); ctx.fill(); } else if (p.type === 2) { ctx.rotate(p.rot); ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 12; ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.moveTo(s * 1.45, 0); ctx.lineTo(-s * 0.55, -s * 0.42); ctx.lineTo(-s * 0.25, 0); ctx.lineTo(-s * 0.55, s * 0.42); ctx.closePath(); ctx.fill(); } else if (p.type === 3) { ctx.shadowColor = '#ec4899'; ctx.shadowBlur = 12; ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(0, s * 0.4); ctx.bezierCurveTo(-s * 1.0, -s * 0.25, -s * 0.9, -s * 1.1, 0, -s * 0.45); ctx.bezierCurveTo(s * 0.9, -s * 1.1, s * 1.0, -s * 0.25, 0, s * 0.4); ctx.closePath(); ctx.fill(); } else { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 0, s * 0.55, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }
+  function runHeroFxLoop() { if (fxRaf) cancelAnimationFrame(fxRaf); const tick = () => { const canvas = document.getElementById('hero-fx-canvas'); if (canvas) { canvas.width = 340; canvas.height = 340; const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 340, 340); for (let i = fxParticles.length - 1; i >= 0; i--) { const p = fxParticles[i]; p.x += p.vx; p.y += p.vy; if (p.type === 1) p.rot += p.spin; p.life -= p.decay; if (p.life <= 0) { fxParticles.splice(i, 1); continue; } drawFxShape(ctx, p); } } if (fxActive || fxParticles.length > 0) fxRaf = requestAnimationFrame(tick); else fxRaf = null; }; fxRaf = requestAnimationFrame(tick); }
   function playNextSequentialFx() { if (!fxActive) return; fxParticles = []; spawnFxBurst(fxSequenceStep % 5); fxSequenceStep += 1; runHeroFxLoop(); }
   function startHeroPowerAnimations() { closeHandAnimDropdown(); stopHeroPowerAnimations(); fxActive = true; fxSequenceStep = 0; document.getElementById('hand-anim-btn').classList.add('running'); playNextSequentialFx(); fxSequenceTimer = setInterval(playNextSequentialFx, 5000); }
   function stopHeroPowerAnimations() { closeHandAnimDropdown(); fxActive = false; document.getElementById('hand-anim-btn').classList.remove('running'); if (fxInterval) clearInterval(fxInterval); if (fxSequenceTimer) clearInterval(fxSequenceTimer); fxParticles = []; if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; } }
 
-  async function setUserRoomPresence(username, roomId, avatar) {
-    if (!username || username === 'guest') return;
-    try { await fetch(`${PRESENCE_URL}?on_conflict=username`, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify({ username: username.toLowerCase(), room_id: roomId, avatar: avatar || 'SH1.png', pos_x: Math.round(heroOffsetX || 0), updated_at: new Date().toISOString() }) }); } catch (_) {}
-  }
-  async function syncRoomPresenceFromServer() {
-    const uname = getCurrentHvUsername();
-    try {
-      const cutoff = new Date(Date.now() - 120000).toISOString();
-      const res = await fetch(`${PRESENCE_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,pos_x`, { headers: hvHeaders() });
-      if (res.ok) { const rows = await res.json(); roomOtherUsers = rows.filter(r => r.username && r.username.toLowerCase() !== uname).map(r => ({ name: r.username, roomId: r.room_id, avatar: r.avatar, posX: Number(r.pos_x || 0) })); renderLineup(); }
-    } catch (_) {}
-  }
-  async function sendChatMessage(e) {
-    e.preventDefault(); const input = document.getElementById('chat-input'); const q = input.value.trim(); if (!q) return; input.value = '';
-    const uname = getCurrentHvUsername(); const hero = characters[currentCharIndex] || characters[0];
-    if (isRegisteredUser && uname && uname !== 'guest') {
-      await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q }) });
-      syncRoomMessages();
-    } else { chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar, isMe: true }); renderChatOverlay(); }
-  }
-  async function syncRoomMessages() {
-    if (!activeRoomId || !isRegisteredUser) return; const uname = getCurrentHvUsername();
-    try {
-      const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&order=id.desc&limit=4`, { headers: hvHeaders() });
-      if (res.ok) { const rows = (await res.json()).reverse(); const botMsg = chatHistoryItems.find(m => m.sender === 'bot'); chatHistoryItems = rows.map(r => ({ sender: 'user', name: r.username.toLowerCase() === uname ? 'You' : r.username, text: r.message, avatar: r.avatar, isMe: r.username.toLowerCase() === uname })); if (botMsg) chatHistoryItems.push(botMsg); renderChatOverlay(); }
-    } catch (_) {}
-  }
-  function renderChatOverlay() {
-    const box = document.getElementById('chat-messages');
-    box.innerHTML = chatHistoryItems.slice(-4).map(item => item.sender === 'user'
-      ? `<div class="msg-row" style="align-self:${item.isMe ? 'flex-end' : 'flex-start'};"><div class="msg-bubble" style="border-color:${item.isMe ? '#facc15' : '#4ade80'};color:#fef9c3;"><span class="bot-qa-q">${item.name}:</span>${item.text}</div><img class="msg-mini-avatar" src="${item.avatar}" alt="" onerror="this.style.display='none'" /></div>`
-      : `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${item.q}</span>A: ${item.a}</div></div>`
-    ).join('');
-  }
+  async function setUserRoomPresence(username, roomId, avatar) { if (!username || username === 'guest') return; try { await fetch(`${PRESENCE_URL}?on_conflict=username`, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify({ username: username.toLowerCase(), room_id: roomId, avatar: avatar || 'SH1.png', pos_x: Math.round(heroOffsetX || 0), updated_at: new Date().toISOString() }) }); } catch (_) {} }
+  async function syncRoomPresenceFromServer() { const uname = getCurrentHvUsername(); try { const cutoff = new Date(Date.now() - 120000).toISOString(); const res = await fetch(`${PRESENCE_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,pos_x`, { headers: hvHeaders() }); if (res.ok) { const rows = await res.json(); roomOtherUsers = rows.filter(r => r.username && r.username.toLowerCase() !== uname).map(r => ({ name: r.username, roomId: r.room_id, avatar: r.avatar, posX: Number(r.pos_x || 0) })); renderLineup(); } } catch (_) {} }
+  async function sendChatMessage(e) { e.preventDefault(); const input = document.getElementById('chat-input'); const q = input.value.trim(); if (!q) return; input.value = ''; const uname = getCurrentHvUsername(); const hero = characters[currentCharIndex] || characters[0]; if (isRegisteredUser && uname && uname !== 'guest') { await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q }) }); syncRoomMessages(); } else { chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar, isMe: true }); renderChatOverlay(); } }
+  async function syncRoomMessages() { if (!activeRoomId || !isRegisteredUser) return; const uname = getCurrentHvUsername(); try { const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&order=id.desc&limit=4`, { headers: hvHeaders() }); if (res.ok) { const rows = (await res.json()).reverse(); const botMsg = chatHistoryItems.find(m => m.sender === 'bot'); chatHistoryItems = rows.map(r => ({ sender: 'user', name: r.username.toLowerCase() === uname ? 'You' : r.username, text: r.message, avatar: r.avatar, isMe: r.username.toLowerCase() === uname })); if (botMsg) chatHistoryItems.push(botMsg); renderChatOverlay(); } } catch (_) {} }
+  function renderChatOverlay() { const box = document.getElementById('chat-messages'); box.innerHTML = chatHistoryItems.slice(-4).map(item => item.sender === 'user' ? `<div class="msg-row" style="align-self:${item.isMe ? 'flex-end' : 'flex-start'};"><div class="msg-bubble" style="border-color:${item.isMe ? '#facc15' : '#4ade80'};color:#fef9c3;"><span class="bot-qa-q">${item.name}:</span>${item.text}</div><img class="msg-mini-avatar" src="${item.avatar}" alt="" onerror="this.style.display='none'" /></div>` : `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${item.q}</span>A: ${item.a}</div></div>`).join(''); }
   function showSingleBotQA(pair) { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); chatHistoryItems.push({ sender: 'bot', q: pair.q, a: pair.a }); renderChatOverlay(); if (botHideTimer) clearTimeout(botHideTimer); botHideTimer = setTimeout(() => { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); renderChatOverlay(); }, 5500); }
   function startBotCycle() { if (botTimer) clearInterval(botTimer); const run = () => { showSingleBotQA(robBotQA[botIndex % robBotQA.length]); botIndex++; }; run(); botTimer = setInterval(run, 6500); }
 
-  function completeRegisteredSession(username, heroAvatar, serverRoomId) {
-    isRegisteredUser = true; const room = serverRoomId || computeAssignedRoomId(username);
-    document.getElementById('session-user-pill').textContent = username;
-    setUserRoomPresence(username, room, heroAvatar); updateRoomTopBarUI(); switchRobBotRoom(room);
-  }
-  async function registerWithUsernamePassword() {
-    const username = document.getElementById('reg-username').value.trim(), password = document.getElementById('reg-password').value, note = document.getElementById('reg-status-note');
-    if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) { note.textContent = 'Username 3-16 chars ho.'; note.className = 'status-note err'; return; }
-    if (password.length < 6) { note.textContent = 'Password min 6 chars ho.'; note.className = 'status-note err'; return; }
-    const hero = characters[currentCharIndex] || characters[0];
-    try {
-      const res = await fetch(`${API_AUTH_BASE}/register-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, hero_name: hero.name }) });
-      const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Failed.'; note.className = 'status-note err'; return; }
-      activeSession = data; completeRegisteredSession(username, hero.avatar, data.room_id); note.textContent = 'Account created!'; note.className = 'status-note ok';
-    } catch (_) {
-      const users = getLocalUsers(), k = username.toLowerCase(); if (users[k]) { note.textContent = 'Already exists.'; note.className = 'status-note err'; return; }
-      users[k] = { username, password }; saveLocalUsers(users); activeSession = { username }; completeRegisteredSession(username, hero.avatar); note.textContent = 'Local account created!'; note.className = 'status-note ok';
-    }
-  }
-  async function loginWithUsernamePassword() {
-    const username = document.getElementById('login-username').value.trim(), password = document.getElementById('login-password').value, note = document.getElementById('login-status-note'), hero = characters[currentCharIndex] || characters[0];
-    try {
-      const res = await fetch(`${API_AUTH_BASE}/login-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
-      const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; }
-      activeSession = data; completeRegisteredSession(data.username || username, hero.avatar, data.room_id); openScreen('chat-window-page');
-    } catch (_) {
-      const u = getLocalUsers()[username.toLowerCase()]; if (!u || u.password !== password) { note.textContent = 'Invalid login.'; note.className = 'status-note err'; return; }
-      activeSession = { username: u.username }; completeRegisteredSession(u.username, hero.avatar); openScreen('chat-window-page');
-    }
-  }
+  function completeRegisteredSession(username, heroAvatar, serverRoomId) { isRegisteredUser = true; const room = serverRoomId || computeAssignedRoomId(username); document.getElementById('session-user-pill').textContent = username; setUserRoomPresence(username, room, heroAvatar); updateRoomTopBarUI(); switchRobBotRoom(room); }
+  async function registerWithUsernamePassword() { const username = document.getElementById('reg-username').value.trim(), password = document.getElementById('reg-password').value, note = document.getElementById('reg-status-note'); if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) { note.textContent = 'Username 3-16 chars ho.'; note.className = 'status-note err'; return; } if (password.length < 6) { note.textContent = 'Password min 6 chars ho.'; note.className = 'status-note err'; return; } const hero = characters[currentCharIndex] || characters[0]; try { const res = await fetch(`${API_AUTH_BASE}/register-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, hero_name: hero.name }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(username, hero.avatar, data.room_id); note.textContent = 'Account created!'; note.className = 'status-note ok'; } catch (_) { const users = getLocalUsers(), k = username.toLowerCase(); if (users[k]) { note.textContent = 'Already exists.'; note.className = 'status-note err'; return; } users[k] = { username, password }; saveLocalUsers(users); activeSession = { username }; completeRegisteredSession(username, hero.avatar); note.textContent = 'Local account created!'; note.className = 'status-note ok'; } }
+  async function loginWithUsernamePassword() { const username = document.getElementById('login-username').value.trim(), password = document.getElementById('login-password').value, note = document.getElementById('login-status-note'), hero = characters[currentCharIndex] || characters[0]; try { const res = await fetch(`${API_AUTH_BASE}/login-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(data.username || username, hero.avatar, data.room_id); openScreen('chat-window-page'); } catch (_) { const u = getLocalUsers()[username.toLowerCase()]; if (!u || u.password !== password) { note.textContent = 'Invalid login.'; note.className = 'status-note err'; return; } activeSession = { username: u.username }; completeRegisteredSession(u.username, hero.avatar); openScreen('chat-window-page'); } }
 
   function closeHvFriendsModals() { ['hv-search-modal', 'hv-friends-modal', 'hv-requests-modal'].forEach(id => document.getElementById(id).classList.remove('open')); }
   function openUserSearchModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-search-modal').classList.add('open'); const inp = document.getElementById('hv-search-input'); inp.value = ''; document.getElementById('hv-search-results').innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; inp.focus(); }
   function openFriendsListModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-friends-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
   function openFriendRequestsModal() { closeHvFriendsModals(); document.getElementById('hv-requests-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
-  async function fetchAllKnownUsers() {
-    const map = new Map();
-    try { const res = await fetch(`${PRESENCE_URL}?select=username,avatar`, { headers: hvHeaders() }); if (res.ok) (await res.json()).forEach(r => { if (r.username) map.set(r.username.toLowerCase(), { username: r.username.toLowerCase(), avatar: r.avatar || 'SH1.png' }); }); } catch (_) {}
-    Object.values(getLocalUsers()).forEach(u => { if (u?.username && !map.has(u.username.toLowerCase())) map.set(u.username.toLowerCase(), { username: u.username.toLowerCase(), avatar: 'SH1.png' }); });
-    return Array.from(map.values());
-  }
+  async function fetchAllKnownUsers() { const map = new Map(); try { const res = await fetch(`${PRESENCE_URL}?select=username,avatar`, { headers: hvHeaders() }); if (res.ok) (await res.json()).forEach(r => { if (r.username) map.set(r.username.toLowerCase(), { username: r.username.toLowerCase(), avatar: r.avatar || 'SH1.png' }); }); } catch (_) {} Object.values(getLocalUsers()).forEach(u => { if (u?.username && !map.has(u.username.toLowerCase())) map.set(u.username.toLowerCase(), { username: u.username.toLowerCase(), avatar: 'SH1.png' }); }); return Array.from(map.values()); }
   async function fetchMyFriendRows(me) { const res = await fetch(`${FR_URL}?or=(from_username.eq.${encodeURIComponent(me)},to_username.eq.${encodeURIComponent(me)})&select=id,from_username,to_username,status`, { headers: hvHeaders() }); return res.ok ? await res.json() : []; }
-  async function searchHvUsers(forcedQ) {
-    const me = getCurrentHvUsername(), box = document.getElementById('hv-search-results');
-    if (!me || me === 'guest') { box.innerHTML = `<div class="status-note err">Login karo pehle.</div>`; return; }
-    const q = String(forcedQ ?? document.getElementById('hv-search-input').value ?? '').trim().toLowerCase();
-    if (!q) { box.innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; return; }
-    const [users, rows] = await Promise.all([fetchAllKnownUsers(), fetchMyFriendRows(me)]);
-    const list = users.filter(u => u.username !== me && u.username.includes(q));
-    box.innerHTML = list.length ? list.map(u => {
-      const rel = rows.find(r => (r.from_username === me && r.to_username === u.username) || (r.from_username === u.username && r.to_username === me));
-      let btn = `<button class="hv-btn" style="width:auto;padding:0 12px;" type="button" onclick="sendFriendRequest('${u.username}')">Add Friend</button>`;
-      if (rel?.status === 'accepted') btn = `<span class="status-note ok">Friends ✓</span>`;
-      else if (rel?.status === 'pending' && rel.from_username === me) btn = `<span class="status-note">Requested</span>`;
-      else if (rel?.status === 'pending' && rel.to_username === me) btn = `<button class="hv-btn" style="width:auto;padding:0 12px;" type="button" onclick="acceptFriendRequest(${rel.id})">Accept</button>`;
-      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#1e293b;"><span style="font-weight:700;color:#fde047;">${u.username}</span>${btn}</div>`;
-    }).join('') : `<div class="status-note">Koi user nahi mila.</div>`;
-  }
+  async function searchHvUsers(forcedQ) { const me = getCurrentHvUsername(), box = document.getElementById('hv-search-results'); if (!me || me === 'guest') { box.innerHTML = `<div class="status-note err">Login karo pehle.</div>`; return; } const q = String(forcedQ ?? document.getElementById('hv-search-input').value ?? '').trim().toLowerCase(); if (!q) { box.innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; return; } const [users, rows] = await Promise.all([fetchAllKnownUsers(), fetchMyFriendRows(me)]); const list = users.filter(u => u.username !== me && u.username.includes(q)); box.innerHTML = list.length ? list.map(u => { const rel = rows.find(r => (r.from_username === me && r.to_username === u.username) || (r.from_username === u.username && r.to_username === me)); let btn = `<button class="hv-btn" style="width:auto;padding:0 12px;" type="button" onclick="sendFriendRequest('${u.username}')">Add Friend</button>`; if (rel?.status === 'accepted') btn = `<span class="status-note ok">Friends ✓</span>`; else if (rel?.status === 'pending' && rel.from_username === me) btn = `<span class="status-note">Requested</span>`; else if (rel?.status === 'pending' && rel.to_username === me) btn = `<button class="hv-btn" style="width:auto;padding:0 12px;" type="button" onclick="acceptFriendRequest(${rel.id})">Accept</button>`; return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#1e293b;"><span style="font-weight:700;color:#fde047;">${u.username}</span>${btn}</div>`; }).join('') : `<div class="status-note">Koi user nahi mila.</div>`; }
   async function sendFriendRequest(target) { const me = getCurrentHvUsername(); if (!me || me === 'guest' || me === target) return; await fetch(`${FR_URL}?on_conflict=from_username,to_username`, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify({ from_username: me, to_username: target, status: 'pending', updated_at: new Date().toISOString() }) }); searchHvUsers(); refreshFriendsAndRequestsUI(); }
   async function acceptFriendRequest(id) { await fetch(`${FR_URL}?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ status: 'accepted', updated_at: new Date().toISOString() }) }); refreshFriendsAndRequestsUI(); searchHvUsers(); }
-  async function refreshFriendsAndRequestsUI() {
-    const me = getCurrentHvUsername(); if (!me || me === 'guest') return;
-    const rows = await fetchMyFriendRows(me);
-    const incoming = rows.filter(r => r.to_username === me && r.status === 'pending');
-    const friends = Array.from(new Set(rows.filter(r => r.status === 'accepted').map(r => r.from_username === me ? r.to_username : r.from_username)));
-    document.getElementById('hv-fr-badge').textContent = incoming.length ? `(${incoming.length})` : '';
-    document.getElementById('hv-requests-list').innerHTML = incoming.length ? incoming.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;background:#1e293b;"><span style="color:#fde047;font-weight:700;">${r.from_username}</span><button class="hv-btn" style="width:auto;padding:0 14px;" type="button" onclick="acceptFriendRequest(${r.id})">Accept</button></div>`).join('') : `<div class="status-note">Koi pending request nahi hai.</div>`;
-    document.getElementById('hv-friends-list').innerHTML = friends.length ? friends.map(n => `<div style="display:flex;justify-content:space-between;padding:9px 10px;border-radius:10px;background:#1e293b;"><span style="color:#4ade80;font-weight:700;">${n}</span><span class="status-note">Friend</span></div>`).join('') : `<div class="status-note">Abhi koi friend nahi hai.</div>`;
-  }
+  async function refreshFriendsAndRequestsUI() { const me = getCurrentHvUsername(); if (!me || me === 'guest') return; const rows = await fetchMyFriendRows(me); const incoming = rows.filter(r => r.to_username === me && r.status === 'pending'); const friends = Array.from(new Set(rows.filter(r => r.status === 'accepted').map(r => r.from_username === me ? r.to_username : r.from_username))); document.getElementById('hv-fr-badge').textContent = incoming.length ? `(${incoming.length})` : ''; document.getElementById('hv-requests-list').innerHTML = incoming.length ? incoming.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;background:#1e293b;"><span style="color:#fde047;font-weight:700;">${r.from_username}</span><button class="hv-btn" style="width:auto;padding:0 14px;" type="button" onclick="acceptFriendRequest(${r.id})">Accept</button></div>`).join('') : `<div class="status-note">Koi pending request nahi hai.</div>`; document.getElementById('hv-friends-list').innerHTML = friends.length ? friends.map(n => `<div style="display:flex;justify-content:space-between;padding:9px 10px;border-radius:10px;background:#1e293b;"><span style="color:#4ade80;font-weight:700;">${n}</span><span class="status-note">Friend</span></div>`).join('') : `<div class="status-note">Abhi koi friend nahi hai.</div>`; }
 
-  (function initStars() {
-    const c = document.getElementById('sky-stars-canvas'); if (!c) return; const ctx = c.getContext('2d');
-    const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random() * 0.75, r: 1 + Math.random() * 1.8, p: Math.random() * 6 }));
-    const draw = () => { const w = c.width = c.parentElement.clientWidth || 500, h = c.height = c.parentElement.clientHeight || 800; ctx.clearRect(0, 0, w, h); stars.forEach(s => { s.p += 0.04; ctx.fillStyle = `rgba(255,255,255,${(0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s.p))).toFixed(2)})`; ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill(); }); requestAnimationFrame(draw); };
-    draw();
-  })();
+  (function initStars() { const c = document.getElementById('sky-stars-canvas'); if (!c) return; const ctx = c.getContext('2d'); const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random() * 0.75, r: 1 + Math.random() * 1.8, p: Math.random() * 6 })); const draw = () => { const w = c.width = c.parentElement.clientWidth || 500, h = c.height = c.parentElement.clientHeight || 800; ctx.clearRect(0, 0, w, h); stars.forEach(s => { s.p += 0.04; ctx.fillStyle = `rgba(255,255,255,${(0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s.p))).toFixed(2)})`; ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill(); }); requestAnimationFrame(draw); }; draw(); })();
   (function initTouch() {
     const stage = document.getElementById('planet-stage'), world = document.getElementById('planet-world');
     let mode = null, startX = 0, lastTap = 0;
     stage.addEventListener('pointerdown', e => {
-      if (e.target.closest('button, input, aside, #hand-anim-control, #rob-rooms-dropdown, .chat-input-bar, .modal-backdrop, #chat-messages')) return;
+      if (!e.target.closest('.user-tag-popup')) document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
+      if (e.target.closest('button, input, aside, #hand-anim-control, #rob-rooms-dropdown, .chat-input-bar, .modal-backdrop, #chat-messages, .other-user-tag, .user-tag-popup')) return;
       closeHandAnimDropdown(); closeRobRoomsDropdown(); const now = Date.now();
       if (now - lastTap < 320) {
         const rect = world.getBoundingClientRect(); heroOffsetX = Math.max(-240, Math.min(240, e.clientX - (rect.left + rect.width * 0.56))); applyHeroOffset();
