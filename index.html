@@ -697,7 +697,13 @@
     const hero = characters[currentCharIndex] || characters[0];
     if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar);
   }
-  function renderAurasDrawer() { const panel = document.getElementById('drawer-auras-panel'); document.getElementById('aura-drawer-label').textContent = activeAuraId || '▾'; panel.innerHTML = AURAS.map(a => `<button class="drawer-item-btn ${a.id === activeAuraId ? 'active-aura' : ''}" type="button" onclick="selectAura('${a.id}')"><span>${a.label}</span><span>${a.id}</span></button>`).join('') + `<button class="aura-remove-btn" type="button" onclick="removeActiveAura()">Remove</button>`; }
+  function renderAurasDrawer() {
+    const panel = document.getElementById('drawer-auras-panel');
+    document.getElementById('aura-drawer-label').textContent = activeAuraId || '▾';
+    panel.innerHTML =
+      AURAS.map(a => `<button class="drawer-item-btn ${a.id === activeAuraId ? 'active-aura' : ''}" type="button" onclick="selectAura('${a.id}')"><span>${a.id}</span><span>✦</span></button>`).join('') +
+      `<button class="aura-remove-btn" type="button" onclick="removeActiveAura()">Remove</button>`;
+  }
   function toggleAurasDrawer() { renderAurasDrawer(); document.getElementById('drawer-auras-panel').classList.toggle('open'); }
   function selectAura(id) { activeAuraId = id; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); closeSideDrawer(); }
   function removeActiveAura() { activeAuraId = ''; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); }
