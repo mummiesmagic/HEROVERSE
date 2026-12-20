@@ -173,21 +173,67 @@
     .planet-hero-slot.user-hero-slot.warping-out { animation: hvWarpLaunchUp 0.55s cubic-bezier(0.32, 0, 0.67, 0) forwards !important; pointer-events: none; }
     .planet-hero-slot.user-hero-slot.warping-in { animation: hvWarpArriveFromTop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important; }
 
+    /* Profile & Visitor Festive Layout Themes */
     #profile-page, #visitor-profile-page {
+      position: relative;
       background: radial-gradient(circle at top, #7f1d1d 0%, #3b0707 58%, #180202 100%);
-      color: #fecaca; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) 14px 24px;
+      color: #fecaca; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) 14px 28px;
+      transition: background 0.35s ease;
     }
+    .festive-deco-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+      display: none;
+    }
+    .festive-deco-layer.active { display: block; }
+    .deco-item {
+      position: absolute; font-size: 22px; opacity: 0.9;
+      animation: decoFloat 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.45));
+    }
+    @keyframes decoFloat {
+      0%, 100% { transform: translateY(0px) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-16px) rotate(8deg) scale(1.12); }
+    }
+
+    /* Layout backgrounds */
+    .layout-default { background: radial-gradient(circle at top, #7f1d1d 0%, #3b0707 58%, #180202 100%) !important; }
+    .layout-christmas { background: linear-gradient(160deg, #0f5132 0%, #842029 52%, #143624 100%) !important; }
+    .layout-halloween { background: radial-gradient(circle at top, #f97316 0%, #431407 48%, #09050f 100%) !important; }
+    .layout-easter { background: linear-gradient(155deg, #fbcfe8 0%, #c4b5fd 50%, #a7f3d0 100%) !important; color: #1e1b4b !important; }
+    .layout-diwali { background: radial-gradient(circle at top, #f59e0b 0%, #ea580c 48%, #450a0a 100%) !important; }
+    .layout-newyear { background: linear-gradient(155deg, #1d4ed8 0%, #7e22ce 50%, #0f172a 100%) !important; }
+
     .cyber-red-shell {
-      position: relative; border: 1.5px solid #ff4d4d; border-radius: 16px; padding: 14px;
-      background: rgba(24, 2, 2, 0.88); box-shadow: 0 0 24px rgba(239, 68, 68, 0.45), inset 0 0 16px rgba(127, 29, 29, 0.65);
-      display: flex; flex-direction: column; gap: 12px;
+      position: relative; z-index: 2; border: 1.5px solid #ff4d4d; border-radius: 16px; padding: 14px;
+      background: rgba(24, 2, 2, 0.84); box-shadow: 0 0 24px rgba(239, 68, 68, 0.45), inset 0 0 16px rgba(127, 29, 29, 0.65);
+      display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(4px);
     }
     .profile-top-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .profile-mode-badge { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; color: #fde047; padding: 5px 10px; border-radius: 8px; background: rgba(127, 29, 29, 0.75); border: 1px solid #f87171; }
     .profile-action-row { display: flex; gap: 6px; align-items: center; }
     .cyber-save-btn { padding: 6px 12px; border-radius: 8px; border: 1.5px solid #fca5a5; background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 11.5px; font-weight: 900; cursor: pointer; }
     .cyber-save-btn.saved { border-color: #4ade80; background: linear-gradient(135deg, #15803d, #166534); color: #dcfce7; }
-    .cyber-edit-pencil { width: 34px; height: 32px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(15, 23, 42, 0.9); color: #fde047; font-size: 15px; cursor: pointer; }
+    .profile-side-stack { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+    .cyber-edit-pencil { width: 36px; height: 32px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(15, 23, 42, 0.92); color: #fde047; font-size: 15px; cursor: pointer; }
+    .cyber-layout-black-btn {
+      padding: 5px 9px; border-radius: 8px; border: 1.5px solid #f8fafc;
+      background: #050505; color: #fde047; font-family: 'Courier New', Consolas, monospace;
+      font-size: 10px; font-weight: 900; cursor: pointer; letter-spacing: 0.4px;
+    }
+
+    .layout-picker-sheet {
+      display: none; flex-direction: column; gap: 7px; padding: 10px;
+      border-radius: 12px; background: #09090b; border: 1.5px solid #facc15;
+    }
+    .layout-picker-sheet.open { display: flex; }
+    .layout-picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .layout-choice-btn {
+      padding: 8px 10px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.22);
+      background: #18181b; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      text-align: left;
+    }
+    .layout-choice-btn.active { border-color: #4ade80; background: #14532d; color: #dcfce7; }
+
     .profile-pic-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .profile-pic-frame { width: 108px; height: 108px; border-radius: 18px; border: 2px solid #ff6b6b; background: rgba(69, 10, 10, 0.85); box-shadow: 0 0 18px rgba(255, 77, 77, 0.55); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .profile-pic-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -320,14 +366,30 @@
     </div>
   </div>
 
-  <div id="profile-page" class="screen">
+  <div id="profile-page" class="screen layout-default">
+    <div id="profile-deco-layer" class="festive-deco-layer"></div>
     <div class="cyber-red-shell">
       <div class="profile-top-controls">
         <button class="back-btn" type="button" onclick="openScreen('chat-window-page')">← Back</button>
         <span id="profile-edit-label" class="profile-mode-badge">Edit profile</span>
         <div class="profile-action-row">
           <button id="profile-save-btn" class="cyber-save-btn" type="button" onclick="saveCyberProfile()">Save</button>
-          <button id="profile-pencil-btn" class="cyber-edit-pencil" type="button" title="Edit Profile" onclick="enableProfileEdit()">✏️</button>
+          <div class="profile-side-stack">
+            <button id="profile-pencil-btn" class="cyber-edit-pencil" type="button" title="Edit Profile" onclick="enableProfileEdit()">✏️</button>
+            <button id="profile-layout-black-btn" class="cyber-layout-black-btn" type="button" onclick="toggleLayoutPicker()">Layouts</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="profile-layout-picker" class="layout-picker-sheet">
+        <div style="font-size:11px;font-weight:800;color:#fde047;">Choose Profile Layout</div>
+        <div class="layout-picker-grid">
+          <button class="layout-choice-btn" data-layout="christmas" type="button" onclick="selectProfileLayout('christmas')">🎄 Christmas</button>
+          <button class="layout-choice-btn" data-layout="halloween" type="button" onclick="selectProfileLayout('halloween')">🎃 Halloween</button>
+          <button class="layout-choice-btn" data-layout="easter" type="button" onclick="selectProfileLayout('easter')">🐰 Easter</button>
+          <button class="layout-choice-btn" data-layout="diwali" type="button" onclick="selectProfileLayout('diwali')">🪔 Diwali</button>
+          <button class="layout-choice-btn" data-layout="newyear" type="button" onclick="selectProfileLayout('newyear')">🎆 New Year</button>
+          <button class="layout-choice-btn" data-layout="default" type="button" onclick="selectProfileLayout('default')">🔴 Red Cyber</button>
         </div>
       </div>
 
@@ -367,7 +429,8 @@
     </div>
   </div>
 
-  <div id="visitor-profile-page" class="screen">
+  <div id="visitor-profile-page" class="screen layout-default">
+    <div id="visitor-deco-layer" class="festive-deco-layer"></div>
     <div class="cyber-red-shell">
       <div class="profile-top-controls">
         <button class="back-btn" type="button" onclick="openScreen('chat-window-page')">← Back</button>
@@ -438,6 +501,15 @@
   const PROFILE_URL = 'https://jgfxjlbphbpbyedinxrb.supabase.co/rest/v1/user_profiles';
   const PRESENCE_KEY = 'sb_publishable_pcsm36y8lAP7q_qi17iScw_PZJmQ2ru';
 
+  const FESTIVE_LAYOUTS = {
+    default: { cls: 'layout-default', icons: [] },
+    christmas: { cls: 'layout-christmas', icons: ['❄️', '🔔', '🍒', 'GINGER', '🕯️', '🎄', '❄️', '🔔'] },
+    halloween: { cls: 'layout-halloween', icons: ['🦇', '💀', '👻', '🪦', '🎃', '🦇', '🎃', '👻'] },
+    easter: { cls: 'layout-easter', icons: ['🐰', '🔔', '🥚', '🌷', '🐣', '🐰', '🥚', '🌷'] },
+    diwali: { cls: 'layout-diwali', icons: ['🌼', '🧡', '🪔', '🕯️', '✨', '🌼', '🪔', '🧡'] },
+    newyear: { cls: 'layout-newyear', icons: ['🎆', '🎇', '🥂', '🎉', '✨', '🎆', '🎉', '🎇'] }
+  };
+
   const ROB_BOT_ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: `rob-bot-${i + 1}`, name: `Rob Bot * ${i + 1}`, bg: 'Backlo1.png' }));
   const characters = [
     { name: 'Earth', code: 'SH1', layout: 'lay_blue.png', capsule: 'TC.png', avatar: 'SH1.png', bio: 'Name : Earth\nAge : unknown\nPower : Power of Earth' },
@@ -465,6 +537,7 @@
   ];
 
   let currentCharIndex = 0, activeAuraId = '', auraCurrentRaf = null, matrixTypeTimer = null, crtAnimTimer = null;
+  let selectedProfileLayout = 'default';
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
   let activeSession = null, isRegisteredUser = false, activeRoomId = 'rob-bot-guest', isRoomWarping = false;
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
@@ -476,6 +549,38 @@
   function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
   function computeAssignedRoomId(u) { const clean = String(u || '').toLowerCase(); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
   function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+  function applyFestiveLayoutToPage(pageId, decoId, layoutKey) {
+    const key = FESTIVE_LAYOUTS[layoutKey] ? layoutKey : 'default';
+    const meta = FESTIVE_LAYOUTS[key];
+    const page = document.getElementById(pageId);
+    const deco = document.getElementById(decoId);
+    Object.values(FESTIVE_LAYOUTS).forEach(m => page.classList.remove(m.cls));
+    page.classList.add(meta.cls);
+    if (!meta.icons.length) {
+      deco.classList.remove('active');
+      deco.innerHTML = '';
+      return;
+    }
+    const spots = [
+      ['6%', '8%'], ['82%', '11%'], ['14%', '34%'], ['86%', '40%'],
+      ['9%', '66%'], ['80%', '72%'], ['22%', '86%'], ['72%', '88%']
+    ];
+    deco.innerHTML = meta.icons.map((tok, i) => {
+      const [left, top] = spots[i % spots.length];
+      const label = tok === 'GINGER' ? '🍪' : tok;
+      return `<span class="deco-item" style="left:${left};top:${top};animation-delay:${i * 0.45}s;">${label}</span>`;
+    }).join('');
+    deco.classList.add('active');
+  }
+  function toggleLayoutPicker() { document.getElementById('profile-layout-picker').classList.toggle('open'); }
+  function selectProfileLayout(layoutKey) {
+    selectedProfileLayout = FESTIVE_LAYOUTS[layoutKey] ? layoutKey : 'default';
+    document.querySelectorAll('.layout-choice-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.layout === selectedProfileLayout);
+    });
+    applyFestiveLayoutToPage('profile-page', 'profile-deco-layer', selectedProfileLayout);
+  }
 
   function getProfileStorageKey(uname = getCurrentHvUsername()) { return `hv_cyber_profile_${uname && uname !== 'guest' ? uname : 'default'}`; }
   function getStoredProfile(uname = getCurrentHvUsername()) { try { return JSON.parse(localStorage.getItem(getProfileStorageKey(uname)) || 'null'); } catch (_) { return null; } }
@@ -514,6 +619,8 @@
         if (res.ok) { const rows = await res.json(); if (rows[0]) { saved = Object.assign({ saved: true }, rows[0]); localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(saved)); } }
       } catch (_) {}
     }
+    selectProfileLayout((saved && saved.layout) || 'default');
+    document.getElementById('profile-layout-picker').classList.remove('open');
     document.getElementById('profile-pic-preview').src = (saved && saved.pic) || hero.avatar || 'SH1.png';
     document.getElementById('pf-name').value = (saved && saved.name) || '';
     document.getElementById('pf-age').value = (saved && saved.age) || '';
@@ -539,6 +646,7 @@
     const prev = getStoredProfile(uname) || {};
     const data = {
       username: uname && uname !== 'guest' ? uname : 'default',
+      layout: selectedProfileLayout || 'default',
       pic: document.getElementById('profile-pic-preview').src || prev.pic || 'SH1.png',
       name: document.getElementById('pf-name').value.trim(),
       age: document.getElementById('pf-age').value.trim(),
@@ -554,10 +662,11 @@
         await fetch(`${PROFILE_URL}?on_conflict=username`, {
           method: 'POST',
           headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
-          body: JSON.stringify({ username: data.username, pic: data.pic, name: data.name, age: data.age, city: data.city, status: data.status, bio: data.bio, updated_at: data.updated_at })
+          body: JSON.stringify({ username: data.username, layout: data.layout, pic: data.pic, name: data.name, age: data.age, city: data.city, status: data.status, bio: data.bio, updated_at: data.updated_at })
         });
       } catch (_) {}
     }
+    document.getElementById('profile-layout-picker').classList.remove('open');
     const saveBtn = document.getElementById('profile-save-btn');
     saveBtn.textContent = 'Profile Saved'; saveBtn.classList.add('saved');
     setProfileInputsLocked(true); renderMatrixCrt(data);
@@ -584,6 +693,7 @@
       const res = await fetch(`${PROFILE_URL}?username=eq.${encodeURIComponent(clean)}&select=*`, { headers: hvHeaders() });
       if (res.ok) { const rows = await res.json(); if (rows[0]) profile = rows[0]; }
     } catch (_) {}
+    applyFestiveLayoutToPage('visitor-profile-page', 'visitor-deco-layer', (profile && profile.layout) || 'default');
     document.getElementById('visitor-pic-preview').src = (profile && profile.pic) || fallbackAvatar || 'SH1.png';
     openScreen('visitor-profile-page');
     const lines = profile ? buildProfileCrtLines(profile) : [];
