@@ -173,19 +173,9 @@
     .planet-hero-slot.user-hero-slot.warping-out { animation: hvWarpLaunchUp 0.55s cubic-bezier(0.32, 0, 0.67, 0) forwards !important; pointer-events: none; }
     .planet-hero-slot.user-hero-slot.warping-in { animation: hvWarpArriveFromTop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important; }
 
-    /* Full-bleed clearly visible festive layouts (no dark red box covering the layout) */
-    #profile-page, #visitor-profile-page {
-      position: relative;
-      overflow-y: auto;
-      padding: max(12px, env(safe-area-inset-top)) 12px 28px;
-      color: #fff;
-    }
-    .layout-bg-img {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; z-index: 0; pointer-events: none; display: none;
-    }
+    #profile-page, #visitor-profile-page { position: relative; overflow-y: auto; padding: max(12px, env(safe-area-inset-top)) 12px 28px; color: #fff; }
+    .layout-bg-img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; display: none; }
     .layout-bg-img.show { display: block; }
-
     .layout-default { background: radial-gradient(circle at top, #991b1b 0%, #450a0a 60%, #180202 100%) !important; }
     .layout-christmas { background: repeating-linear-gradient(45deg, #0f5132 0px, #0f5132 22px, #842029 22px, #842029 44px) !important; }
     .layout-halloween { background: radial-gradient(circle at 50% 20%, #fb923c 0%, #7c2d12 45%, #1c1917 100%) !important; }
@@ -193,30 +183,13 @@
     .layout-diwali { background: radial-gradient(circle at top, #facc15 0%, #ea580c 52%, #7c2d12 100%) !important; }
     .layout-newyear { background: linear-gradient(135deg, #2563eb 0%, #9333ea 52%, #0f172a 100%) !important; }
 
-    .festive-deco-layer {
-      position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; display: none;
-    }
+    .festive-deco-layer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; display: none; }
     .festive-deco-layer.active { display: block; }
-    .festive-garland-top {
-      position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 13; pointer-events: none;
-      display: flex; justify-content: space-around; align-items: center; font-size: 20px;
-      background: rgba(0, 0, 0, 0.25);
-    }
-    .deco-item {
-      position: absolute; font-size: 26px;
-      animation: decoFloat 3.6s ease-in-out infinite;
-      filter: drop-shadow(0 0 10px rgba(255,255,255,0.75));
-    }
-    @keyframes decoFloat {
-      0%, 100% { transform: translateY(0px) rotate(-8deg) scale(1); }
-      50% { transform: translateY(-18px) rotate(10deg) scale(1.16); }
-    }
+    .festive-garland-top { position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 13; pointer-events: none; display: flex; justify-content: space-around; align-items: center; font-size: 20px; background: rgba(0, 0, 0, 0.25); }
+    .deco-item { position: absolute; font-size: 26px; animation: decoFloat 3.6s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255,255,255,0.75)); }
+    @keyframes decoFloat { 0%, 100% { transform: translateY(0px) rotate(-8deg) scale(1); } 50% { transform: translateY(-18px) rotate(10deg) scale(1.16); } }
 
-    .cyber-red-shell {
-      position: relative; z-index: 5; border: 2px solid rgba(255,255,255,0.45); border-radius: 16px; padding: 12px;
-      background: transparent;
-      display: flex; flex-direction: column; gap: 11px;
-    }
+    .cyber-red-shell { position: relative; z-index: 5; border: 2px solid rgba(255,255,255,0.45); border-radius: 16px; padding: 12px; background: transparent; display: flex; flex-direction: column; gap: 11px; }
     .profile-top-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .profile-mode-badge { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; color: #fde047; padding: 5px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.65); border: 1px solid #facc15; }
     .profile-action-row { display: flex; gap: 6px; align-items: center; }
@@ -224,22 +197,12 @@
     .cyber-save-btn.saved { border-color: #4ade80; background: linear-gradient(135deg, #15803d, #166534); color: #dcfce7; }
     .profile-side-stack { display: flex; flex-direction: column; gap: 5px; align-items: center; }
     .cyber-edit-pencil { width: 36px; height: 32px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(0, 0, 0, 0.85); color: #fde047; font-size: 15px; cursor: pointer; }
-    .cyber-layout-black-btn {
-      padding: 5px 10px; border-radius: 8px; border: 1.5px solid #fde047;
-      background: #050505; color: #fde047; font-family: 'Courier New', Consolas, monospace;
-      font-size: 10.5px; font-weight: 900; cursor: pointer;
-    }
+    .cyber-layout-black-btn { padding: 5px 10px; border-radius: 8px; border: 1.5px solid #fde047; background: #050505; color: #fde047; font-family: 'Courier New', Consolas, monospace; font-size: 10.5px; font-weight: 900; cursor: pointer; }
 
-    .layout-picker-sheet {
-      display: none; flex-direction: column; gap: 7px; padding: 10px;
-      border-radius: 12px; background: rgba(9, 9, 11, 0.96); border: 1.5px solid #facc15;
-    }
+    .layout-picker-sheet { display: none; flex-direction: column; gap: 7px; padding: 10px; border-radius: 12px; background: rgba(9, 9, 11, 0.96); border: 1.5px solid #facc15; }
     .layout-picker-sheet.open { display: flex; }
     .layout-picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .layout-choice-btn {
-      padding: 8px 10px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.22);
-      background: #18181b; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: left;
-    }
+    .layout-choice-btn { padding: 8px 10px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.22); background: #18181b; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: left; }
     .layout-choice-btn.active { border-color: #4ade80; background: #14532d; color: #dcfce7; }
 
     .profile-pic-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -251,18 +214,9 @@
     .profile-field-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(0, 0, 0, 0.72); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; outline: none; }
     .profile-field-box:disabled { background: rgba(0, 0, 0, 0.55); color: #fef08a; }
 
-    .matrix-crt-card {
-      position: relative; display: none; margin-top: 4px; padding: 14px; border-radius: 12px;
-      background: rgba(4, 19, 9, 0.92); border: 1.5px solid #22c55e;
-      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
-      font-family: 'Courier New', Consolas, monospace; color: #4ade80; overflow: hidden;
-    }
+    .matrix-crt-card { position: relative; display: none; margin-top: 4px; padding: 14px; border-radius: 12px; background: rgba(4, 19, 9, 0.92); border: 1.5px solid #22c55e; box-shadow: 0 0 20px rgba(34, 197, 94, 0.4); font-family: 'Courier New', Consolas, monospace; color: #4ade80; overflow: hidden; }
     .matrix-crt-card.show { display: block; }
-    .matrix-crt-card::after {
-      content: ""; position: absolute; inset: 0;
-      background: repeating-linear-gradient(to bottom, rgba(74, 222, 128, 0.09) 0px, rgba(74, 222, 128, 0.09) 1px, transparent 2px, transparent 4px);
-      pointer-events: none;
-    }
+    .matrix-crt-card::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(74, 222, 128, 0.09) 0px, rgba(74, 222, 128, 0.09) 1px, transparent 2px, transparent 4px); pointer-events: none; }
     .matrix-crt-title { font-size: 10.5px; font-weight: 900; letter-spacing: 1px; color: #86efac; margin-bottom: 8px; }
     #matrix-crt-output, #visitor-crt-output { font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; min-height: 76px; }
 
@@ -446,13 +400,11 @@
         <button class="back-btn" type="button" onclick="openScreen('chat-window-page')">← Back</button>
         <span id="visitor-username-badge" class="profile-mode-badge">USER</span>
       </div>
-
       <div class="profile-pic-wrap">
         <div class="profile-pic-frame" style="cursor:default;">
           <img id="visitor-pic-preview" src="SH1.png" alt="User Profile Pic" onerror="this.src='SH1.png'" />
         </div>
       </div>
-
       <div class="matrix-crt-card show">
         <div class="matrix-crt-title">MATRIX CRT // STREAM</div>
         <div id="visitor-crt-output"></div>
@@ -538,7 +490,14 @@
   const AURAS = [
     { id: 'RA1', label: 'Red Aura', img: 'RA1.png', core: '#ef4444', glow: 'rgba(239,68,68,0.9)', arc: '254,202,202' },
     { id: 'RA2', label: 'Yellow Aura', img: 'RA2.png', core: '#eab308', glow: 'rgba(234,179,8,0.9)', arc: '254,249,195' },
-    { id: 'RA3', label: 'Green Aura', img: 'RA3.png', core: '#22c55e', glow: 'rgba(34,197,94,0.9)', arc: '187,247,208' }
+    { id: 'RA3', label: 'Green Aura', img: 'RA3.png', core: '#22c55e', glow: 'rgba(34,197,94,0.9)', arc: '187,247,208' },
+    { id: 'RA4', label: 'Blue Aura', img: 'RA4.png', core: '#3b82f6', glow: 'rgba(59,130,246,0.9)', arc: '191,219,254' },
+    { id: 'RA5', label: 'Purple Aura', img: 'RA5.png', core: '#a855f7', glow: 'rgba(168,85,247,0.9)', arc: '233,213,255' },
+    { id: 'RA6', label: 'Cyan Aura', img: 'RA6.png', core: '#06b6d4', glow: 'rgba(6,182,212,0.9)', arc: '165,243,252' },
+    { id: 'RA7', label: 'Pink Aura', img: 'RA7.png', core: '#ec4899', glow: 'rgba(236,72,153,0.9)', arc: '251,207,232' },
+    { id: 'RA8', label: 'Orange Aura', img: 'RA8.png', core: '#f97316', glow: 'rgba(249,115,22,0.9)', arc: '254,215,170' },
+    { id: 'RA9', label: 'White Aura', img: 'RA9.png', core: '#f8fafc', glow: 'rgba(248,250,252,0.9)', arc: '255,255,255' },
+    { id: 'RA10', label: 'Gold Aura', img: 'RA10.png', core: '#facc15', glow: 'rgba(250,204,21,0.9)', arc: '254,240,138' }
   ];
   const robBotQA = [
     { q: 'What is Hero Verse ?', a: 'Hero Verse is a unique social chat and play app.' },
@@ -560,48 +519,43 @@
   function computeAssignedRoomId(u) { const clean = String(u || '').toLowerCase(); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
   function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
+  function compressImageToDataUrl(file, maxSize = 240, quality = 0.7) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ratio = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+          canvas.width = Math.max(1, Math.round(img.width * ratio));
+          canvas.height = Math.max(1, Math.round(img.height * ratio));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(String(reader.result || 'SH1.png'));
+        img.src = String(reader.result || '');
+      };
+      reader.onerror = () => resolve('SH1.png');
+      reader.readAsDataURL(file);
+    });
+  }
+
   function applyFestiveLayoutToPage(pageId, decoId, bgImgId, layoutKey) {
     const key = FESTIVE_LAYOUTS[layoutKey] ? layoutKey : 'default';
     const meta = FESTIVE_LAYOUTS[key];
-    const page = document.getElementById(pageId);
-    const deco = document.getElementById(decoId);
-    const bgImg = document.getElementById(bgImgId);
-
+    const page = document.getElementById(pageId), deco = document.getElementById(decoId), bgImg = document.getElementById(bgImgId);
     Object.values(FESTIVE_LAYOUTS).forEach(m => page.classList.remove(m.cls));
     page.classList.add(meta.cls);
-
-    if (bgImg) {
-      bgImg.classList.remove('show');
-      if (meta.img) bgImg.src = meta.img;
-      else bgImg.removeAttribute('src');
-    }
-
-    if (!meta.icons.length) {
-      deco.classList.remove('active');
-      deco.innerHTML = '';
-      return;
-    }
-
-    const spots = [
-      ['4%', '14%'], ['82%', '15%'], ['5%', '35%'], ['84%', '38%'],
-      ['4%', '58%'], ['83%', '61%'], ['10%', '80%'], ['78%', '82%'],
-      ['45%', '12%'], ['48%', '88%']
-    ];
-    const garlandHtml = `<div class="festive-garland-top">${meta.garland.map(g => `<span>${g}</span>`).join('')}</div>`;
-    const itemsHtml = meta.icons.map((icon, i) => {
-      const [left, top] = spots[i % spots.length];
-      return `<span class="deco-item" style="left:${left};top:${top};animation-delay:${i * 0.35}s;">${icon}</span>`;
-    }).join('');
-    deco.innerHTML = garlandHtml + itemsHtml;
+    if (bgImg) { bgImg.classList.remove('show'); if (meta.img) bgImg.src = meta.img; else bgImg.removeAttribute('src'); }
+    if (!meta.icons.length) { deco.classList.remove('active'); deco.innerHTML = ''; return; }
+    const spots = [['4%', '14%'], ['82%', '15%'], ['5%', '35%'], ['84%', '38%'], ['4%', '58%'], ['83%', '61%'], ['10%', '80%'], ['78%', '82%'], ['45%', '12%'], ['48%', '88%']];
+    deco.innerHTML = `<div class="festive-garland-top">${meta.garland.map(g => `<span>${g}</span>`).join('')}</div>` + meta.icons.map((icon, i) => `<span class="deco-item" style="left:${spots[i % spots.length][0]};top:${spots[i % spots.length][1]};animation-delay:${i * 0.35}s;">${icon}</span>`).join('');
     deco.classList.add('active');
   }
-
   function toggleLayoutPicker() { document.getElementById('profile-layout-picker').classList.toggle('open'); }
   function selectProfileLayout(layoutKey) {
     selectedProfileLayout = FESTIVE_LAYOUTS[layoutKey] ? layoutKey : 'default';
-    document.querySelectorAll('.layout-choice-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.layout === selectedProfileLayout);
-    });
+    document.querySelectorAll('.layout-choice-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.layout === selectedProfileLayout));
     applyFestiveLayoutToPage('profile-page', 'profile-deco-layer', 'profile-bg-img', selectedProfileLayout);
   }
 
@@ -610,35 +564,26 @@
 
   function typeMatrixLines(el, lines) {
     if (crtAnimTimer) clearInterval(crtAnimTimer);
-    const full = lines.join('\n');
-    el.textContent = '';
-    let i = 0;
-    crtAnimTimer = setInterval(() => {
-      el.textContent += full[i++];
-      if (i >= full.length) clearInterval(crtAnimTimer);
-    }, 16);
+    const full = lines.join('\n'); el.textContent = ''; let i = 0;
+    crtAnimTimer = setInterval(() => { el.textContent += full[i++]; if (i >= full.length) clearInterval(crtAnimTimer); }, 16);
   }
-  function buildProfileCrtLines(data) {
-    return [data.name, data.age, data.city, data.status, data.bio].filter(v => v && String(v).trim()).map(v => `> ${String(v).trim()}`);
-  }
-  function renderMatrixCrt(data) {
-    const card = document.getElementById('matrix-crt-card');
-    const out = document.getElementById('matrix-crt-output');
+  function buildProfileCrtLines(data) { return [data.name, data.age, data.city, data.status, data.bio].filter(v => v && String(v).trim()).map(v => `> ${String(v).trim()}`); }
+  function renderMatrixCrt(data, extraLine = '') {
+    const card = document.getElementById('matrix-crt-card'), out = document.getElementById('matrix-crt-output');
     if (!data || !data.saved) { card.classList.remove('show'); return; }
     card.classList.add('show');
-    typeMatrixLines(out, buildProfileCrtLines(data));
+    const lines = buildProfileCrtLines(data);
+    if (extraLine) lines.push(extraLine);
+    typeMatrixLines(out, lines);
   }
-  function setProfileInputsLocked(locked) {
-    ['pf-name', 'pf-age', 'pf-city', 'pf-status', 'pf-bio'].forEach(id => { document.getElementById(id).disabled = locked; });
-    document.getElementById('profile-pic-input').disabled = locked;
-  }
+  function setProfileInputsLocked(locked) { ['pf-name', 'pf-age', 'pf-city', 'pf-status', 'pf-bio'].forEach(id => { document.getElementById(id).disabled = locked; }); document.getElementById('profile-pic-input').disabled = locked; }
+
   async function openProfilePage() {
-    const hero = characters[currentCharIndex] || characters[0];
-    const uname = getCurrentHvUsername();
+    const hero = characters[currentCharIndex] || characters[0], uname = getCurrentHvUsername();
     let saved = getStoredProfile(uname);
     if (uname && uname !== 'guest') {
       try {
-        const res = await fetch(`${PROFILE_URL}?username=eq.${encodeURIComponent(uname)}&select=*`, { headers: hvHeaders() });
+        const res = await fetch(`${PROFILE_URL}?username=ilike.${encodeURIComponent(uname)}&select=*`, { headers: hvHeaders() });
         if (res.ok) { const rows = await res.json(); if (rows[0]) { saved = Object.assign({ saved: true }, rows[0]); localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(saved)); } }
       } catch (_) {}
     }
@@ -654,19 +599,15 @@
     if (saved && saved.saved) { saveBtn.textContent = 'Profile Saved'; saveBtn.classList.add('saved'); setProfileInputsLocked(true); openScreen('profile-page'); renderMatrixCrt(saved); }
     else { saveBtn.textContent = 'Save'; saveBtn.classList.remove('saved'); setProfileInputsLocked(false); renderMatrixCrt(null); openScreen('profile-page'); }
   }
-  function handleProfilePicUpload(e) {
+  async function handleProfilePicUpload(e) {
     const file = e.target.files && e.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      document.getElementById('profile-pic-preview').src = reader.result;
-      const cur = getStoredProfile() || {}; cur.pic = reader.result;
-      localStorage.setItem(getProfileStorageKey(), JSON.stringify(cur));
-    };
-    reader.readAsDataURL(file);
+    const compressed = await compressImageToDataUrl(file);
+    document.getElementById('profile-pic-preview').src = compressed;
+    const cur = getStoredProfile() || {}; cur.pic = compressed;
+    localStorage.setItem(getProfileStorageKey(), JSON.stringify(cur));
   }
   async function saveCyberProfile() {
-    const uname = getCurrentHvUsername();
-    const prev = getStoredProfile(uname) || {};
+    const uname = getCurrentHvUsername(), prev = getStoredProfile(uname) || {}, saveBtn = document.getElementById('profile-save-btn');
     const data = {
       username: uname && uname !== 'guest' ? uname : 'default',
       layout: selectedProfileLayout || 'default',
@@ -676,45 +617,37 @@
       city: document.getElementById('pf-city').value.trim(),
       status: document.getElementById('pf-status').value.trim(),
       bio: document.getElementById('pf-bio').value.trim(),
-      saved: true,
-      updated_at: new Date().toISOString()
+      saved: true, updated_at: new Date().toISOString()
     };
     localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(data));
+    let dbMsg = '';
     if (uname && uname !== 'guest') {
       try {
-        await fetch(`${PROFILE_URL}?on_conflict=username`, {
+        const res = await fetch(`${PROFILE_URL}?on_conflict=username`, {
           method: 'POST',
           headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
           body: JSON.stringify({ username: data.username, layout: data.layout, pic: data.pic, name: data.name, age: data.age, city: data.city, status: data.status, bio: data.bio, updated_at: data.updated_at })
         });
-      } catch (_) {}
+        if (!res.ok) dbMsg = `// DB ERR ${res.status}: ${(await res.text()).slice(0, 70)}`;
+      } catch (err) { dbMsg = `// DB ERR: ${String(err).slice(0, 70)}`; }
     }
     document.getElementById('profile-layout-picker').classList.remove('open');
-    const saveBtn = document.getElementById('profile-save-btn');
-    saveBtn.textContent = 'Profile Saved'; saveBtn.classList.add('saved');
-    setProfileInputsLocked(true); renderMatrixCrt(data);
+    saveBtn.textContent = dbMsg ? 'Saved (Local)' : 'Profile Saved';
+    saveBtn.classList.add('saved');
+    setProfileInputsLocked(true);
+    renderMatrixCrt(data, dbMsg);
   }
-  function enableProfileEdit() {
-    setProfileInputsLocked(false);
-    const saveBtn = document.getElementById('profile-save-btn');
-    saveBtn.textContent = 'Save'; saveBtn.classList.remove('saved');
-    document.getElementById('pf-name').focus();
-  }
+  function enableProfileEdit() { setProfileInputsLocked(false); const saveBtn = document.getElementById('profile-save-btn'); saveBtn.textContent = 'Save'; saveBtn.classList.remove('saved'); document.getElementById('pf-name').focus(); }
 
-  function toggleUserTagPopup(e, username) {
-    e.stopPropagation();
-    document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
-    const popup = document.getElementById(`popup-${username}`);
-    if (popup) popup.classList.add('open');
-  }
+  function toggleUserTagPopup(e, username) { e.stopPropagation(); document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open')); const popup = document.getElementById(`popup-${username}`); if (popup) popup.classList.add('open'); }
   async function openVisitorProfilePage(username, fallbackAvatar) {
     document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
     const clean = String(username || '').trim().toLowerCase();
     document.getElementById('visitor-username-badge').textContent = clean.toUpperCase();
     let profile = getStoredProfile(clean);
     try {
-      const res = await fetch(`${PROFILE_URL}?username=eq.${encodeURIComponent(clean)}&select=*`, { headers: hvHeaders() });
-      if (res.ok) { const rows = await res.json(); if (rows[0]) profile = rows[0]; }
+      const res = await fetch(`${PROFILE_URL}?username=ilike.${encodeURIComponent(clean)}&select=*`, { headers: hvHeaders() });
+      if (res.ok) { const rows = await res.json(); if (rows[0]) { profile = rows[0]; localStorage.setItem(getProfileStorageKey(clean), JSON.stringify(Object.assign({ saved: true }, rows[0]))); } }
     } catch (_) {}
     applyFestiveLayoutToPage('visitor-profile-page', 'visitor-deco-layer', 'visitor-bg-img', (profile && profile.layout) || 'default');
     document.getElementById('visitor-pic-preview').src = (profile && profile.pic) || fallbackAvatar || 'SH1.png';
@@ -724,13 +657,7 @@
   }
 
   function syncViewportLock() { const h = window.visualViewport ? window.visualViewport.height : window.innerHeight; if (h) document.documentElement.style.setProperty('--locked-vh', `${Math.round(h)}px`); }
-  function openScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    closeSideDrawer(); closeHandAnimDropdown(); closeRobRoomsDropdown(); closeHvFriendsModals();
-    if (id === 'create-account-page') renderCharacterCarousel();
-    if (id === 'chat-window-page') { updateRoomTopBarUI(); renderLineup(); startBotCycle(); syncRoomPresenceFromServer(); syncRoomMessages(); }
-  }
+  function openScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); closeSideDrawer(); closeHandAnimDropdown(); closeRobRoomsDropdown(); closeHvFriendsModals(); if (id === 'create-account-page') renderCharacterCarousel(); if (id === 'chat-window-page') { updateRoomTopBarUI(); renderLineup(); startBotCycle(); syncRoomPresenceFromServer(); syncRoomMessages(); } }
   function openSideDrawer(e) { if (e) e.stopPropagation(); closeHandAnimDropdown(); closeRobRoomsDropdown(); renderAurasDrawer(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
   function toggleRegisterDropdown() { document.getElementById('register-dropdown').classList.toggle('open'); }
@@ -741,37 +668,22 @@
   function closeHandAnimDropdown() { document.getElementById('hand-anim-dropdown').classList.remove('open'); }
   function closeRobRoomsDropdown() { document.getElementById('rob-rooms-dropdown').classList.remove('open'); }
 
-  function updateRoomTopBarUI() {
-    const btn = document.getElementById('rob-room-toggle-btn');
-    if (!isRegisteredUser) { btn.textContent = 'Rob Bot'; closeRobRoomsDropdown(); return; }
-    const room = ROB_BOT_ROOMS.find(r => r.id === activeRoomId) || ROB_BOT_ROOMS[0];
-    btn.textContent = `${room.name} ▾`;
-  }
-  function toggleRobRoomsDropdown(e) {
-    if (e) e.stopPropagation(); if (!isRegisteredUser) return;
-    const dd = document.getElementById('rob-rooms-dropdown');
-    dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join('');
-    dd.classList.toggle('open');
-  }
+  function updateRoomTopBarUI() { const btn = document.getElementById('rob-room-toggle-btn'); if (!isRegisteredUser) { btn.textContent = 'Rob Bot'; closeRobRoomsDropdown(); return; } const room = ROB_BOT_ROOMS.find(r => r.id === activeRoomId) || ROB_BOT_ROOMS[0]; btn.textContent = `${room.name} ▾`; }
+  function toggleRobRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; const dd = document.getElementById('rob-rooms-dropdown'); dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join(''); dd.classList.toggle('open'); }
   async function switchRobBotRoom(roomId) {
     if (isRoomWarping || roomId === activeRoomId) { closeRobRoomsDropdown(); return; }
     isRoomWarping = true; closeRobRoomsDropdown();
     const heroSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
     if (heroSlot) { heroSlot.classList.remove('warping-in', 'jumping'); heroSlot.classList.add('warping-out'); spawnFxBurst(4); runHeroFxLoop(); await waitMs(520); }
     activeRoomId = roomId; heroOffsetX = 0; planetPanX = 0; applyPlanetTransform(false);
-    const room = ROB_BOT_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS[0];
-    document.getElementById('chat-bg-img').src = room.bg;
+    const room = ROB_BOT_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS[0]; document.getElementById('chat-bg-img').src = room.bg;
     const hero = characters[currentCharIndex] || characters[0], uname = getCurrentHvUsername();
     if (isRegisteredUser && uname && uname !== 'guest') await setUserRoomPresence(uname, roomId, hero.avatar);
     updateRoomTopBarUI(); chatHistoryItems = []; renderLineup();
-    const arrivedSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
-    if (arrivedSlot) { arrivedSlot.classList.remove('warping-out'); arrivedSlot.classList.add('warping-in'); }
+    const arrivedSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (arrivedSlot) { arrivedSlot.classList.remove('warping-out'); arrivedSlot.classList.add('warping-in'); }
     await Promise.all([syncRoomPresenceFromServer(), syncRoomMessages()]);
     showSingleBotQA({ q: `Arrived at ${room.name}`, a: `${hero.name} landed in ${room.name}.` });
-    await waitMs(660);
-    const finalSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
-    if (finalSlot) finalSlot.classList.remove('warping-in');
-    isRoomWarping = false;
+    await waitMs(660); const finalSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (finalSlot) finalSlot.classList.remove('warping-in'); isRoomWarping = false;
   }
 
   function typeMatrixBio(bioText) { const el = document.getElementById('matrix-bio-text'); if (matrixTypeTimer) clearInterval(matrixTypeTimer); el.textContent = ''; let i = 0; matrixTypeTimer = setInterval(() => { el.textContent += bioText[i++]; if (i >= bioText.length) clearInterval(matrixTypeTimer); }, 18); }
