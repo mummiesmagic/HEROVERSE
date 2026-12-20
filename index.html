@@ -173,80 +173,88 @@
     .planet-hero-slot.user-hero-slot.warping-out { animation: hvWarpLaunchUp 0.55s cubic-bezier(0.32, 0, 0.67, 0) forwards !important; pointer-events: none; }
     .planet-hero-slot.user-hero-slot.warping-in { animation: hvWarpArriveFromTop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important; }
 
-    /* Profile & Visitor Festive Layout Themes */
+    /* Full-bleed clearly visible festive layouts (no dark red box covering the layout) */
     #profile-page, #visitor-profile-page {
       position: relative;
-      background: radial-gradient(circle at top, #7f1d1d 0%, #3b0707 58%, #180202 100%);
-      color: #fecaca; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) 14px 28px;
-      transition: background 0.35s ease;
+      overflow-y: auto;
+      padding: max(12px, env(safe-area-inset-top)) 12px 28px;
+      color: #fff;
     }
+    .layout-bg-img {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0; pointer-events: none; display: none;
+    }
+    .layout-bg-img.show { display: block; }
+
+    .layout-default { background: radial-gradient(circle at top, #991b1b 0%, #450a0a 60%, #180202 100%) !important; }
+    .layout-christmas { background: repeating-linear-gradient(45deg, #0f5132 0px, #0f5132 22px, #842029 22px, #842029 44px) !important; }
+    .layout-halloween { background: radial-gradient(circle at 50% 20%, #fb923c 0%, #7c2d12 45%, #1c1917 100%) !important; }
+    .layout-easter { background: linear-gradient(135deg, #f9a8d4 0%, #ddd6fe 50%, #6ee7b7 100%) !important; color: #1e1b4b !important; }
+    .layout-diwali { background: radial-gradient(circle at top, #facc15 0%, #ea580c 52%, #7c2d12 100%) !important; }
+    .layout-newyear { background: linear-gradient(135deg, #2563eb 0%, #9333ea 52%, #0f172a 100%) !important; }
+
     .festive-deco-layer {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
-      display: none;
+      position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; display: none;
     }
     .festive-deco-layer.active { display: block; }
+    .festive-garland-top {
+      position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 13; pointer-events: none;
+      display: flex; justify-content: space-around; align-items: center; font-size: 20px;
+      background: rgba(0, 0, 0, 0.25);
+    }
     .deco-item {
-      position: absolute; font-size: 22px; opacity: 0.9;
-      animation: decoFloat 4.5s ease-in-out infinite;
-      filter: drop-shadow(0 0 8px rgba(255,255,255,0.45));
+      position: absolute; font-size: 26px;
+      animation: decoFloat 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 10px rgba(255,255,255,0.75));
     }
     @keyframes decoFloat {
-      0%, 100% { transform: translateY(0px) rotate(-6deg) scale(1); }
-      50% { transform: translateY(-16px) rotate(8deg) scale(1.12); }
+      0%, 100% { transform: translateY(0px) rotate(-8deg) scale(1); }
+      50% { transform: translateY(-18px) rotate(10deg) scale(1.16); }
     }
-
-    /* Layout backgrounds */
-    .layout-default { background: radial-gradient(circle at top, #7f1d1d 0%, #3b0707 58%, #180202 100%) !important; }
-    .layout-christmas { background: linear-gradient(160deg, #0f5132 0%, #842029 52%, #143624 100%) !important; }
-    .layout-halloween { background: radial-gradient(circle at top, #f97316 0%, #431407 48%, #09050f 100%) !important; }
-    .layout-easter { background: linear-gradient(155deg, #fbcfe8 0%, #c4b5fd 50%, #a7f3d0 100%) !important; color: #1e1b4b !important; }
-    .layout-diwali { background: radial-gradient(circle at top, #f59e0b 0%, #ea580c 48%, #450a0a 100%) !important; }
-    .layout-newyear { background: linear-gradient(155deg, #1d4ed8 0%, #7e22ce 50%, #0f172a 100%) !important; }
 
     .cyber-red-shell {
-      position: relative; z-index: 2; border: 1.5px solid #ff4d4d; border-radius: 16px; padding: 14px;
-      background: rgba(24, 2, 2, 0.84); box-shadow: 0 0 24px rgba(239, 68, 68, 0.45), inset 0 0 16px rgba(127, 29, 29, 0.65);
-      display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(4px);
+      position: relative; z-index: 5; border: 2px solid rgba(255,255,255,0.45); border-radius: 16px; padding: 12px;
+      background: transparent;
+      display: flex; flex-direction: column; gap: 11px;
     }
     .profile-top-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .profile-mode-badge { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; color: #fde047; padding: 5px 10px; border-radius: 8px; background: rgba(127, 29, 29, 0.75); border: 1px solid #f87171; }
+    .profile-mode-badge { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; color: #fde047; padding: 5px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.65); border: 1px solid #facc15; }
     .profile-action-row { display: flex; gap: 6px; align-items: center; }
     .cyber-save-btn { padding: 6px 12px; border-radius: 8px; border: 1.5px solid #fca5a5; background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 11.5px; font-weight: 900; cursor: pointer; }
     .cyber-save-btn.saved { border-color: #4ade80; background: linear-gradient(135deg, #15803d, #166534); color: #dcfce7; }
     .profile-side-stack { display: flex; flex-direction: column; gap: 5px; align-items: center; }
-    .cyber-edit-pencil { width: 36px; height: 32px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(15, 23, 42, 0.92); color: #fde047; font-size: 15px; cursor: pointer; }
+    .cyber-edit-pencil { width: 36px; height: 32px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(0, 0, 0, 0.85); color: #fde047; font-size: 15px; cursor: pointer; }
     .cyber-layout-black-btn {
-      padding: 5px 9px; border-radius: 8px; border: 1.5px solid #f8fafc;
+      padding: 5px 10px; border-radius: 8px; border: 1.5px solid #fde047;
       background: #050505; color: #fde047; font-family: 'Courier New', Consolas, monospace;
-      font-size: 10px; font-weight: 900; cursor: pointer; letter-spacing: 0.4px;
+      font-size: 10.5px; font-weight: 900; cursor: pointer;
     }
 
     .layout-picker-sheet {
       display: none; flex-direction: column; gap: 7px; padding: 10px;
-      border-radius: 12px; background: #09090b; border: 1.5px solid #facc15;
+      border-radius: 12px; background: rgba(9, 9, 11, 0.96); border: 1.5px solid #facc15;
     }
     .layout-picker-sheet.open { display: flex; }
     .layout-picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .layout-choice-btn {
       padding: 8px 10px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.22);
-      background: #18181b; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
-      text-align: left;
+      background: #18181b; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: left;
     }
     .layout-choice-btn.active { border-color: #4ade80; background: #14532d; color: #dcfce7; }
 
     .profile-pic-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .profile-pic-frame { width: 108px; height: 108px; border-radius: 18px; border: 2px solid #ff6b6b; background: rgba(69, 10, 10, 0.85); box-shadow: 0 0 18px rgba(255, 77, 77, 0.55); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .profile-pic-frame { width: 108px; height: 108px; border-radius: 18px; border: 2px solid #fde047; background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 18px rgba(0, 0, 0, 0.55); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .profile-pic-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .profile-pic-caption { font-family: 'Courier New', Consolas, monospace; font-size: 11px; color: #fca5a5; }
+    .profile-pic-caption { font-family: 'Courier New', Consolas, monospace; font-size: 11px; color: #fff; text-shadow: 0 1px 4px #000; }
     .profile-field-row { display: grid; grid-template-columns: 146px 1fr; align-items: center; gap: 8px; }
-    .profile-field-label { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 800; color: #fecaca; }
-    .profile-field-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #f87171; background: rgba(45, 5, 5, 0.92); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; outline: none; }
-    .profile-field-box:disabled { border-color: rgba(248, 113, 113, 0.45); background: rgba(20, 2, 2, 0.72); color: #fca5a5; }
+    .profile-field-label { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 5px #000; }
+    .profile-field-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(0, 0, 0, 0.72); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; outline: none; }
+    .profile-field-box:disabled { background: rgba(0, 0, 0, 0.55); color: #fef08a; }
 
     .matrix-crt-card {
       position: relative; display: none; margin-top: 4px; padding: 14px; border-radius: 12px;
-      background: #041309; border: 1.5px solid #22c55e;
-      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4), inset 0 0 24px rgba(0, 0, 0, 0.88);
+      background: rgba(4, 19, 9, 0.92); border: 1.5px solid #22c55e;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
       font-family: 'Courier New', Consolas, monospace; color: #4ade80; overflow: hidden;
     }
     .matrix-crt-card.show { display: block; }
@@ -367,6 +375,7 @@
   </div>
 
   <div id="profile-page" class="screen layout-default">
+    <img id="profile-bg-img" class="layout-bg-img" alt="" onload="this.classList.add('show')" onerror="this.classList.remove('show')" />
     <div id="profile-deco-layer" class="festive-deco-layer"></div>
     <div class="cyber-red-shell">
       <div class="profile-top-controls">
@@ -430,6 +439,7 @@
   </div>
 
   <div id="visitor-profile-page" class="screen layout-default">
+    <img id="visitor-bg-img" class="layout-bg-img" alt="" onload="this.classList.add('show')" onerror="this.classList.remove('show')" />
     <div id="visitor-deco-layer" class="festive-deco-layer"></div>
     <div class="cyber-red-shell">
       <div class="profile-top-controls">
@@ -502,12 +512,12 @@
   const PRESENCE_KEY = 'sb_publishable_pcsm36y8lAP7q_qi17iScw_PZJmQ2ru';
 
   const FESTIVE_LAYOUTS = {
-    default: { cls: 'layout-default', icons: [] },
-    christmas: { cls: 'layout-christmas', icons: ['❄️', '🔔', '🍒', 'GINGER', '🕯️', '🎄', '❄️', '🔔'] },
-    halloween: { cls: 'layout-halloween', icons: ['🦇', '💀', '👻', '🪦', '🎃', '🦇', '🎃', '👻'] },
-    easter: { cls: 'layout-easter', icons: ['🐰', '🔔', '🥚', '🌷', '🐣', '🐰', '🥚', '🌷'] },
-    diwali: { cls: 'layout-diwali', icons: ['🌼', '🧡', '🪔', '🕯️', '✨', '🌼', '🪔', '🧡'] },
-    newyear: { cls: 'layout-newyear', icons: ['🎆', '🎇', '🥂', '🎉', '✨', '🎆', '🎉', '🎇'] }
+    default:   { cls: 'layout-default',   img: '',               garland: [],                       icons: [] },
+    christmas: { cls: 'layout-christmas', img: 'ProfChrist.png', garland: ['🎄','❄️','🔔','🍒','🍪','🕯️'], icons: ['❄️','🔔','🍒','🍪','🕯️','🎄','❄️','🔔','🍒','🍪'] },
+    halloween: { cls: 'layout-halloween', img: 'ProfHallow.png', garland: ['🎃','🦇','👻','💀','🪦','🎃'], icons: ['🦇','💀','👻','🪦','🎃','🦇','🎃','👻','💀','🪦'] },
+    easter:    { cls: 'layout-easter',    img: 'ProfEaster.png', garland: ['🐰','🥚','🌷','🐣','🔔','🐰'], icons: ['🐰','🔔','🥚','🌷','🐣','🐰','🥚','🌷','🐣','🔔'] },
+    diwali:    { cls: 'layout-diwali',    img: 'ProfDiwali.png', garland: ['🪔','🌼','🧡','🕯️','✨','🪔'], icons: ['🌼','🧡','🪔','🕯️','✨','🌼','🪔','🧡','✨','🕯️'] },
+    newyear:   { cls: 'layout-newyear',   img: 'ProfNewyear.png',garland: ['🎆','🎇','🥂','🎉','✨','🎆'], icons: ['🎆','🎇','🥂','🎉','✨','🎆','🎉','🎇','🥂','✨'] }
   };
 
   const ROB_BOT_ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: `rob-bot-${i + 1}`, name: `Rob Bot * ${i + 1}`, bg: 'Backlo1.png' }));
@@ -550,36 +560,49 @@
   function computeAssignedRoomId(u) { const clean = String(u || '').toLowerCase(); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
   function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
-  function applyFestiveLayoutToPage(pageId, decoId, layoutKey) {
+  function applyFestiveLayoutToPage(pageId, decoId, bgImgId, layoutKey) {
     const key = FESTIVE_LAYOUTS[layoutKey] ? layoutKey : 'default';
     const meta = FESTIVE_LAYOUTS[key];
     const page = document.getElementById(pageId);
     const deco = document.getElementById(decoId);
+    const bgImg = document.getElementById(bgImgId);
+
     Object.values(FESTIVE_LAYOUTS).forEach(m => page.classList.remove(m.cls));
     page.classList.add(meta.cls);
+
+    if (bgImg) {
+      bgImg.classList.remove('show');
+      if (meta.img) bgImg.src = meta.img;
+      else bgImg.removeAttribute('src');
+    }
+
     if (!meta.icons.length) {
       deco.classList.remove('active');
       deco.innerHTML = '';
       return;
     }
+
     const spots = [
-      ['6%', '8%'], ['82%', '11%'], ['14%', '34%'], ['86%', '40%'],
-      ['9%', '66%'], ['80%', '72%'], ['22%', '86%'], ['72%', '88%']
+      ['4%', '14%'], ['82%', '15%'], ['5%', '35%'], ['84%', '38%'],
+      ['4%', '58%'], ['83%', '61%'], ['10%', '80%'], ['78%', '82%'],
+      ['45%', '12%'], ['48%', '88%']
     ];
-    deco.innerHTML = meta.icons.map((tok, i) => {
+    const garlandHtml = `<div class="festive-garland-top">${meta.garland.map(g => `<span>${g}</span>`).join('')}</div>`;
+    const itemsHtml = meta.icons.map((icon, i) => {
       const [left, top] = spots[i % spots.length];
-      const label = tok === 'GINGER' ? '🍪' : tok;
-      return `<span class="deco-item" style="left:${left};top:${top};animation-delay:${i * 0.45}s;">${label}</span>`;
+      return `<span class="deco-item" style="left:${left};top:${top};animation-delay:${i * 0.35}s;">${icon}</span>`;
     }).join('');
+    deco.innerHTML = garlandHtml + itemsHtml;
     deco.classList.add('active');
   }
+
   function toggleLayoutPicker() { document.getElementById('profile-layout-picker').classList.toggle('open'); }
   function selectProfileLayout(layoutKey) {
     selectedProfileLayout = FESTIVE_LAYOUTS[layoutKey] ? layoutKey : 'default';
     document.querySelectorAll('.layout-choice-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.layout === selectedProfileLayout);
     });
-    applyFestiveLayoutToPage('profile-page', 'profile-deco-layer', selectedProfileLayout);
+    applyFestiveLayoutToPage('profile-page', 'profile-deco-layer', 'profile-bg-img', selectedProfileLayout);
   }
 
   function getProfileStorageKey(uname = getCurrentHvUsername()) { return `hv_cyber_profile_${uname && uname !== 'guest' ? uname : 'default'}`; }
@@ -693,7 +716,7 @@
       const res = await fetch(`${PROFILE_URL}?username=eq.${encodeURIComponent(clean)}&select=*`, { headers: hvHeaders() });
       if (res.ok) { const rows = await res.json(); if (rows[0]) profile = rows[0]; }
     } catch (_) {}
-    applyFestiveLayoutToPage('visitor-profile-page', 'visitor-deco-layer', (profile && profile.layout) || 'default');
+    applyFestiveLayoutToPage('visitor-profile-page', 'visitor-deco-layer', 'visitor-bg-img', (profile && profile.layout) || 'default');
     document.getElementById('visitor-pic-preview').src = (profile && profile.pic) || fallbackAvatar || 'SH1.png';
     openScreen('visitor-profile-page');
     const lines = profile ? buildProfileCrtLines(profile) : [];
