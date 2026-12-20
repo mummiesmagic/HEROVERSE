@@ -143,6 +143,36 @@
     }
     .planet-hero-slot.jumping { animation: hvHeroJump 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important; }
 
+    @keyframes hvWarpLaunchUp {
+      0% {
+        transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost)));
+        opacity: 1;
+        filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
+      }
+      100% {
+        transform: translate3d(calc(-50% + var(--slot-x)), -540px, 0) scale(calc(var(--hero-scale) * var(--char-boost) * 0.72));
+        opacity: 0;
+        filter: drop-shadow(0 -18px 28px rgba(56, 189, 248, 1));
+      }
+    }
+    @keyframes hvWarpArriveFromTop {
+      0% {
+        transform: translate3d(calc(-50% + var(--slot-x)), -520px, 0) scale(calc(var(--hero-scale) * var(--char-boost) * 0.75));
+        opacity: 0;
+        filter: drop-shadow(0 -16px 24px rgba(250, 204, 21, 0.95));
+      }
+      65% {
+        transform: translate3d(calc(-50% + var(--slot-x)), 18px, 0) scale(calc(var(--hero-scale) * var(--char-boost) * 1.04));
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost)));
+        opacity: 1;
+      }
+    }
+    .planet-hero-slot.user-hero-slot.warping-out { animation: hvWarpLaunchUp 0.55s cubic-bezier(0.32, 0, 0.67, 0) forwards !important; pointer-events: none; }
+    .planet-hero-slot.user-hero-slot.warping-in { animation: hvWarpArriveFromTop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important; }
+
     .chat-input-bar { position: absolute; bottom: 0; left: 0; z-index: 80; width: 100%; height: 46px; padding: 5px 10px; background: rgba(15,23,42,0.95); border-top: 1.5px solid #a78bfa; display: flex; gap: 8px; align-items: center; }
     #chat-input { flex: 1; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid #94a3b8; background: #1e293b; color: #fff; outline: none; }
     #send-btn { height: 34px; padding: 0 16px; border-radius: 999px; border: none; background: #16a34a; color: #fff; font-weight: 700; cursor: pointer; }
@@ -328,7 +358,7 @@
 
   let currentCharIndex = 0, activeAuraId = '', auraCurrentRaf = null, matrixTypeTimer = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
-  let activeSession = null, isRegisteredUser = false, activeRoomId = 'rob-bot-guest';
+  let activeSession = null, isRegisteredUser = false, activeRoomId = 'rob-bot-guest', isRoomWarping = false;
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0;
   let fxActive = false, fxInterval = null, fxSequenceTimer = null, fxSequenceStep = 0, fxRaf = null, fxParticles = [];
 
@@ -345,6 +375,7 @@
     for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0;
     return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id;
   }
+  function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
   function syncViewportLock() { const h = window.visualViewport ? window.visualViewport.height : window.innerHeight; if (h) document.documentElement.style.setProperty('--locked-vh', `${Math.round(h)}px`); }
   function openScreen(id) {
@@ -377,14 +408,53 @@
     dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join('');
     dd.classList.toggle('open');
   }
-  function switchRobBotRoom(roomId) {
+  async function switchRobBotRoom(roomId) {
+    if (isRoomWarping) return;
+    if (roomId === activeRoomId) { closeRobRoomsDropdown(); return; }
+
+    isRoomWarping = true;
+    closeRobRoomsDropdown();
+
+    const heroSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
+    if (heroSlot) {
+      heroSlot.classList.remove('warping-in', 'jumping');
+      heroSlot.classList.add('warping-out');
+      spawnFxBurst(4);
+      runHeroFxLoop();
+      await waitMs(520);
+    }
+
     activeRoomId = roomId;
+    heroOffsetX = 0;
+    planetPanX = 0;
+    applyPlanetTransform(false);
+
     const room = ROB_BOT_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS[0];
     document.getElementById('chat-bg-img').src = room.bg;
+
     const hero = characters[currentCharIndex] || characters[0];
     const uname = getCurrentHvUsername();
-    if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, roomId, hero.avatar);
-    updateRoomTopBarUI(); closeRobRoomsDropdown(); renderLineup(); syncRoomPresenceFromServer(); syncRoomMessages();
+    if (isRegisteredUser && uname && uname !== 'guest') {
+      await setUserRoomPresence(uname, roomId, hero.avatar);
+    }
+
+    updateRoomTopBarUI();
+    chatHistoryItems = [];
+    renderLineup();
+
+    const arrivedSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
+    if (arrivedSlot) {
+      arrivedSlot.classList.remove('warping-out');
+      arrivedSlot.classList.add('warping-in');
+    }
+
+    await Promise.all([syncRoomPresenceFromServer(), syncRoomMessages()]);
+    showSingleBotQA({ q: `Arrived at ${room.name}`, a: `${hero.name} landed in ${room.name}.` });
+
+    await waitMs(660);
+    const finalSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
+    if (finalSlot) finalSlot.classList.remove('warping-in');
+    isRoomWarping = false;
   }
 
   function typeMatrixBio(bioText) {
