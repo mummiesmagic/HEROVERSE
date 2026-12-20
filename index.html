@@ -1073,6 +1073,77 @@
   renderLineup();
   renderWalletBalanceUI();
   startBotCycle();
+  const PRESENCE_URL = 'https://jgfxjlbphbpbyedinxrb.supabase.co/rest/v1/room_presence';
+const PRESENCE_KEY = 'sb_publishable_pcsm36y8lAP7q_qi17iScw_PZJmQ2ru';
+let hvHeartbeatTimer = null;
+
+async function setUserRoomPresence(username, roomId, avatar) {
+  if (!username || username === 'Guest') return;
+  const map = getRoomPresence();
+  map[username.toLowerCase()] = { name: username, roomId, avatar };
+  localStorage.setItem('hv_room_presence', JSON.stringify(map));
+
+  try {
+    const res = await fetch(`${PRESENCE_URL}?on_conflict=username`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': PRESENCE_KEY,
+        'Authorization': `Bearer ${PRESENCE_KEY}`,
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        username: username.toLowerCase(),
+        room_id: roomId,
+        avatar: avatar || 'SH1.png',
+        updated_at: new Date().toISOString()
+      })
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      showSingleBotQA({ q: `Save Error ${res.status}`, a: txt.slice(0, 80) });
+    }
+  } catch (err) {
+    showSingleBotQA({ q: 'Save Failed', a: String(err).slice(0, 80) });
+  }
+}
+
+async function syncRoomPresenceFromServer() {
+  const uname = (activeSession?.username || document.getElementById('session-user-pill').textContent || '').trim();
+  try {
+    const cutoff = new Date(Date.now() - 120000).toISOString();
+    const res = await fetch(`${PRESENCE_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar`, {
+      headers: {
+        'apikey': PRESENCE_KEY,
+        'Authorization': `Bearer ${PRESENCE_KEY}`
+      }
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      roomOtherUsers = rows
+        .filter(r => r.username && r.username.toLowerCase() !== uname.toLowerCase())
+        .map(r => ({ name: r.username, roomId: r.room_id, avatar: r.avatar }));
+      renderLineup();
+    } else {
+      const txt = await res.text();
+      showSingleBotQA({ q: `Sync Error ${res.status}`, a: txt.slice(0, 80) });
+    }
+  } catch (err) {
+    showSingleBotQA({ q: 'Sync Failed', a: String(err).slice(0, 80) });
+  }
+}
+
+if (!hvHeartbeatTimer) {
+  hvHeartbeatTimer = setInterval(() => {
+    const uname = (activeSession?.username || document.getElementById('session-user-pill').textContent || '').trim();
+    const hero = characters[currentCharIndex] || characters[0];
+    if (isRegisteredUser && uname && uname !== 'Guest' && activeRoomId) {
+      setUserRoomPresence(uname, activeRoomId, hero.avatar);
+      syncRoomPresenceFromServer();
+    }
+  }, 5000);
+}
+
 </script>
 </body>
 </html>
