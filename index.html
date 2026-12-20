@@ -481,6 +481,7 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
   const API_AUTH_BASE = 'https://jgfxjlbphbpbyedinxrb.supabase.co/functions/v1';
+  const SUPABASE_ANON_KEY = 'sb_publishable_pcsm36y8lAP7q_qi17iScw_PZJmQ2ru';
   const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_ME';
 
   const ROB_BOT_ROOMS = Array.from({ length: 10 }, (_, i) => ({
@@ -537,6 +538,7 @@
   let matrixTypeTimer = null;
   let roomOtherUsers = [];
   let botIndex = 0, botTimer = null, botHideTimer = null;
+  let presencePollTimer = null;
   let chatHistoryItems = [];
   let activeSession = null;
   let isRegisteredUser = false;
@@ -550,12 +552,61 @@
     try { return JSON.parse(localStorage.getItem('hv_room_presence') || '{}'); }
     catch (_) { return {}; }
   }
-  function setUserRoomPresence(username, roomId, avatar) {
+
+  async function setUserRoomPresence(username, roomId, avatar) {
     if (!username) return;
     const map = getRoomPresence();
     map[username.toLowerCase()] = { name: username, roomId, avatar };
     localStorage.setItem('hv_room_presence', JSON.stringify(map));
+
+    try {
+      await fetch(`${API_AUTH_BASE.replace('/functions/v1', '')}/rest/v1/room_presence?on_conflict=username`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({
+          username: username.toLowerCase(),
+          room_id: roomId,
+          avatar: avatar || 'SH1.png',
+          updated_at: new Date().toISOString()
+        })
+      });
+    } catch (_) {}
   }
+
+  async function syncRoomPresenceFromServer() {
+    const uname = (activeSession?.username || document.getElementById('session-user-pill').textContent || '').trim();
+    const map = getRoomPresence();
+
+    try {
+      const cutoff = new Date(Date.now() - 120000).toISOString();
+      const url = `${API_AUTH_BASE.replace('/functions/v1', '')}/rest/v1/room_presence?room_id=eq.${encodeURIComponent(activeRoomId)}&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar`;
+      const res = await fetch(url, {
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        roomOtherUsers = rows
+          .filter(r => r.username && r.username.toLowerCase() !== uname.toLowerCase())
+          .map(r => ({ name: r.username, roomId: r.room_id, avatar: r.avatar }));
+        renderLineup();
+        return;
+      }
+    } catch (_) {}
+
+    roomOtherUsers = Object.values(map).filter(
+      p => p.roomId === activeRoomId && p.name.toLowerCase() !== uname.toLowerCase()
+    );
+    renderLineup();
+  }
+
   function computeAssignedRoomId(username) {
     const clean = String(username || '').toLowerCase();
     let hash = 0;
@@ -612,12 +663,13 @@
     if (isRegisteredUser && uname && uname !== 'Guest') {
       setUserRoomPresence(uname, roomId, hero.avatar);
     }
-    const presence = Object.values(getRoomPresence());
-    roomOtherUsers = presence.filter(p => p.roomId === roomId && p.name.toLowerCase() !== String(uname || '').toLowerCase());
     updateRoomTopBarUI();
     closeRobRoomsDropdown();
     renderLineup();
     showSingleBotQA({ q: `Welcome to ${room.name}`, a: `Rob Bot is active in ${room.name}.` });
+    syncRoomPresenceFromServer();
+    if (presencePollTimer) clearInterval(presencePollTimer);
+    presencePollTimer = setInterval(syncRoomPresenceFromServer, 4000);
   }
 
   function toggleHandAnimDropdown(e) { if (e) e.stopPropagation(); closeRobRoomsDropdown(); document.getElementById('hand-anim-dropdown')?.classList.toggle('open'); }
