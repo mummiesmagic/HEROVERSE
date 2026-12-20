@@ -1143,7 +1143,142 @@ if (!hvHeartbeatTimer) {
     }
   }, 5000);
 }
+const MSG_URL = 'https://jgfxjlbphbpbyedinxrb.supabase.co/rest/v1/room_messages';
 
+async function setUserRoomPresence(username, roomId, avatar) {
+  if (!username || username === 'Guest') return;
+  try {
+    await fetch(`${PRESENCE_URL}?on_conflict=username`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': PRESENCE_KEY,
+        'Authorization': `Bearer ${PRESENCE_KEY}`,
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        username: username.toLowerCase(),
+        room_id: roomId,
+        avatar: avatar || 'SH1.png',
+        pos_x: Math.round(heroOffsetX || 0),
+        updated_at: new Date().toISOString()
+      })
+    });
+  } catch (_) {}
+}
+
+async function syncRoomPresenceFromServer() {
+  const uname = (activeSession?.username || document.getElementById('session-user-pill').textContent || '').trim();
+  try {
+    const cutoff = new Date(Date.now() - 120000).toISOString();
+    const res = await fetch(`${PRESENCE_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,pos_x`, {
+      headers: { 'apikey': PRESENCE_KEY, 'Authorization': `Bearer ${PRESENCE_KEY}` }
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      roomOtherUsers = rows
+        .filter(r => r.username && r.username.toLowerCase() !== uname.toLowerCase())
+        .map(r => ({ name: r.username, roomId: r.room_id, avatar: r.avatar, posX: Number(r.pos_x || 0) }));
+      renderLineup();
+    }
+  } catch (_) {}
+}
+
+function renderLineup() {
+  const c = characters[currentCharIndex] || characters[0];
+  const aura = AURAS.find(a => a.id === activeAuraId) || null;
+  const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map((u) => `
+    <div class="planet-hero-slot other-user-slot" style="left:56%; --slot-x:${u.posX || 0}px;">
+      <span class="other-user-tag">${u.name || 'User'}</span>
+      <div class="user-hero-body">
+        <img class="slot-hero-img" src="${u.avatar}" alt="${u.name || 'User'}" onerror="this.style.display='none'" />
+      </div>
+    </div>
+  `).join('');
+  const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="${aura.label}" onerror="this.style.display='none'" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
+
+  document.getElementById('planet-heroes-lineup').innerHTML = `
+    <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
+    <div class="planet-hero-slot user-hero-slot" data-char="${c.name}">
+      ${auraHtml}
+      <div class="user-hero-body">
+        <img id="user-hero-avatar-img" class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" />
+      </div>
+      <canvas id="hero-fx-canvas"></canvas>
+    </div>
+    ${othersHtml}
+  `;
+  applyHeroOffset();
+  if (aura) startAuraCurrentAnimation(aura); else if (auraCurrentRaf) { cancelAnimationFrame(auraCurrentRaf); auraCurrentRaf = null; }
+  if (fxActive || fxParticles.length > 0) runHeroFxLoop();
+}
+
+async function sendChatMessage(e) {
+  e.preventDefault();
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  const uname = (activeSession?.username || document.getElementById('session-user-pill').textContent || 'Guest').trim();
+  const hero = characters[currentCharIndex] || characters[0];
+
+  if (isRegisteredUser && uname !== 'Guest') {
+    try {
+      await fetch(MSG_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': PRESENCE_KEY,
+          'Authorization': `Bearer ${PRESENCE_KEY}`
+        },
+        body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q })
+      });
+      syncRoomMessages();
+    } catch (_) {}
+  } else {
+    chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar });
+    renderChatOverlay();
+  }
+}
+
+async function syncRoomMessages() {
+  if (!activeRoomId) return;
+  const uname = (activeSession?.username || document.getElementById('session-user-pill').textContent || '').trim().toLowerCase();
+  try {
+    const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&order=id.desc&limit=4`, {
+      headers: { 'apikey': PRESENCE_KEY, 'Authorization': `Bearer ${PRESENCE_KEY}` }
+    });
+    if (res.ok) {
+      const rows = (await res.json()).reverse();
+      const botMsg = chatHistoryItems.find(m => m.sender === 'bot');
+      chatHistoryItems = rows.map(r => ({
+        sender: 'user',
+        name: r.username.toLowerCase() === uname ? 'You' : r.username,
+        text: r.message,
+        avatar: r.avatar,
+        isMe: r.username.toLowerCase() === uname
+      }));
+      if (botMsg) chatHistoryItems.push(botMsg);
+      renderChatOverlay();
+    }
+  } catch (_) {}
+}
+
+function renderChatOverlay() {
+  const box = document.getElementById('chat-messages');
+  if (!box) return;
+  box.innerHTML = chatHistoryItems.slice(-4).map(item => {
+    if (item.sender === 'user') {
+      return `<div class="msg-row" style="align-self:${item.isMe ? 'flex-end' : 'flex-start'};"><div class="msg-bubble" style="border-color:${item.isMe ? '#facc15' : '#4ade80'};color:#fef9c3;"><span class="bot-qa-q">${item.name || 'User'}:</span>${item.text}</div><img class="msg-mini-avatar" src="${item.avatar || 'SH1.png'}" alt="" onerror="this.style.display='none'" /></div>`;
+    }
+    return `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${item.q}</span>A: ${item.a}</div></div>`;
+  }).join('');
+}
+
+setInterval(() => {
+  if (isRegisteredUser && activeRoomId) syncRoomMessages();
+}, 2500);
+  
 </script>
 </body>
 </html>
