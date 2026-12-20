@@ -100,7 +100,6 @@
     .hv-input { width: 100%; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #38bdf8; background: #1e293b; color: #fff; font-size: 12.5px; outline: none; }
     .hv-btn { width: 100%; height: 36px; border-radius: 9px; border: none; background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
     .hv-btn.blue { background: linear-gradient(135deg,#0284c7,#0369a1); }
-    .hv-btn.red { background: linear-gradient(135deg,#dc2626,#991b1b); }
     .status-note { font-size: 11px; color: #bae6fd; line-height: 1.35; }
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
@@ -113,6 +112,7 @@
 
     #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: -100%; width: 300%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; background: #070314; overflow: hidden; }
     #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; }
+    #chat-bg-img.prison-bg-fit { left: 33.3333%; width: 33.3333%; height: 100%; object-fit: cover; object-position: center center; }
     #sky-stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: transparent !important; mix-blend-mode: screen; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 
@@ -561,14 +561,25 @@
   function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
   function findRoomMeta(roomId) { return PRISON_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS[0]; }
 
+  function applyRoomBackgroundMode(roomId) {
+    const bg = document.getElementById('chat-bg-img');
+    const room = findRoomMeta(roomId);
+    if (!bg) return;
+    bg.src = room.bg;
+    const isPrison = String(roomId || '').startsWith('prison-');
+    bg.classList.toggle('prison-bg-fit', isPrison);
+    if (isPrison) {
+      planetPanX = 0;
+      applyPlanetTransform(false);
+    }
+  }
+
   function updateRoomTopBarUI() {
     const prisonBtn = document.getElementById('prison-room-toggle-btn');
     const robBtn = document.getElementById('rob-room-toggle-btn');
     if (!isRegisteredUser) {
-      prisonBtn.style.display = 'none';
-      closePrisonRoomsDropdown();
-      robBtn.textContent = 'Rob Bot';
-      closeRobRoomsDropdown();
+      prisonBtn.style.display = 'none'; closePrisonRoomsDropdown();
+      robBtn.textContent = 'Rob Bot'; closeRobRoomsDropdown();
       return;
     }
     prisonBtn.style.display = 'inline-block';
@@ -579,22 +590,15 @@
   }
 
   function togglePrisonRoomsDropdown(e) {
-    if (e) e.stopPropagation();
-    if (!isRegisteredUser) return;
-    closeRobRoomsDropdown();
+    if (e) e.stopPropagation(); if (!isRegisteredUser) return; closeRobRoomsDropdown();
     const dd = document.getElementById('prison-rooms-dropdown');
-    dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Chatrooms (1-10)</div>` +
-      PRISON_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Enter'}</span></button>`).join('');
+    dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Chatrooms (1-10)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Enter'}</span></button>`).join('');
     dd.classList.toggle('open');
   }
-
   function toggleRobRoomsDropdown(e) {
-    if (e) e.stopPropagation();
-    if (!isRegisteredUser) return;
-    closePrisonRoomsDropdown();
+    if (e) e.stopPropagation(); if (!isRegisteredUser) return; closePrisonRoomsDropdown();
     const dd = document.getElementById('rob-rooms-dropdown');
-    dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` +
-      ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join('');
+    dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join('');
     dd.classList.toggle('open');
   }
 
@@ -605,7 +609,7 @@
     if (heroSlot) { heroSlot.classList.remove('warping-in', 'jumping'); heroSlot.classList.add('warping-out'); spawnFxBurst(4); runHeroFxLoop(); await waitMs(520); }
     activeRoomId = roomId; heroOffsetX = 0; planetPanX = 0; applyPlanetTransform(false);
     const room = findRoomMeta(roomId);
-    document.getElementById('chat-bg-img').src = room.bg;
+    applyRoomBackgroundMode(roomId);
     const hero = characters[currentCharIndex] || characters[0], uname = getCurrentHvUsername();
     if (isRegisteredUser && uname && uname !== 'guest') await setUserRoomPresence(uname, roomId, hero.avatar);
     updateRoomTopBarUI(); chatHistoryItems = []; renderLineup();
@@ -619,44 +623,26 @@
     document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
     kickTargetUsername = String(targetUsername || '').trim().toLowerCase();
     document.getElementById('hv-kick-target-title').textContent = `PRISON // ${kickTargetUsername.toUpperCase()}`;
-    document.getElementById('hv-kick-room-list').innerHTML = PRISON_ROOMS.map(r =>
-      `<button class="shop-item-btn" type="button" onclick="kickUserToPrisonRoom('${r.id}')">⛓️ ${r.name}</button>`
-    ).join('');
+    document.getElementById('hv-kick-room-list').innerHTML = PRISON_ROOMS.map(r => `<button class="shop-item-btn" type="button" onclick="kickUserToPrisonRoom('${r.id}')">⛓️ ${r.name}</button>`).join('');
     document.getElementById('hv-prison-kick-modal').classList.add('open');
   }
   async function kickUserToPrisonRoom(prisonRoomId) {
     if (!kickTargetUsername) return;
-    try {
-      await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(kickTargetUsername)}`, {
-        method: 'PATCH',
-        headers: hvHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ room_id: prisonRoomId, pos_x: 0, updated_at: new Date().toISOString() })
-      });
-    } catch (_) {}
-    closeHvFriendsModals();
-    await syncRoomPresenceFromServer();
+    try { await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(kickTargetUsername)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: prisonRoomId, pos_x: 0, updated_at: new Date().toISOString() }) }); } catch (_) {}
+    closeHvFriendsModals(); await syncRoomPresenceFromServer();
   }
   async function releaseUserFromPrison() {
     if (!kickTargetUsername) return;
     const homeRoom = computeAssignedRoomId(kickTargetUsername);
-    try {
-      await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(kickTargetUsername)}`, {
-        method: 'PATCH',
-        headers: hvHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ room_id: homeRoom, pos_x: 0, updated_at: new Date().toISOString() })
-      });
-    } catch (_) {}
-    closeHvFriendsModals();
-    await syncRoomPresenceFromServer();
+    try { await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(kickTargetUsername)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: homeRoom, pos_x: 0, updated_at: new Date().toISOString() }) }); } catch (_) {}
+    closeHvFriendsModals(); await syncRoomPresenceFromServer();
   }
 
   async function fetchOnlineStatusMap(usernames = []) {
-    const onlineSet = new Set();
-    const cleanList = Array.from(new Set(usernames.map(u => String(u || '').trim().toLowerCase()).filter(Boolean)));
+    const onlineSet = new Set(), cleanList = Array.from(new Set(usernames.map(u => String(u || '').trim().toLowerCase()).filter(Boolean)));
     if (!cleanList.length) return onlineSet;
     try {
-      const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString();
-      const inList = cleanList.map(u => encodeURIComponent(u)).join(',');
+      const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString(), inList = cleanList.map(u => encodeURIComponent(u)).join(',');
       const res = await fetch(`${PRESENCE_URL}?username=in.(${inList})&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,updated_at`, { headers: hvHeaders() });
       if (res.ok) (await res.json()).forEach(r => { const ts = Date.parse(r.updated_at || ''); if (r.username && Number.isFinite(ts) && (Date.now() - ts) <= ONLINE_WINDOW_MS) onlineSet.add(String(r.username).toLowerCase()); });
     } catch (_) {}
@@ -671,11 +657,9 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const ratio = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+          const canvas = document.createElement('canvas'); const ratio = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
           canvas.width = Math.max(1, Math.round(img.width * ratio)); canvas.height = Math.max(1, Math.round(img.height * ratio));
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', quality));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL('image/jpeg', quality));
         };
         img.onerror = () => resolve(String(reader.result || 'SH1.png')); img.src = String(reader.result || '');
       };
@@ -785,7 +769,7 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active');
     if (id !== 'visitor-profile-page') activeVisitorUsername = ''; closeSideDrawer(); closeHandAnimDropdown(); closeRobRoomsDropdown(); closePrisonRoomsDropdown(); closeHvFriendsModals();
     if (id === 'create-account-page') renderCharacterCarousel();
-    if (id === 'chat-window-page') { updateRoomTopBarUI(); renderLineup(); startBotCycle(); syncRoomPresenceFromServer(); syncRoomMessages(); refreshInboxBadge(); }
+    if (id === 'chat-window-page') { applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); renderLineup(); startBotCycle(); syncRoomPresenceFromServer(); syncRoomMessages(); refreshInboxBadge(); }
   }
   function openSideDrawer(e) { if (e) e.stopPropagation(); closeHandAnimDropdown(); closeRobRoomsDropdown(); closePrisonRoomsDropdown(); renderAurasDrawer(); refreshInboxBadge(); document.getElementById('side-drawer').classList.add('open'); document.getElementById('side-drawer-backdrop').classList.add('open'); }
   function closeSideDrawer() { document.getElementById('side-drawer').classList.remove('open'); document.getElementById('side-drawer-backdrop').classList.remove('open'); }
@@ -844,10 +828,7 @@
       if (!res.ok) return;
       const rows = await res.json();
       const meRow = rows.find(r => String(r.username || '').toLowerCase() === uname);
-      if (isRegisteredUser && meRow && meRow.room_id && meRow.room_id !== activeRoomId && !isRoomWarping) {
-        await switchRobBotRoom(meRow.room_id);
-        return;
-      }
+      if (isRegisteredUser && meRow && meRow.room_id && meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id); return; }
       roomOtherUsers = rows.filter(r => r.username && r.username.toLowerCase() !== uname && r.room_id === activeRoomId).map(r => ({ name: r.username, roomId: r.room_id, avatar: r.avatar, auraId: r.aura_id || '', posX: Number(r.pos_x || 0) }));
       renderLineup();
     } catch (_) {}
@@ -913,7 +894,7 @@
       }
       lastTap = now; mode = 'world'; startX = e.clientX - planetPanX;
     });
-    stage.addEventListener('pointermove', e => { if (mode === 'world') { planetPanX = Math.max(-240, Math.min(240, e.clientX - startX)); applyPlanetTransform(false); } });
+    stage.addEventListener('pointermove', e => { if (mode === 'world' && !String(activeRoomId || '').startsWith('prison-')) { planetPanX = Math.max(-240, Math.min(240, e.clientX - startX)); applyPlanetTransform(false); } });
     stage.addEventListener('pointerup', () => { mode = null; });
   })();
 
