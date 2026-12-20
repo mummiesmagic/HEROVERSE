@@ -123,7 +123,7 @@
     .action-circle-btn.show { display: flex; }
     #star-sup-btn { border: 2px solid #fde047; background: rgba(120, 53, 15, 0.94); box-shadow: 0 0 14px rgba(250, 204, 21, 0.7); }
     #sup-kick-btn { border: 2px solid #fb7185; background: rgba(159, 18, 57, 0.94); box-shadow: 0 0 14px rgba(244, 63, 94, 0.7); }
-    #bomb-kick-btn { border: 2px solid #fb7185; background: rgba(127, 29, 29, 0.94); box-shadow: 0 0 14px rgba(251, 113, 133, 0.65); }
+    #bomb-kick-btn { position: relative; border: 2px solid #fb7185; background: rgba(127, 29, 29, 0.94); box-shadow: 0 0 14px rgba(251, 113, 133, 0.65); }
     #bomb-kick-btn.bottom-left { position: fixed; left: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); right: auto; z-index: 85; }
     #bomb-kick-btn.armed { border-color: #fde047; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); transform: scale(1.06); }
     #hand-anim-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #facc15; background: rgba(15, 23, 42, 0.92); color: #fde047; font-size: 21px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -328,7 +328,6 @@
         <button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(3)">3 hours</button>
         <button type="button" class="hand-opt-btn stop" onclick="extendPrisonHours(5)">5 hours</button>
       </div>
-      <button id="bomb-kick-btn" class="action-circle-btn" type="button" title="Bomb Kick / Extend" onclick="handleBombButtonClick(event)">💣</button>
 
       <div id="hand-anim-control">
         <button id="star-sup-btn" class="action-circle-btn" type="button" title="Give/Remove Supervisor Star" onclick="toggleSupervisorStarForNearest()">⭐</button>
@@ -337,6 +336,7 @@
           <button type="button" class="hand-opt-btn stop" onclick="supervisorKickNearest(true)">Kick N/A (15d)</button>
         </div>
         <button id="sup-kick-btn" class="action-circle-btn" type="button" title="Supervisor Kick" onclick="toggleSupKickDropdown(event)">💢</button>
+        <button id="bomb-kick-btn" class="action-circle-btn" type="button" title="Bomb Kick / Extend" onclick="handleBombButtonClick(event)">💣</button>
         <div id="hand-anim-dropdown">
           <button type="button" class="hand-opt-btn animate" onclick="startHeroPowerAnimations()">Animate</button>
           <button type="button" class="hand-opt-btn stop" onclick="stopHeroPowerAnimations()">Stop</button>
@@ -619,8 +619,16 @@
   function getActiveCustomRoom() { return isCustomRoomId(activeRoomId) ? (customRoomsCache.find(r => r.id === activeRoomId) || activeCustomRoom) : null; }
   function isOwnerOfCurrentRoom(uname = getCurrentHvUsername()) { const cr = getActiveCustomRoom(); return Boolean(cr && normalizeUsernameKey(cr.owner_username) === normalizeUsernameKey(uname)); }
   function isSupervisorOfRoom(room, uname) { return Boolean(room && Array.isArray(room.supervisors) && room.supervisors.map(normalizeUsernameKey).includes(normalizeUsernameKey(uname))); }
+  function getLocalUsers() { try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); } catch (_) { return {}; } }
+  function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
+  function computeAssignedRoomId(u) { const clean = normalizeUsernameKey(u); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
+  function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  function findRoomMeta(roomId) { const cr = customRoomsCache.find(r => r.id === roomId); if (cr) return { id: cr.id, name: cr.name, bg: cr.bg_url || 'Backlo1.png', isCustom: true }; return PRISON_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS[0]; }
+  function getUserPrisonLockKey(uname = getCurrentHvUsername()) { return `hv_prison_lock_${uname && uname !== 'guest' ? uname : 'default'}`; }
+  function loadUserPrisonLock(uname = getCurrentHvUsername()) { if (!uname || uname === 'guest' || isDevUser(uname)) { prisonUntilMs = 0; return 0; } try { const raw = JSON.parse(localStorage.getItem(getUserPrisonLockKey(uname)) || 'null'); const until = Number(raw?.until || 0); prisonUntilMs = (Number.isFinite(until) && until > Date.now()) ? until : 0; } catch (_) { prisonUntilMs = 0; } return prisonUntilMs; }
+  function saveUserPrisonLock(uname, untilMs) { if (!uname || uname === 'guest') return; if (!isDevUser(uname) && untilMs > Date.now()) localStorage.setItem(getUserPrisonLockKey(uname), JSON.stringify({ until: untilMs })); else localStorage.removeItem(getUserPrisonLockKey(uname)); }
+  function isInActivePrisonLock() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest' || isDevUser(uname)) return false; return isPrisonRoom(activeRoomId) && prisonUntilMs > Date.now(); }
 
-  /* Siren + Female Voice Alert */
   function playDevArrivalAlert(devName) {
     const label = devName === 'queeny' ? 'Developer Queeny' : 'Developer King';
     const text = `Warning warning ${label} arrived`;
@@ -717,7 +725,6 @@
   function toggleSupKickDropdown(e) { if (e) e.stopPropagation(); document.getElementById('sup-kick-dropdown').classList.toggle('open'); }
   async function supervisorKickNearest(isBan15Days) { document.getElementById('sup-kick-dropdown').classList.remove('open'); const cr = getActiveCustomRoom(), me = getCurrentHvUsername(); if (!cr || !isSupervisorOfRoom(cr, me)) return; const target = getNearestOtherUser(); if (!target || !target.name) return; const tName = normalizeUsernameKey(target.name); if (isDevUser(tName) || tName === normalizeUsernameKey(cr.owner_username) || isSupervisorOfRoom(cr, tName)) { showSingleBotQA({ q: 'Protected', a: 'Developer, Owner, and Star Supervisors cannot be kicked.' }); return; } if (isBan15Days) { const bl = Object.assign({}, cr.blacklist || {}); bl[tName] = new Date(Date.now() + KICK_NA_DURATION_MS).toISOString(); await fetch(`${CC_URL}?id=eq.${encodeURIComponent(cr.id)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ blacklist: bl }) }); cr.blacklist = bl; } const randomRob = ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)]; await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(tName)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: randomRob.id, pos_x: 0, updated_at: new Date().toISOString() }) }); await syncRoomPresenceFromServer(); }
 
-  /* Bomb Button Rules (Custom Bottom-Left + Rob Bot Dev Only + Prison 1h/3h/5h Extend) */
   function handleBombButtonClick(e) {
     if (e) e.stopPropagation();
     const me = getCurrentHvUsername();
@@ -733,13 +740,11 @@
       const tName = normalizeUsernameKey(target.name);
       if (isDevUser(tName)) { showSingleBotQA({ q: 'Protected', a: 'Developer King & Queeny cannot be sent to Prison.' }); return; }
       if (!isDevUser(me) && cr && tName === normalizeUsernameKey(cr.owner_username)) { showSingleBotQA({ q: 'Protected', a: 'Room Owner cannot be sent to Prison.' }); return; }
-      const isSup = cr && isSupervisorOfRoom(cr, me);
-      const isTargetSup = cr && isSupervisorOfRoom(cr, tName);
+      const isSup = cr && isSupervisorOfRoom(cr, me), isTargetSup = cr && isSupervisorOfRoom(cr, tName);
       if (!isDevUser(me) && !isSup && isTargetSup) { showSingleBotQA({ q: 'Protected', a: 'Normal users cannot bomb Star Supervisors.' }); return; }
       sendTargetToPrisonWithHours(tName, 1);
       return;
     }
-    // Rob Bot rooms: only King & Queeny
     if (!isDevUser(me)) return;
     const target = getNearestOtherUser();
     if (!target || !target.name) return;
@@ -751,10 +756,7 @@
   async function sendTargetToPrisonWithHours(targetUsername, hours) {
     const prisonRoom = PRISON_ROOMS[Math.floor(Math.random() * PRISON_ROOMS.length)];
     const untilIso = new Date(Date.now() + hours * 3600000).toISOString();
-    await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(targetUsername)}`, {
-      method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ room_id: prisonRoom.id, prison_until: untilIso, pos_x: 0, updated_at: new Date().toISOString() })
-    });
+    await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(targetUsername)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: prisonRoom.id, prison_until: untilIso, pos_x: 0, updated_at: new Date().toISOString() }) });
     showSingleBotQA({ q: 'PRISON SENTENCE', a: `${targetUsername} -> ${prisonRoom.name} (${hours}h)` });
     await syncRoomPresenceFromServer();
   }
@@ -767,36 +769,18 @@
     const tName = normalizeUsernameKey(target.name);
     if (isDevUser(tName)) return;
     const untilIso = new Date(Date.now() + hours * 3600000).toISOString();
-    await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(tName)}`, {
-      method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ room_id: activeRoomId, prison_until: untilIso, updated_at: new Date().toISOString() })
-    });
+    await fetch(`${PRESENCE_URL}?username=eq.${encodeURIComponent(tName)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, prison_until: untilIso, updated_at: new Date().toISOString() }) });
     showSingleBotQA({ q: 'SENTENCE EXTENDED', a: `${tName} locked for ${hours} hour(s).` });
   }
 
-  function persistSessionState() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest') return; try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ username: uname, roomId: activeRoomId, charIndex: currentCharIndex, auraId: activeAuraId, layout: selectedProfileLayout, posX: Math.round(heroOffsetX || 0), session: activeSession || { username: uname } })); } catch (_) {} }
-  function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); const candAura = String(raw.auraId || ''); activeAuraId = (DEV_USERS.has(clean) || FREE_AURA_IDS.has(candAura)) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, (characters[currentCharIndex] || characters[0]).avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
-  function logoutCurrentSession() { try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {} activeSession = null; isRegisteredUser = false; prisonUntilMs = 0; activeCustomRoom = null; activeWeather = 'none'; document.getElementById('session-user-pill').textContent = 'Guest'; updateRoomTopBarUI(); updatePrisonCountdownUI(); closeSideDrawer(); openScreen('login-screen'); }
-
-  function getLocalUsers() { try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); } catch (_) { return {}; } }
-  function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
-  function computeAssignedRoomId(u) { const clean = normalizeUsernameKey(u); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
-  function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-  function findRoomMeta(roomId) { const cr = customRoomsCache.find(r => r.id === roomId); if (cr) return { id: cr.id, name: cr.name, bg: cr.bg_url || 'Backlo1.png', isCustom: true }; return PRISON_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS[0]; }
-  function getUserPrisonLockKey(uname = getCurrentHvUsername()) { return `hv_prison_lock_${uname && uname !== 'guest' ? uname : 'default'}`; }
-  function loadUserPrisonLock(uname = getCurrentHvUsername()) { if (!uname || uname === 'guest' || isDevUser(uname)) { prisonUntilMs = 0; return 0; } try { const raw = JSON.parse(localStorage.getItem(getUserPrisonLockKey(uname)) || 'null'); const until = Number(raw?.until || 0); prisonUntilMs = (Number.isFinite(until) && until > Date.now()) ? until : 0; } catch (_) { prisonUntilMs = 0; } return prisonUntilMs; }
-  function saveUserPrisonLock(uname, untilMs) { if (!uname || uname === 'guest') return; if (!isDevUser(uname) && untilMs > Date.now()) localStorage.setItem(getUserPrisonLockKey(uname), JSON.stringify({ until: untilMs })); else localStorage.removeItem(getUserPrisonLockKey(uname)); }
-  function isInActivePrisonLock() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest' || isDevUser(uname)) return false; return isPrisonRoom(activeRoomId) && prisonUntilMs > Date.now(); }
-
-  function applyRoomBackgroundMode(roomId) { const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg) return; bg.src = room.bg; const isFit = isPrisonRoom(roomId) || isCustomRoomId(roomId); bg.classList.toggle('prison-bg-fit', isFit); if (isFit) { planetPanX = 0; applyPlanetTransform(false); } }
   function updateActionButtonsVisibility() {
     const bombBtn = document.getElementById('bomb-kick-btn'), starBtn = document.getElementById('star-sup-btn'), supKickBtn = document.getElementById('sup-kick-btn');
-    const custom = isCustomRoomId(activeRoomId), prison = isPrisonRoom(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername();
+    const custom = isCustomRoomId(activeRoomId), prison = isPrisonRoom(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername(), dev = isDevUser(me);
     if (bombBtn) {
       bombBtn.classList.toggle('bottom-left', custom);
-      const showBomb = isRegisteredUser && (custom || isDevUser(me));
+      const showBomb = isRegisteredUser && (custom || dev);
       bombBtn.classList.toggle('show', showBomb);
-      bombBtn.classList.toggle('armed', Boolean(showBomb && getNearestOtherUser()));
+      bombBtn.classList.toggle('armed', Boolean(showBomb && (prison || getNearestOtherUser())));
     }
     if (starBtn) starBtn.classList.toggle('show', Boolean(custom && cr && normalizeUsernameKey(cr.owner_username) === me));
     if (supKickBtn) supKickBtn.classList.toggle('show', Boolean(custom && cr && isSupervisorOfRoom(cr, me)));
@@ -814,6 +798,11 @@
     robBtn.textContent = `${currentRob.name} ▾`; updateActionButtonsVisibility();
   }
 
+  function persistSessionState() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest') return; try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ username: uname, roomId: activeRoomId, charIndex: currentCharIndex, auraId: activeAuraId, layout: selectedProfileLayout, posX: Math.round(heroOffsetX || 0), session: activeSession || { username: uname } })); } catch (_) {} }
+  function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); const candAura = String(raw.auraId || ''); activeAuraId = (DEV_USERS.has(clean) || FREE_AURA_IDS.has(candAura)) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, (characters[currentCharIndex] || characters[0]).avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
+  function logoutCurrentSession() { try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {} activeSession = null; isRegisteredUser = false; prisonUntilMs = 0; activeCustomRoom = null; activeWeather = 'none'; document.getElementById('session-user-pill').textContent = 'Guest'; updateRoomTopBarUI(); updatePrisonCountdownUI(); closeSideDrawer(); openScreen('login-screen'); }
+
+  function applyRoomBackgroundMode(roomId) { const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg) return; bg.src = room.bg; const isFit = isPrisonRoom(roomId) || isCustomRoomId(roomId); bg.classList.toggle('prison-bg-fit', isFit); if (isFit) { planetPanX = 0; applyPlanetTransform(false); } }
   function togglePrisonRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closeRobRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('prison-rooms-dropdown'); if (isDevUser()) dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Dev)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}', true)"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Enter'}</span></button>`).join(''); else { const lockedByTimer = isInActivePrisonLock(); dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Locked)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="${(r.id === activeRoomId && lockedByTimer) ? 'rob-room-item active' : 'rob-room-item locked'}" onclick="handleLockedPrisonClick()"><span>${r.name}</span><span class="rob-room-meta">${(r.id === activeRoomId && lockedByTimer) ? 'Locked' : '🔒 Locked'}</span></button>`).join(''); } dd.classList.toggle('open'); }
   function handleLockedPrisonClick() { showSingleBotQA({ q: 'Prison Locked', a: 'Only King & Queeny can enter Prison freely. Others enter only via Bomb kick.' }); closePrisonRoomsDropdown(); }
   function toggleRobRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('rob-rooms-dropdown'); dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join(''); dd.classList.toggle('open'); }
@@ -831,10 +820,7 @@
     activeCustomRoom = cr || null; activeWeather = cr ? (cr.weather || 'none') : 'none';
     applyRoomBackgroundMode(roomId);
     const hero = characters[currentCharIndex] || characters[0], uname = getCurrentHvUsername();
-    if (isRegisteredUser && uname && uname !== 'guest') {
-      await setUserRoomPresence(uname, roomId, hero.avatar);
-      if (isDevUser(uname)) { announcedDevKey = `${roomId}:${uname}`; playDevArrivalAlert(uname); }
-    }
+    if (isRegisteredUser && uname && uname !== 'guest') { await setUserRoomPresence(uname, roomId, hero.avatar); if (isDevUser(uname)) { announcedDevKey = `${roomId}:${uname}`; playDevArrivalAlert(uname); } }
     updateRoomTopBarUI(); chatHistoryItems = []; renderLineup(); updatePrisonCountdownUI();
     const arrivedSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (arrivedSlot) { arrivedSlot.classList.remove('warping-out'); arrivedSlot.classList.add('warping-in'); }
     await Promise.all([syncRoomPresenceFromServer(), syncRoomMessages()]);
@@ -900,14 +886,14 @@
   function showSingleBotQA(pair) { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); if (!isPrisonRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) chatHistoryItems.push({ sender: 'bot', q: pair.q, a: pair.a }); renderChatOverlay(); if (botHideTimer) clearTimeout(botHideTimer); botHideTimer = setTimeout(() => { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); renderChatOverlay(); }, 5500); }
   function startBotCycle() { if (botTimer) clearInterval(botTimer); const run = () => { if (isPrisonRoom(activeRoomId) || isCustomRoomId(activeRoomId)) { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); renderChatOverlay(); return; } showSingleBotQA(robBotQA[botIndex % robBotQA.length]); botIndex++; }; run(); botTimer = setInterval(run, 6500); }
 
-  function completeRegisteredSession(username, heroAvatar, serverRoomId) { const clean = normalizeUsernameKey(username); isRegisteredUser = true; prisonUntilMs = loadUserPrisonLock(clean); if (!isAuraUnlockedForMe(activeAuraId)) activeAuraId = ''; const room = (isPrisonRoom(serverRoomId) && (isDevUser(clean) || prisonUntilMs > Date.now())) ? serverRoomId : computeAssignedRoomId(clean); document.getElementById('session-user-pill').textContent = clean; saveClaimedKey(clean); persistSessionState(); setUserRoomPresence(clean, room, heroAvatar); updateRoomTopBarUI(); renderAurasDrawer(); switchRobBotRoom(room, true); refreshInboxBadge(); updatePrisonCountdownUI(); }
+  function completeRegisteredSession(username, heroAvatar, serverRoomId) { const clean = normalizeUsernameKey(username); isRegisteredUser = true; prisonUntilMs = loadUserPrisonLock(clean); if (!isAuraUnlockedForMe(activeAuraId)) activeAuraId = ''; const room = (isPrisonRoom(serverRoomId) && (isDevUser(clean) || prisonUntilMs > Date.now())) ? serverRoomId : computeAssignedRoomId(clean); document.getElementById('session-user-pill').textContent = clean; saveClaimedKey(clean); persistSessionState(); setUserRoomPresence(clean, room, heroAvatar); updateRoomTopBarUI(); updateActionButtonsVisibility(); renderAurasDrawer(); switchRobBotRoom(room, true); refreshInboxBadge(); updatePrisonCountdownUI(); }
   async function registerWithUsernamePassword() { const rawUser = document.getElementById('reg-username').value.trim(), password = document.getElementById('reg-password').value, note = document.getElementById('reg-status-note'), check = await isUsernameTakenOrReserved(rawUser, false); if (check.blocked) { note.textContent = check.reason; note.className = 'status-note err'; return; } if (!/^[a-z0-9_]{3,16}$/.test(check.key)) { note.textContent = 'Username 3-16 English letters/digits/_ ho.'; note.className = 'status-note err'; return; } if (password.length < 6) { note.textContent = 'Password min 6 chars ho.'; note.className = 'status-note err'; return; } const hero = characters[currentCharIndex] || characters[0]; try { const res = await fetch(`${API_AUTH_BASE}/register-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: check.key, password, hero_name: hero.name }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(check.key, hero.avatar, data.room_id); note.textContent = 'Account created!'; note.className = 'status-note ok'; } catch (_) { const users = getLocalUsers(); if (users[check.key]) { note.textContent = 'Username already exists.'; note.className = 'status-note err'; return; } users[check.key] = { username: check.key, password }; saveLocalUsers(users); activeSession = { username: check.key }; completeRegisteredSession(check.key, hero.avatar); note.textContent = 'Local account created!'; note.className = 'status-note ok'; } }
   async function loginWithUsernamePassword() { const rawUser = document.getElementById('login-username').value.trim(), password = document.getElementById('login-password').value, note = document.getElementById('login-status-note'), hero = characters[currentCharIndex] || characters[0], clean = normalizeUsernameKey(rawUser); try { const res = await fetch(`${API_AUTH_BASE}/login-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: clean, password }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(normalizeUsernameKey(data.username || clean), hero.avatar, data.room_id); openScreen('chat-window-page'); } catch (_) { const u = getLocalUsers()[clean]; if (!u || u.password !== password) { note.textContent = 'Invalid login.'; note.className = 'status-note err'; return; } activeSession = { username: u.username }; completeRegisteredSession(u.username, hero.avatar); openScreen('chat-window-page'); } }
 
   function closeHvFriendsModals() { ['hv-search-modal', 'hv-friends-modal', 'hv-requests-modal', 'hv-inbox-modal', 'hv-dm-modal', 'hv-shop-modal', 'hv-popular-rooms-modal', 'hv-create-room-modal', 'hv-blacklist-modal', 'hv-edit-room-modal'].forEach(id => document.getElementById(id).classList.remove('open')); activeDmPeer = ''; if (dmPollTimer) { clearInterval(dmPollTimer); dmPollTimer = null; } }
   function openUserSearchModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-search-modal').classList.add('open'); document.getElementById('hv-search-input').value = ''; document.getElementById('hv-search-results').innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; document.getElementById('hv-search-input').focus(); }
   function openFriendsListModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-friends-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
-  function openFriendRequestsModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-requests-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
+  function openFriendRequestsModal() { closeHvFriendsModals(); document.getElementById('hv-requests-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
   async function fetchAllKnownUsers() { const map = new Map(); try { const res = await fetch(`${PRESENCE_URL}?select=username,avatar`, { headers: hvHeaders() }); if (res.ok) (await res.json()).forEach(r => { if (r.username) map.set(normalizeUsernameKey(r.username), { username: normalizeUsernameKey(r.username), avatar: r.avatar || 'SH1.png' }); }); } catch (_) {} Object.values(getLocalUsers()).forEach(u => { if (u?.username && !map.has(normalizeUsernameKey(u.username))) map.set(normalizeUsernameKey(u.username), { username: normalizeUsernameKey(u.username), avatar: 'SH1.png' }); }); return Array.from(map.values()); }
   async function fetchMyFriendRows(me) { const res = await fetch(`${FR_URL}?or=(from_username.eq.${encodeURIComponent(me)},to_username.eq.${encodeURIComponent(me)})&select=id,from_username,to_username,status`, { headers: hvHeaders() }); return res.ok ? await res.json() : []; }
   async function searchHvUsers(forcedQ) { const me = getCurrentHvUsername(), box = document.getElementById('hv-search-results'); if (!me || me === 'guest') { box.innerHTML = `<div class="status-note err">Login karo pehle.</div>`; return; } const q = normalizeUsernameKey(forcedQ ?? document.getElementById('hv-search-input').value ?? ''); if (!q) { box.innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; return; } const [users, rows] = await Promise.all([fetchAllKnownUsers(), fetchMyFriendRows(me)]); const list = users.filter(u => u.username !== me && u.username.includes(q)); box.innerHTML = list.length ? list.map(u => { const rel = rows.find(r => (normalizeUsernameKey(r.from_username) === me && normalizeUsernameKey(r.to_username) === u.username) || (normalizeUsernameKey(r.from_username) === u.username && normalizeUsernameKey(r.to_username) === me)); let btn = `<button class="hv-btn" style="width:auto;padding:0 12px;" type="button" onclick="sendFriendRequest('${u.username}')">Add Friend</button>`; if (rel?.status === 'accepted') btn = `<span class="status-note ok">Friends ✓</span>`; else if (rel?.status === 'pending' && normalizeUsernameKey(rel.from_username) === me) btn = `<span class="status-note">Requested</span>`; else if (rel?.status === 'pending' && normalizeUsernameKey(rel.to_username) === me) btn = `<button class="hv-btn" style="width:auto;padding:0 12px;" type="button" onclick="acceptFriendRequest(${rel.id})">Accept</button>`; return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#1e293b;"><span style="font-weight:700;color:#fde047;">${u.username}</span>${btn}</div>`; }).join('') : `<div class="status-note">Koi user nahi mila.</div>`; }
@@ -996,7 +982,11 @@
   document.addEventListener('freeze', pingPresenceOnBackground);
 
   prisonTimerInterval = setInterval(updatePrisonCountdownUI, 1000);
-  setInterval(() => { const uname = getCurrentHvUsername(), hero = characters[currentCharIndex] || characters[0]; if (isRegisteredUser && uname && uname !== 'guest' && activeRoomId) { persistSessionState(); setUserRoomPresence(uname, activeRoomId, hero.avatar); fetchCustomRooms(); syncRoomPresenceFromServer(); syncRoomMessages(); refreshFriendsAndRequestsUI(); refreshInboxBadge(); } if (activeVisitorUsername) refreshVisitorOnlineStatus(); }, 4000);
+  setInterval(() => {
+    const uname = getCurrentHvUsername(), hero = characters[currentCharIndex] || characters[0];
+    if (isRegisteredUser && uname && uname !== 'guest' && activeRoomId) { persistSessionState(); setUserRoomPresence(uname, activeRoomId, hero.avatar); fetchCustomRooms(); syncRoomPresenceFromServer(); syncRoomMessages(); refreshFriendsAndRequestsUI(); refreshInboxBadge(); }
+    if (activeVisitorUsername) refreshVisitorOnlineStatus();
+  }, 4000);
 
   syncViewportLock();
   if (!restorePersistedSession()) { renderCharacterCarousel(); renderAurasDrawer(); updateRoomTopBarUI(); renderLineup(); }
