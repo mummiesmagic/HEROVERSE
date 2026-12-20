@@ -692,10 +692,15 @@
   function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
   function confirmCharacterSelection() { heroOffsetX = 0; planetPanX = 0; const hero = characters[currentCharIndex] || characters[0], uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); openScreen('chat-window-page'); }
 
+  function syncAuraPresenceNow() {
+    const uname = getCurrentHvUsername();
+    const hero = characters[currentCharIndex] || characters[0];
+    if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar);
+  }
   function renderAurasDrawer() { const panel = document.getElementById('drawer-auras-panel'); document.getElementById('aura-drawer-label').textContent = activeAuraId || '▾'; panel.innerHTML = AURAS.map(a => `<button class="drawer-item-btn ${a.id === activeAuraId ? 'active-aura' : ''}" type="button" onclick="selectAura('${a.id}')"><span>${a.label}</span><span>${a.id}</span></button>`).join('') + `<button class="aura-remove-btn" type="button" onclick="removeActiveAura()">Remove</button>`; }
   function toggleAurasDrawer() { renderAurasDrawer(); document.getElementById('drawer-auras-panel').classList.toggle('open'); }
-  function selectAura(id) { activeAuraId = id; renderAurasDrawer(); renderLineup(); closeSideDrawer(); }
-  function removeActiveAura() { activeAuraId = ''; renderAurasDrawer(); renderLineup(); }
+  function selectAura(id) { activeAuraId = id; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); closeSideDrawer(); }
+  function removeActiveAura() { activeAuraId = ''; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); }
 
   function startAuraCurrentAnimation(aura) { if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf); const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188; const tick = () => { ctx.clearRect(0, 0, 172, 188); for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2; ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke(); } auraCurrentRaf = requestAnimationFrame(tick); }; auraCurrentRaf = requestAnimationFrame(tick); }
   function applyPlanetTransform(smooth = false) { const w = document.getElementById('planet-world'); w.style.transition = smooth ? 'transform 0.32s ease-out' : 'none'; w.style.transform = `translate3d(${planetPanX}px,0px,0) scale(${planetScale})`; }
@@ -705,14 +710,21 @@
   function renderLineup() {
     const c = characters[currentCharIndex] || characters[0];
     const aura = AURAS.find(a => a.id === activeAuraId) || null;
-    const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map(u => `
-      <div class="planet-hero-slot other-user-slot" style="left:56%; --slot-x:${u.posX || 0}px;">
-        <div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()">
-          <button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button>
-        </div>
-        <span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span>
-        <div class="user-hero-body"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div>
-      </div>`).join('');
+    const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map(u => {
+      const otherAura = AURAS.find(a => a.id === u.auraId) || null;
+      const otherAuraHtml = otherAura
+        ? `<div class="aura-wrap" style="--aura-core:${otherAura.core};--aura-glow:${otherAura.glow};--aura-arc:${otherAura.arc};"><img class="aura-img" src="${otherAura.img}" alt="" /></div>`
+        : '';
+      return `
+        <div class="planet-hero-slot other-user-slot" style="left:56%; --slot-x:${u.posX || 0}px;">
+          <div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()">
+            <button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button>
+          </div>
+          <span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span>
+          ${otherAuraHtml}
+          <div class="user-hero-body"><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div>
+        </div>`;
+    }).join('');
     const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
     document.getElementById('planet-heroes-lineup').innerHTML = `
       <div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>
@@ -730,8 +742,28 @@
   function startHeroPowerAnimations() { closeHandAnimDropdown(); stopHeroPowerAnimations(); fxActive = true; fxSequenceStep = 0; document.getElementById('hand-anim-btn').classList.add('running'); playNextSequentialFx(); fxSequenceTimer = setInterval(playNextSequentialFx, 5000); }
   function stopHeroPowerAnimations() { closeHandAnimDropdown(); fxActive = false; document.getElementById('hand-anim-btn').classList.remove('running'); if (fxInterval) clearInterval(fxInterval); if (fxSequenceTimer) clearInterval(fxSequenceTimer); fxParticles = []; if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; } }
 
-  async function setUserRoomPresence(username, roomId, avatar) { if (!username || username === 'guest') return; try { await fetch(`${PRESENCE_URL}?on_conflict=username`, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify({ username: username.toLowerCase(), room_id: roomId, avatar: avatar || 'SH1.png', pos_x: Math.round(heroOffsetX || 0), updated_at: new Date().toISOString() }) }); } catch (_) {} }
-  async function syncRoomPresenceFromServer() { const uname = getCurrentHvUsername(); try { const cutoff = new Date(Date.now() - 120000).toISOString(); const res = await fetch(`${PRESENCE_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,pos_x`, { headers: hvHeaders() }); if (res.ok) { const rows = await res.json(); roomOtherUsers = rows.filter(r => r.username && r.username.toLowerCase() !== uname).map(r => ({ name: r.username, roomId: r.room_id, avatar: r.avatar, posX: Number(r.pos_x || 0) })); renderLineup(); } } catch (_) {} }
+  async function setUserRoomPresence(username, roomId, avatar) {
+    if (!username || username === 'guest') return;
+    try {
+      await fetch(`${PRESENCE_URL}?on_conflict=username`, {
+        method: 'POST',
+        headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
+        body: JSON.stringify({ username: username.toLowerCase(), room_id: roomId, avatar: avatar || 'SH1.png', aura_id: activeAuraId || '', pos_x: Math.round(heroOffsetX || 0), updated_at: new Date().toISOString() })
+      });
+    } catch (_) {}
+  }
+  async function syncRoomPresenceFromServer() {
+    const uname = getCurrentHvUsername();
+    try {
+      const cutoff = new Date(Date.now() - 120000).toISOString();
+      const res = await fetch(`${PRESENCE_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,aura_id,pos_x`, { headers: hvHeaders() });
+      if (res.ok) {
+        const rows = await res.json();
+        roomOtherUsers = rows.filter(r => r.username && r.username.toLowerCase() !== uname).map(r => ({ name: r.username, roomId: r.room_id, avatar: r.avatar, auraId: r.aura_id || '', posX: Number(r.pos_x || 0) }));
+        renderLineup();
+      }
+    } catch (_) {}
+  }
   async function sendChatMessage(e) { e.preventDefault(); const input = document.getElementById('chat-input'); const q = input.value.trim(); if (!q) return; input.value = ''; const uname = getCurrentHvUsername(); const hero = characters[currentCharIndex] || characters[0]; if (isRegisteredUser && uname && uname !== 'guest') { await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q }) }); syncRoomMessages(); } else { chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar, isMe: true }); renderChatOverlay(); } }
   async function syncRoomMessages() { if (!activeRoomId || !isRegisteredUser) return; const uname = getCurrentHvUsername(); try { const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&order=id.desc&limit=4`, { headers: hvHeaders() }); if (res.ok) { const rows = (await res.json()).reverse(); const botMsg = chatHistoryItems.find(m => m.sender === 'bot'); chatHistoryItems = rows.map(r => ({ sender: 'user', name: r.username.toLowerCase() === uname ? 'You' : r.username, text: r.message, avatar: r.avatar, isMe: r.username.toLowerCase() === uname })); if (botMsg) chatHistoryItems.push(botMsg); renderChatOverlay(); } } catch (_) {} }
   function renderChatOverlay() { const box = document.getElementById('chat-messages'); box.innerHTML = chatHistoryItems.slice(-4).map(item => item.sender === 'user' ? `<div class="msg-row" style="align-self:${item.isMe ? 'flex-end' : 'flex-start'};"><div class="msg-bubble" style="border-color:${item.isMe ? '#facc15' : '#4ade80'};color:#fef9c3;"><span class="bot-qa-q">${item.name}:</span>${item.text}</div><img class="msg-mini-avatar" src="${item.avatar}" alt="" onerror="this.style.display='none'" /></div>` : `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${item.q}</span>A: ${item.a}</div></div>`).join(''); }
