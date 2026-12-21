@@ -284,7 +284,7 @@
         </div>
       </div>
 
-      <div id="siren-banner">🚨 Warning warning Developer arrived</div>
+      <div id="siren-banner">🦅 Warning warning Developer arrived</div>
       <div id="owner-room-dropdown" onclick="event.stopPropagation()"></div>
       <div id="prison-rooms-dropdown" onclick="event.stopPropagation()"></div>
       <div id="rob-rooms-dropdown" onclick="event.stopPropagation()"></div>
@@ -709,14 +709,70 @@
     else { status.textContent = 'Invalid code. Try HV1GB or HV5GB.'; status.className = 'status-note err'; }
   }
 
+  function playFallbackEagleTone() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx(), osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'triangle';
+      gain.gain.value = 0.06;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(1950, now);
+      osc.frequency.exponentialRampToValueAtTime(1250, now + 0.45);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    } catch (_) {}
+  }
+
   function playDevArrivalAlert(devName) {
     const label = devName === 'queeny' ? 'Developer Queeny' : 'Developer King';
     const text = `Warning warning ${label} arrived`;
     const banner = document.getElementById('siren-banner');
-    if (banner) { banner.textContent = `🚨 ${text}`; banner.classList.add('show'); setTimeout(() => banner.classList.remove('show'), 4500); }
-    try { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) { const ctx = new AudioCtx(), osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = 'sawtooth'; gain.gain.value = 0.08; osc.connect(gain); gain.connect(ctx.destination); const now = ctx.currentTime; osc.frequency.setValueAtTime(640, now); osc.frequency.linearRampToValueAtTime(1180, now + 0.35); osc.frequency.linearRampToValueAtTime(640, now + 0.7); osc.frequency.linearRampToValueAtTime(1180, now + 1.05); osc.start(now); osc.stop(now + 1.2); } } catch (_) {}
-    try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(text); const voices = speechSynthesis.getVoices() || []; const female = voices.find(v => /female|zira|samantha|google uk english female|aria|veena/i.test(v.name)); if (female) u.voice = female; u.pitch = 1.25; u.rate = 0.98; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (_) {}
+    if (banner) { banner.textContent = `🦅 ${text}`; banner.classList.add('show'); setTimeout(() => banner.classList.remove('show'), 4500); }
+
+    let voicePlayed = false;
+    const speakArrival = () => {
+      if (voicePlayed) return;
+      voicePlayed = true;
+      try {
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(text);
+          const voices = speechSynthesis.getVoices() || [];
+          const female = voices.find(v => /female|zira|samantha|google uk english female|aria|veena/i.test(v.name));
+          if (female) u.voice = female;
+          u.pitch = 1.25;
+          u.rate = 0.98;
+          speechSynthesis.cancel();
+          speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    };
+
+    const sources = ['Eagle.m4a', 'eagle.m4a', 'eagle.mp3'];
+    let idx = 0;
+    const tryNextAudio = () => {
+      if (idx >= sources.length) {
+        playFallbackEagleTone();
+        speakArrival();
+        return;
+      }
+      try {
+        const eagle = new Audio(sources[idx++]);
+        eagle.volume = 0.9;
+        eagle.onended = speakArrival;
+        eagle.onerror = tryNextAudio;
+        const p = eagle.play();
+        if (p && typeof p.catch === 'function') p.catch(tryNextAudio);
+        setTimeout(speakArrival, 2400);
+      } catch (_) {
+        tryNextAudio();
+      }
+    };
+    tryNextAudio();
   }
+
   function checkAndAnnounceDevArrival(rows) { const devInRoom = rows.find(r => DEV_USERS.has(normalizeUsernameKey(r.username))); const key = devInRoom ? `${activeRoomId}:${normalizeUsernameKey(devInRoom.username)}` : ''; if (!key) { announcedDevKey = ''; return; } if (key !== announcedDevKey) { announcedDevKey = key; playDevArrivalAlert(normalizeUsernameKey(devInRoom.username)); } }
   function formatRemaining15d(untilMs) { const rem = Math.max(0, untilMs - Date.now()); return `${Math.floor(rem / 86400000)}d ${Math.floor((rem % 86400000) / 3600000)}h ${Math.floor((rem % 3600000) / 60000)}m`; }
 
