@@ -319,7 +319,7 @@
 
       <div id="chat-messages"></div>
       <div id="planet-world">
-        <img id="chat-bg-img" src="Backlo1.png" alt="" onerror="this.style.display='none'" />
+        <img id="chat-bg-img" src="Backlo1.png" alt="" onerror="this.onerror=null; this.style.display='block'; this.src=(window.__hvFallbackBg||'Backlo1.png');" />
         <canvas id="sky-stars-canvas"></canvas>
         <canvas id="weather-canvas"></canvas>
         <div id="planet-heroes-lineup"></div>
@@ -759,7 +759,10 @@
     if (bg_url === 'Tomb.gif' && !isDevUser()) bg_url = 'Backlo1.png';
     const weather = document.getElementById('cc-edit-weather').value;
     await fetch(`${CC_URL}?id=eq.${encodeURIComponent(cr.id)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ bg_url, weather }) });
-    cr.bg_url = bg_url; cr.weather = weather; activeWeather = weather; applyRoomBackgroundMode(cr.id); closeHvFriendsModals();
+    cr.bg_url = bg_url; cr.weather = weather; activeWeather = weather;
+    const idx = customRoomsCache.findIndex(r => r.id === cr.id);
+    if (idx >= 0) customRoomsCache[idx] = Object.assign({}, customRoomsCache[idx], { bg_url, weather });
+    applyRoomBackgroundMode(cr.id); closeHvFriendsModals();
   }
 
   async function deleteActiveCustomRoom() { const cr = getActiveCustomRoom(); if (!cr || !isOwnerOfCurrentRoom()) return; if (!confirm(`Permanently delete ${cr.name}?`)) return; await fetch(`${CC_URL}?id=eq.${encodeURIComponent(cr.id)}`, { method: 'DELETE', headers: hvHeaders() }); customRoomsCache = customRoomsCache.filter(r => r.id !== cr.id); activeCustomRoom = null; activeWeather = 'none'; document.getElementById('owner-room-dropdown').classList.remove('open'); await switchRobBotRoom(ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)].id, true); }
@@ -816,13 +819,23 @@
   function logoutCurrentSession() { try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {} activeSession = null; isRegisteredUser = false; prisonUntilMs = 0; activeCustomRoom = null; activeWeather = 'none'; document.getElementById('session-user-pill').textContent = 'Guest'; updateRoomTopBarUI(); updatePrisonCountdownUI(); closeSideDrawer(); openScreen('login-screen'); }
 
   function applyRoomBackgroundMode(roomId) {
-    const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg) return;
-    const isTomb = room.bg === 'Tomb.gif';
-    bg.src = room.bg;
-    const isFit = isPrisonRoom(roomId) || isCustomRoomId(roomId);
-    bg.classList.toggle('prison-bg-fit', isFit && !isTomb);
+    const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg || !room) return;
+    const isPrison = isPrisonRoom(roomId);
+    const isCustom = isCustomRoomId(roomId);
+    const targetBg = isPrison ? 'Prison.png' : (room.bg || 'Backlo1.png');
+    const fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png';
+    window.__hvFallbackBg = fallbackBg;
+    const isTomb = isCustom && targetBg === 'Tomb.gif';
+    bg.style.display = 'block';
+    bg.onerror = function () {
+      bg.onerror = null;
+      bg.style.display = 'block';
+      bg.src = fallbackBg;
+    };
+    bg.src = targetBg;
+    bg.classList.toggle('prison-bg-fit', isPrison || (isCustom && !isTomb));
     bg.classList.toggle('tomb-gif-bg', isTomb);
-    if (isFit || isTomb) { planetPanX = 0; applyPlanetTransform(false); }
+    if (isPrison || isCustom || isTomb) { planetPanX = 0; applyPlanetTransform(false); }
   }
 
   function togglePrisonRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closeRobRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('prison-rooms-dropdown'); if (isDevUser()) dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Dev)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}', true)"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Enter'}</span></button>`).join(''); else { const lockedByTimer = isInActivePrisonLock(); dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Locked)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="${(r.id === activeRoomId && lockedByTimer) ? 'rob-room-item active' : 'rob-room-item locked'}" onclick="handleLockedPrisonClick()"><span>${r.name}</span><span class="rob-room-meta">${(r.id === activeRoomId && lockedByTimer) ? 'Locked' : '🔒 Locked'}</span></button>`).join(''); } dd.classList.toggle('open'); }
@@ -914,7 +927,7 @@
   function closeHvFriendsModals() { ['hv-search-modal', 'hv-friends-modal', 'hv-requests-modal', 'hv-inbox-modal', 'hv-dm-modal', 'hv-shop-modal', 'hv-popular-rooms-modal', 'hv-create-room-modal', 'hv-blacklist-modal', 'hv-edit-room-modal'].forEach(id => document.getElementById(id).classList.remove('open')); activeDmPeer = ''; if (dmPollTimer) { clearInterval(dmPollTimer); dmPollTimer = null; } }
   function openUserSearchModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-search-modal').classList.add('open'); document.getElementById('hv-search-input').value = ''; document.getElementById('hv-search-results').innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; document.getElementById('hv-search-input').focus(); }
   function openFriendsListModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-friends-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
-  function openFriendRequestsModal() { closeHvFriendsModals(); document.getElementById('hv-requests-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
+  function openFriendRequestsModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-requests-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
   async function fetchAllKnownUsers() { const map = new Map(); try { const res = await fetch(`${PRESENCE_URL}?select=username,avatar`, { headers: hvHeaders() }); if (res.ok) (await res.json()).forEach(r => { if (r.username) map.set(normalizeUsernameKey(r.username), { username: normalizeUsernameKey(r.username), avatar: r.avatar || 'SH1.png' }); }); } catch (_) {} Object.values(getLocalUsers()).forEach(u => { if (u?.username && !map.has(normalizeUsernameKey(u.username))) map.set(normalizeUsernameKey(u.username), { username: normalizeUsernameKey(u.username), avatar: 'SH1.png' }); }); return Array.from(map.values()); }
   async function fetchMyFriendRows(me) { const res = await fetch(`${FR_URL}?or=(from_username.eq.${encodeURIComponent(me)},to_username.eq.${encodeURIComponent(me)})&select=id,from_username,to_username,status`, { headers: hvHeaders() }); return res.ok ? await res.json() : []; }
   async function searchHvUsers(forcedQ) { const me = getCurrentHvUsername(), box = document.getElementById('hv-search-results'); if (!me || me === 'guest') { box.innerHTML = `<div class="status-note err">Login karo pehle.</div>`; return; } const q = normalizeUsernameKey(forcedQ ?? document.getElementById('hv-search-input').value ?? ''); if (!q) { box.innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; return; } const [users, rows] = await Promise.all([fetchAllKnownUsers(), fetchMyFriendRows(me)]); const list = users.filter(u => u.username !== me && u.username.includes(q)); box.innerHTML = list.length ? list.map(u => { const rel = rows.find(r => (normalizeUsernameKey(r.from_username) === me && normalizeUsernameKey(r.to_username) === u.username) || (normalizeUsernameKey(r.from_username) === u.username && normalizeUsernameKey(r.to_username) === me)); let btn = `<button class="hv-btn" style="width:auto;padding:0 12px;" type="button" onclick="sendFriendRequest('${u.username}')">Add Friend</button>`; if (rel?.status === 'accepted') btn = `<span class="status-note ok">Friends ✓</span>`; else if (rel?.status === 'pending' && normalizeUsernameKey(rel.from_username) === me) btn = `<span class="status-note">Requested</span>`; else if (rel?.status === 'pending' && normalizeUsernameKey(rel.to_username) === me) btn = `<button class="hv-btn" style="width:auto;padding:0 12px;" type="button" onclick="acceptFriendRequest(${rel.id})">Accept</button>`; return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#1e293b;"><span style="font-weight:700;color:#fde047;">${u.username}</span>${btn}</div>`; }).join('') : `<div class="status-note">Koi user nahi mila.</div>`; }
