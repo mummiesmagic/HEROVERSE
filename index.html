@@ -302,6 +302,7 @@
           <button class="drawer-item-btn" type="button" onclick="openCreateChatroomModal()"><span>Create Chatroom</span><span>➕</span></button>
         </div>
         <button class="drawer-item-btn" type="button" onclick="openShopModal('auras')"><span>Shop</span><span>🛍️</span></button>
+        <button class="drawer-item-btn" type="button" onclick="openTopUpModal()"><span>Top up account</span><span>💳</span></button>
         <button class="drawer-item-btn" type="button" onclick="toggleAurasDrawer()"><span>Auras</span><span id="aura-drawer-label">▾</span></button>
         <div id="drawer-auras-panel" class="drawer-dropdown"></div>
         <button class="drawer-item-btn" type="button" onclick="toggleSettingsDrawer()"><span>Settings</span><span>▾</span></button>
@@ -474,6 +475,19 @@
       </div>
       <div id="hv-shop-body" style="display:flex;flex-direction:column;gap:8px;max-height:310px;overflow-y:auto;"></div>
       <div id="hv-shop-status" class="status-note"></div>
+    </div>
+  </div>
+
+  <div id="hv-topup-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
+    <div class="modal-card gold-border" onclick="event.stopPropagation()">
+      <div class="drawer-header"><span>TOP UP ACCOUNT</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
+      <div class="gb-balance-banner"><span>Current Balance</span><span id="topup-gb-balance">1.00 GB</span></div>
+      <div id="topup-dev-note" class="status-note">GB coins add karein (test wallet; live payment gateway baad me jodein).</div>
+      <button class="hv-btn" type="button" onclick="applyGbTopUp(1.00)">Add +1.00 GB Coin</button>
+      <button class="hv-btn blue" type="button" onclick="applyGbTopUp(5.00)">Add +5.00 GB Coins</button>
+      <input id="topup-code-input" class="hv-input" type="text" placeholder="Promo / Redeem code (HV1GB or HV5GB)" autocomplete="off" />
+      <button class="hv-btn blue" type="button" onclick="redeemGbCode()">Redeem Code</button>
+      <div id="topup-status-note" class="status-note"></div>
     </div>
   </div>
 
@@ -664,10 +678,35 @@
   function updateGbBalanceUI() {
     const uname = getCurrentHvUsername();
     const label = (!isRegisteredUser || !uname || uname === 'guest') ? '0.00 GB' : formatGbLabel(getGbBalance(uname));
-    const dEl = document.getElementById('drawer-gb-balance'), sEl = document.getElementById('shop-gb-balance'), cEl = document.getElementById('cc-create-cost-note');
+    const dEl = document.getElementById('drawer-gb-balance'), sEl = document.getElementById('shop-gb-balance'), tEl = document.getElementById('topup-gb-balance'), cEl = document.getElementById('cc-create-cost-note');
     if (dEl) dEl.textContent = label;
     if (sEl) sEl.textContent = label;
+    if (tEl) tEl.textContent = label;
     if (cEl) cEl.textContent = isDevUser(uname) ? 'King & Queeny: Free & Unlimited Custom Chatrooms.' : `Price: 1.00 GB coin (Your balance: ${label}).`;
+  }
+
+  function openTopUpModal() {
+    closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI();
+    const uname = getCurrentHvUsername(), note = document.getElementById('topup-dev-note'), status = document.getElementById('topup-status-note');
+    if (status) { status.textContent = ''; status.className = 'status-note'; }
+    if (note) note.textContent = isDevUser(uname) ? 'King & Queeny ke paas pehle se Unlimited GB coins hain.' : 'GB coins add karein (test wallet; live payment gateway baad me jodein).';
+    document.getElementById('hv-topup-modal').classList.add('open');
+  }
+  function applyGbTopUp(amount) {
+    const uname = getCurrentHvUsername(), status = document.getElementById('topup-status-note');
+    if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Pehle account login karein.'; status.className = 'status-note err'; return; }
+    if (isDevUser(uname)) { status.textContent = 'Developer IDs (King/Queeny) already Unlimited hain.'; status.className = 'status-note ok'; return; }
+    const w = ensureGbWallet(uname);
+    w.balance = Number((Number(w.balance || 0) + Number(amount || 0)).toFixed(2));
+    localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w));
+    updateGbBalanceUI();
+    status.textContent = `+${Number(amount).toFixed(2)} GB added!`; status.className = 'status-note ok';
+  }
+  function redeemGbCode() {
+    const code = String(document.getElementById('topup-code-input')?.value || '').trim().toUpperCase(), status = document.getElementById('topup-status-note');
+    if (code === 'HV1GB') applyGbTopUp(1.00);
+    else if (code === 'HV5GB') applyGbTopUp(5.00);
+    else { status.textContent = 'Invalid code. Try HV1GB or HV5GB.'; status.className = 'status-note err'; }
   }
 
   function playDevArrivalAlert(devName) {
@@ -886,7 +925,7 @@
   async function registerWithUsernamePassword() { const rawUser = document.getElementById('reg-username').value.trim(), password = document.getElementById('reg-password').value, note = document.getElementById('reg-status-note'), check = await isUsernameTakenOrReserved(rawUser, false); if (check.blocked) { note.textContent = check.reason; note.className = 'status-note err'; return; } if (!/^[a-z0-9_]{3,16}$/.test(check.key)) { note.textContent = 'Username 3-16 English letters/digits/_ ho.'; note.className = 'status-note err'; return; } if (password.length < 6) { note.textContent = 'Password min 6 chars ho.'; note.className = 'status-note err'; return; } const hero = characters[currentCharIndex] || characters[0]; try { const res = await fetch(`${API_AUTH_BASE}/register-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: check.key, password, hero_name: hero.name }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(check.key, hero.avatar, data.room_id); note.textContent = 'Account created!'; note.className = 'status-note ok'; } catch (_) { const users = getLocalUsers(); if (users[check.key]) { note.textContent = 'Username already exists.'; note.className = 'status-note err'; return; } users[check.key] = { username: check.key, password }; saveLocalUsers(users); activeSession = { username: check.key }; completeRegisteredSession(check.key, hero.avatar); note.textContent = 'Local account created!'; note.className = 'status-note ok'; } }
   async function loginWithUsernamePassword() { const rawUser = document.getElementById('login-username').value.trim(), password = document.getElementById('login-password').value, note = document.getElementById('login-status-note'), hero = characters[currentCharIndex] || characters[0], clean = normalizeUsernameKey(rawUser); try { const res = await fetch(`${API_AUTH_BASE}/login-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: clean, password }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(normalizeUsernameKey(data.username || clean), hero.avatar, data.room_id); openScreen('chat-window-page'); } catch (_) { const u = getLocalUsers()[clean]; if (!u || u.password !== password) { note.textContent = 'Invalid login.'; note.className = 'status-note err'; return; } activeSession = { username: u.username }; completeRegisteredSession(u.username, hero.avatar); openScreen('chat-window-page'); } }
 
-  function closeHvFriendsModals() { ['hv-search-modal', 'hv-friends-modal', 'hv-requests-modal', 'hv-inbox-modal', 'hv-dm-modal', 'hv-shop-modal', 'hv-popular-rooms-modal', 'hv-create-room-modal', 'hv-blacklist-modal', 'hv-edit-room-modal'].forEach(id => document.getElementById(id).classList.remove('open')); activeDmPeer = ''; if (dmPollTimer) { clearInterval(dmPollTimer); dmPollTimer = null; } }
+  function closeHvFriendsModals() { ['hv-search-modal', 'hv-friends-modal', 'hv-requests-modal', 'hv-inbox-modal', 'hv-dm-modal', 'hv-shop-modal', 'hv-topup-modal', 'hv-popular-rooms-modal', 'hv-create-room-modal', 'hv-blacklist-modal', 'hv-edit-room-modal'].forEach(id => document.getElementById(id).classList.remove('open')); activeDmPeer = ''; if (dmPollTimer) { clearInterval(dmPollTimer); dmPollTimer = null; } }
   function openUserSearchModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-search-modal').classList.add('open'); document.getElementById('hv-search-input').value = ''; document.getElementById('hv-search-results').innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; document.getElementById('hv-search-input').focus(); }
   function openFriendsListModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-friends-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
   function openFriendRequestsModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-requests-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
