@@ -94,8 +94,8 @@
     .gb-coin-icon { width: 24px; height: 24px; border-radius: 50%; object-fit: contain; flex-shrink: 0; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.65); }
     .gb-pack-price { padding: 3px 9px; border-radius: 999px; background: rgba(22, 163, 74, 0.25); border: 1px solid #4ade80; color: #bbf7d0; font-size: 11.5px; font-weight: 900; white-space: nowrap; }
 
-    .shop-tabs-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-    .shop-tab-btn { padding: 6px 2px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: #1e293b; color: #cbd5e1; font-size: 10px; font-weight: 800; cursor: pointer; text-align: center; }
+    .shop-tabs-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .shop-tab-btn { padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: #1e293b; color: #cbd5e1; font-size: 10.5px; font-weight: 800; cursor: pointer; text-align: center; }
     .shop-tab-btn.active { border-color: #facc15; background: rgba(250,204,21,0.2); color: #fde047; }
     .shop-card-box { padding: 10px; border-radius: 10px; background: #1e293b; border: 1px solid rgba(148,163,184,0.28); display: flex; flex-direction: column; gap: 6px; }
     .shop-card-title { font-size: 12.5px; font-weight: 800; color: #fde047; display: flex; justify-content: space-between; }
@@ -195,10 +195,6 @@
     .dm-bubble { max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 12.5px; line-height: 1.38; word-break: break-word; }
     .dm-bubble.mine { align-self: flex-end; background: #14532d; color: #dcfce7; border: 1px solid #4ade80; }
     .dm-bubble.theirs { align-self: flex-start; background: #1e293b; color: #e0f2fe; border: 1px solid #38bdf8; }
-    .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; max-height: 290px; overflow-y: auto; }
-    .shop-item-btn { padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(250,204,21,0.45); background: #1e293b; color: #fde047; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: left; }
-    .shop-item-btn.active { border-color: #4ade80; background: #14532d; color: #dcfce7; }
-    .shop-item-btn.locked-item { opacity: 0.65; border-color: rgba(248,113,113,0.45); color: #cbd5e1; }
 
     #profile-page, #visitor-profile-page { position: relative; overflow-y: auto; padding: max(12px, env(safe-area-inset-top)) 12px 28px; color: #fff; }
     .layout-bg-img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; display: none; }
@@ -320,7 +316,7 @@
           <button class="drawer-item-btn" type="button" onclick="openPopularChatroomsModal()"><span>Popular Chatrooms</span><span>🔥</span></button>
           <button class="drawer-item-btn" type="button" onclick="openCreateChatroomModal()"><span>Create Chatroom</span><span>➕</span></button>
         </div>
-        <button class="drawer-item-btn" type="button" onclick="openShopModal('auras')"><span>Shop</span><span>🛍️</span></button>
+        <button class="drawer-item-btn" type="button" onclick="openShopModal('costumes')"><span>Shop</span><span>🛍️</span></button>
         <button class="drawer-item-btn" type="button" onclick="openTopUpModal()"><span>Top up account</span><span>💳</span></button>
         <button class="drawer-item-btn" type="button" onclick="toggleAurasDrawer()"><span>Auras</span><span id="aura-drawer-label">▾</span></button>
         <div id="drawer-auras-panel" class="drawer-dropdown"></div>
@@ -486,8 +482,7 @@
       <div class="drawer-header"><span>SHOP 🛍️</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
       <div class="gb-balance-banner"><span>Balance</span><span id="shop-gb-balance">1.00 GB</span></div>
       <div class="shop-tabs-bar">
-        <button class="shop-tab-btn active" data-tab="auras" type="button" onclick="switchShopTab('auras')">Auras</button>
-        <button class="shop-tab-btn" data-tab="costumes" type="button" onclick="switchShopTab('costumes')">Costumes</button>
+        <button class="shop-tab-btn active" data-tab="costumes" type="button" onclick="switchShopTab('costumes')">Costumes</button>
         <button class="shop-tab-btn" data-tab="chests" type="button" onclick="switchShopTab('chests')">Chests</button>
         <button class="shop-tab-btn" data-tab="lottery" type="button" onclick="switchShopTab('lottery')">Lottery</button>
         <button class="shop-tab-btn" data-tab="room" type="button" onclick="switchShopTab('room')">Room</button>
@@ -679,7 +674,7 @@
 
   let currentCharIndex = 0, activeCostumeAvatar = '', activeAuraId = '', auraCurrentRaf = null, matrixTypeTimer = null, crtAnimTimer = null;
   let selectedProfileLayout = 'default', activeVisitorUsername = '', activeDmPeer = '', dmPollTimer = null;
-  let prisonUntilMs = 0, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'auras';
+  let prisonUntilMs = 0, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'costumes';
   let roomEnteredAtIso = new Date().toISOString(), roomEpochMs = Date.now();
   let customRoomsCache = [], activeCustomRoom = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
@@ -949,21 +944,13 @@
     robBtn.textContent = `${currentRob.name} ▾`; updateActionButtonsVisibility();
   }
 
-  function openShopModal(tab = 'auras') { closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI(); document.getElementById('hv-shop-modal').classList.add('open'); switchShopTab(tab); }
+  function openShopModal(tab = 'costumes') { closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI(); document.getElementById('hv-shop-modal').classList.add('open'); switchShopTab(tab === 'auras' ? 'costumes' : tab); }
   function switchShopTab(tab) {
     activeShopTab = tab;
     document.querySelectorAll('.shop-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     const body = document.getElementById('hv-shop-body'), status = document.getElementById('hv-shop-status');
     status.textContent = '';
-    if (tab === 'auras') {
-      const auraHtml = AURAS.map(a => {
-        const unlocked = isAuraUnlockedForMe(a.id);
-        return `<button class="shop-item-btn ${activeAuraId === a.id ? 'active' : ''} ${unlocked ? '' : 'locked-item'}" type="button" onclick="equipFromShopAura('${a.id}')">${unlocked ? '✦' : '🔒'} ${a.name}</button>`;
-      }).join('');
-      const layoutHtml = [['christmas','🎄 Christmas'],['halloween','🎃 Halloween'],['easter','🐰 Easter'],['diwali','🪔 Diwali'],['newyear','🎆 New Year'],['default','🔴 Red Cyber']].map(([k,lbl]) => `<button class="shop-item-btn ${selectedProfileLayout===k?'active':''}" type="button" onclick="equipFromShopLayout('${k}')">${lbl}</button>`).join('');
-      body.innerHTML = `<div class="shop-grid">${auraHtml}${layoutHtml}</div>`;
-      status.textContent = isDevUser() ? 'King & Queeny: Sabhi Auras free hain.' : 'Normal users ke liye Auras locked hain — Chests (Authority) ya Lottery (Stars) se unlock honge.';
-    } else if (tab === 'costumes') {
+    if (tab === 'costumes') {
       const dev = isDevUser();
       const cards = COSTUMES.map(cos => {
         const owned = dev || isCostumeOwned(cos.id);
@@ -1002,13 +989,6 @@
     switchShopTab('costumes');
     if (status) { status.textContent = `${cos.name} equipped!`; status.className = 'status-note ok'; }
   }
-
-  function equipFromShopAura(id) {
-    const meta = AURAS.find(a => a.id === id), label = meta ? meta.name : id;
-    if (!isAuraUnlockedForMe(id)) { document.getElementById('hv-shop-status').textContent = `${label} locked. Unlock via Chests (Authority) or Lottery (Stars).`; return; }
-    selectAura(id); switchShopTab('auras');
-  }
-  function equipFromShopLayout(layoutKey) { selectProfileLayout(layoutKey); const uname = getCurrentHvUsername(), cur = getStoredProfile(uname) || {}; cur.layout = layoutKey; cur.saved = true; localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(cur)); if (uname && uname !== 'guest') fetch(`${PROFILE_URL}?on_conflict=username`, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify({ username: uname, layout: layoutKey, pic: cur.pic || 'SH1.png', name: cur.name || '', age: cur.age || '', city: cur.city || '', status: cur.status || '', bio: cur.bio || '', updated_at: new Date().toISOString() }) }).catch(() => {}); switchShopTab('auras'); }
 
   function persistSessionState() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest') return; try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ username: uname, roomId: activeRoomId, charIndex: currentCharIndex, costumeAvatar: activeCostumeAvatar, auraId: activeAuraId, layout: selectedProfileLayout, posX: Math.round(heroOffsetX || 0), session: activeSession || { username: uname } })); } catch (_) {} }
   function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); const savedCos = String(raw.costumeAvatar || ''); const cosMeta = COSTUMES.find(c => c.avatar === savedCos); activeCostumeAvatar = (cosMeta && (DEV_USERS.has(clean) || isCostumeOwned(cosMeta.id, clean))) ? savedCos : ''; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); const candAura = String(raw.auraId || ''); activeAuraId = isAuraUnlockedForMe(candAura, clean) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, getActiveHeroDisplay().avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
