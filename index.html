@@ -100,12 +100,17 @@
     .shop-card-box { padding: 10px; border-radius: 10px; background: #1e293b; border: 1px solid rgba(148,163,184,0.28); display: flex; flex-direction: column; gap: 6px; }
     .shop-card-title { font-size: 12.5px; font-weight: 800; color: #fde047; display: flex; justify-content: space-between; }
 
-    .auth-tier-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; }
-    .auth-tier-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #1e293b; border: 1px solid rgba(148,163,184,0.28); font-size: 12px; font-weight: 800; color: #fef08a; }
-    .auth-tier-row.active-tier { border-color: #4ade80; background: rgba(20,83,45,0.55); }
-    .auth-tier-left { display: flex; align-items: center; gap: 8px; }
-    .auth-tier-img { width: 24px; height: 24px; object-fit: contain; }
-    .auth-milestone-card { padding: 9px 10px; border-radius: 10px; background: #020617; border: 1px solid rgba(56,189,248,0.45); font-size: 11.5px; color: #bae6fd; line-height: 1.4; }
+    /* Overlapping Authority Stars & Gems Box inside Profile */
+    .auth-box-card { padding: 10px 12px; border-radius: 12px; background: rgba(2, 6, 23, 0.86); border: 1.5px solid #fde047; box-shadow: 0 0 16px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 7px; }
+    .auth-box-head { display: flex; justify-content: space-between; align-items: center; font-family: 'Courier New', Consolas, monospace; font-size: 11px; font-weight: 900; color: #fde047; text-transform: uppercase; }
+    .auth-overlap-strip { display: flex; align-items: center; flex-wrap: nowrap; overflow-x: auto; padding: 6px 4px 6px 8px; min-height: 46px; background: rgba(15, 23, 42, 0.78); border-radius: 10px; border: 1px solid rgba(148,163,184,0.28); }
+    .auth-overlap-token { position: relative; width: 32px; height: 34px; margin-left: -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.75)); transition: transform 0.2s ease; }
+    .auth-overlap-token:first-child { margin-left: 0; }
+    .auth-overlap-token.tier-gap { margin-left: 4px; }
+    .auth-overlap-token img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .auth-overlap-token.merged-pop { animation: hvAuthPop 0.55s ease; }
+    @keyframes hvAuthPop { 0% { transform: scale(0.6); } 60% { transform: scale(1.22); } 100% { transform: scale(1); } }
+    .auth-box-sub { font-family: 'Courier New', Consolas, monospace; font-size: 10.5px; color: #bae6fd; }
 
     .costume-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 295px; overflow-y: auto; }
     .costume-card { padding: 8px; border-radius: 12px; border: 1.5px solid rgba(250, 204, 21, 0.45); background: #1e293b; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; text-align: center; }
@@ -413,6 +418,11 @@
         <input id="profile-pic-input" type="file" accept="image/*" style="display:none;" onchange="handleProfilePicUpload(event)" />
         <span class="profile-pic-caption">Tap photo to upload profile pic</span>
       </div>
+      <div class="auth-box-card">
+        <div class="auth-box-head"><span>Authority</span><span id="profile-auth-pts">0 pts</span></div>
+        <div id="profile-auth-strip" class="auth-overlap-strip"></div>
+        <div id="profile-auth-sub" class="auth-box-sub">Auto-merges 5x into higher stars & gems.</div>
+      </div>
       <div class="profile-field-row"><label class="profile-field-label" for="pf-name">Name :</label><input id="pf-name" class="profile-field-box" type="text" placeholder="Enter Name" /></div>
       <div class="profile-field-row"><label class="profile-field-label" for="pf-age">Age :</label><input id="pf-age" class="profile-field-box" type="text" placeholder="Enter Age" /></div>
       <div class="profile-field-row"><label class="profile-field-label" for="pf-city">City :</label><input id="pf-city" class="profile-field-box" type="text" placeholder="Enter City" /></div>
@@ -431,6 +441,11 @@
         <div class="visitor-badge-row"><span id="visitor-username-badge" class="profile-mode-badge">USER</span><span id="visitor-online-dot" class="status-circle-dot offline" title="Offline"></span></div>
       </div>
       <div class="profile-pic-wrap"><div class="profile-pic-frame" style="cursor:default;"><img id="visitor-pic-preview" src="SH1.png" alt="User Profile Pic" onerror="this.src='SH1.png'" /></div></div>
+      <div class="auth-box-card">
+        <div class="auth-box-head"><span>Authority</span><span id="visitor-auth-pts">0 pts</span></div>
+        <div id="visitor-auth-strip" class="auth-overlap-strip"></div>
+        <div id="visitor-auth-sub" class="auth-box-sub">Auto-merges 5x into higher stars & gems.</div>
+      </div>
       <div class="matrix-crt-card show"><div class="matrix-crt-title">MATRIX CRT // STREAM</div><div id="visitor-crt-output"></div></div>
     </div>
   </div>
@@ -450,8 +465,8 @@
   <div id="hv-authority-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
     <div class="modal-card gold-border" onclick="event.stopPropagation()">
       <div class="drawer-header"><span>AUTHORITY 🏅</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
-      <div id="authority-summary-card" class="auth-milestone-card"></div>
-      <div id="authority-tier-list" class="auth-tier-list"></div>
+      <div id="authority-summary-card" class="shop-card-box"></div>
+      <div id="authority-overlap-modal-strip" class="auth-overlap-strip"></div>
       <div id="authority-cooldown-note" class="status-note"></div>
     </div>
   </div>
@@ -728,10 +743,7 @@
   function getAuthorityKey(uname = getCurrentHvUsername()) { return `hv_authority_${uname && uname !== 'guest' ? uname : 'guest'}`; }
   function ensureAuthorityState(uname = getCurrentHvUsername()) {
     if (!uname || uname === 'guest') return { totalPoints: 0, lastChestAt: 0, lastLotteryAt: 0 };
-    try {
-      const d = JSON.parse(localStorage.getItem(getAuthorityKey(uname)) || 'null');
-      if (d) return { totalPoints: Number(d.totalPoints || 0), lastChestAt: Number(d.lastChestAt || 0), lastLotteryAt: Number(d.lastLotteryAt || 0) };
-    } catch (_) {}
+    try { const d = JSON.parse(localStorage.getItem(getAuthorityKey(uname)) || 'null'); if (d) return { totalPoints: Number(d.totalPoints || 0), lastChestAt: Number(d.lastChestAt || 0), lastLotteryAt: Number(d.lastLotteryAt || 0) }; } catch (_) {}
     const fresh = { totalPoints: 0, lastChestAt: 0, lastLotteryAt: 0 };
     localStorage.setItem(getAuthorityKey(uname), JSON.stringify(fresh));
     return fresh;
@@ -739,16 +751,8 @@
   function addAuthorityPoints(pointsToAdd, source = 'chest', uname = getCurrentHvUsername()) {
     if (!isRegisteredUser || !uname || uname === 'guest') return { ok: false, msg: 'Login karein.' };
     const st = ensureAuthorityState(uname), now = Date.now();
-    if (source === 'chest' && !isDevUser(uname)) {
-      const rem = st.lastChestAt + CHEST_COOLDOWN_MS - now;
-      if (rem > 0) return { ok: false, msg: `Chest cooldown: ${Math.ceil(rem / 60000)} min baaki.` };
-      st.lastChestAt = now;
-    }
-    if (source === 'lottery' && !isDevUser(uname)) {
-      const rem = st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now;
-      if (rem > 0) return { ok: false, msg: `Lottery cooldown: ${Math.ceil(rem / 60000)} min baaki.` };
-      st.lastLotteryAt = now;
-    }
+    if (source === 'chest' && !isDevUser(uname)) { const rem = st.lastChestAt + CHEST_COOLDOWN_MS - now; if (rem > 0) return { ok: false, msg: `Chest cooldown: ${Math.ceil(rem / 60000)} min baaki.` }; st.lastChestAt = now; }
+    if (source === 'lottery' && !isDevUser(uname)) { const rem = st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now; if (rem > 0) return { ok: false, msg: `Lottery cooldown: ${Math.ceil(rem / 60000)} min baaki.` }; st.lastLotteryAt = now; }
     st.totalPoints = Number(st.totalPoints || 0) + Number(pointsToAdd || 0);
     localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st));
     return { ok: true, state: st };
@@ -757,20 +761,43 @@
     let rem = Math.max(0, Math.floor(Number(totalPoints || 0)));
     const out = [];
     for (let i = AUTHORITY_TIERS.length - 1; i >= 0; i--) {
-      const t = AUTHORITY_TIERS[i];
-      const count = Math.floor(rem / t.points);
+      const t = AUTHORITY_TIERS[i], count = Math.floor(rem / t.points);
       rem = rem % t.points;
-      out.unshift({ key: t.key, img: t.img, points: t.points, count });
+      out.push({ key: t.key, img: t.img, points: t.points, count });
     }
     return out;
+  }
+  function renderOverlappingAuthorityHtml(totalPoints, popKey = '') {
+    const breakdown = computeAuthorityBreakdown(totalPoints).filter(t => t.count > 0);
+    if (!breakdown.length) return `<span class="auth-box-sub">No stars or gems earned yet.</span>`;
+    let html = '', firstTier = true;
+    for (const tier of breakdown) {
+      const cap = Math.min(tier.count, 10);
+      for (let i = 0; i < cap; i++) {
+        const gapCls = (!firstTier && i === 0) ? ' tier-gap' : '';
+        const popCls = (popKey && popKey === tier.key && i === 0) ? ' merged-pop' : '';
+        html += `<span class="auth-overlap-token${gapCls}${popCls}" title="${tier.count}x ${tier.key}"><img src="${tier.img}" alt="${tier.key}" onerror="this.style.display='none'" /></span>`;
+        firstTier = false;
+      }
+      if (tier.count > 10) html += `<span class="auth-box-sub" style="margin-left:4px;font-weight:900;">+${tier.count - 10}</span>`;
+    }
+    return html;
+  }
+  function syncAuthorityBoxes(uname = getCurrentHvUsername(), popKey = '') {
+    const st = ensureAuthorityState(uname);
+    const ptsEl = document.getElementById('profile-auth-pts'), stripEl = document.getElementById('profile-auth-strip'), subEl = document.getElementById('profile-auth-sub');
+    if (ptsEl) ptsEl.textContent = `${st.totalPoints.toLocaleString()} pts`;
+    if (stripEl) stripEl.innerHTML = renderOverlappingAuthorityHtml(st.totalPoints, popKey);
+    if (subEl) {
+      const nextAura = AURAS.find(a => st.totalPoints < a.reqPoints);
+      subEl.textContent = nextAura ? `Next aura: ${nextAura.name} (${nextAura.reqPoints.toLocaleString()} pts)` : 'Max aura milestone reached.';
+    }
   }
   function getCurrentAchievedAuraId(uname = getCurrentHvUsername()) {
     if (isDevUser(uname)) return 'RA10';
     const pts = ensureAuthorityState(uname).totalPoints;
     let achieved = '';
-    for (const a of AURAS) {
-      if (pts >= a.reqPoints) achieved = a.id;
-    }
+    for (const a of AURAS) if (pts >= a.reqPoints) achieved = a.id;
     return achieved;
   }
   function isAuraUnlockedForMe(auraId, uname = getCurrentHvUsername()) {
@@ -778,82 +805,30 @@
     const currentId = getCurrentAchievedAuraId(uname);
     return Boolean(currentId && String(auraId || '').toUpperCase() === currentId);
   }
-
-  function formatDuration(ms) {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    return `${h}h ${m}m ${sec}s`;
-  }
+  function formatDuration(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`; }
   function openAuthorityModal() {
     closeSideDrawer(); closeHvFriendsModals();
     const uname = getCurrentHvUsername(), st = ensureAuthorityState(uname), now = Date.now();
-    const breakdown = computeAuthorityBreakdown(st.totalPoints);
-    const currentAuraId = getCurrentAchievedAuraId(uname);
-    const currentAura = AURAS.find(a => a.id === currentAuraId);
+    const currentAura = AURAS.find(a => a.id === getCurrentAchievedAuraId(uname));
     const nextAura = AURAS.find(a => st.totalPoints < a.reqPoints);
     document.getElementById('authority-summary-card').innerHTML =
-      `<div><b>Total Authority Points:</b> ${st.totalPoints.toLocaleString()} pts</div>` +
-      `<div><b>Current Usable Aura:</b> ${isDevUser(uname) ? 'All (Developer)' : (currentAura ? `${currentAura.name} (${currentAura.id})` : 'None')}</div>` +
-      `<div><b>Next Milestone:</b> ${nextAura ? `${nextAura.name} @ ${nextAura.reqPoints.toLocaleString()} pts` : 'Max Milestone Reached'}</div>`;
-    document.getElementById('authority-tier-list').innerHTML = breakdown.map(t => (
-      `<div class="auth-tier-row ${t.count > 0 ? 'active-tier' : ''}">` +
-        `<span class="auth-tier-left"><img class="auth-tier-img" src="${t.img}" alt="${t.key}" onerror="this.style.display='none'" /><span>${t.key}</span></span>` +
-        `<span>${t.count}x</span>` +
-      `</div>`
-    )).join('');
-    const chestRem = Math.max(0, st.lastChestAt + CHEST_COOLDOWN_MS - now);
-    const lotRem = Math.max(0, st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now);
-    document.getElementById('authority-cooldown-note').textContent = isDevUser(uname)
-      ? 'Developer: No cooldowns.'
-      : `Chest free in: ${chestRem ? formatDuration(chestRem) : 'Ready (6h)'} | Lottery spin in: ${lotRem ? formatDuration(lotRem) : 'Ready (12h)'}`;
+      `<div><b>Points:</b> ${st.totalPoints.toLocaleString()} pts</div>` +
+      `<div><b>Current Aura:</b> ${isDevUser(uname) ? 'All (Developer)' : (currentAura ? `${currentAura.name} (${currentAura.id})` : 'None')}</div>` +
+      `<div><b>Next:</b> ${nextAura ? `${nextAura.name} @ ${nextAura.reqPoints.toLocaleString()} pts` : 'Max'}</div>`;
+    document.getElementById('authority-overlap-modal-strip').innerHTML = renderOverlappingAuthorityHtml(st.totalPoints);
+    const chestRem = Math.max(0, st.lastChestAt + CHEST_COOLDOWN_MS - now), lotRem = Math.max(0, st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now);
+    document.getElementById('authority-cooldown-note').textContent = isDevUser(uname) ? 'Developer: No cooldowns.' : `Chest free in: ${chestRem ? formatDuration(chestRem) : 'Ready (6h)'} | Lottery spin in: ${lotRem ? formatDuration(lotRem) : 'Ready (12h)'}`;
     document.getElementById('hv-authority-modal').classList.add('open');
   }
 
-  function getActiveHeroDisplay() {
-    const base = characters[currentCharIndex] || characters[0];
-    if (activeCostumeAvatar) {
-      const cos = COSTUMES.find(c => c.avatar === activeCostumeAvatar);
-      if (cos && (isDevUser() || isCostumeOwned(cos.id))) return { name: cos.name, avatar: cos.avatar };
-    }
-    return { name: base.name, avatar: base.avatar };
-  }
-  function isCostumeOwned(costumeId, uname = getCurrentHvUsername()) {
-    if (!uname || uname === 'guest') return false;
-    if (isDevUser(uname)) return true;
-    const w = ensureGbWallet(uname);
-    return Array.isArray(w.owned) && w.owned.includes(`costume:${costumeId}`);
-  }
-
+  function getActiveHeroDisplay() { const base = characters[currentCharIndex] || characters[0]; if (activeCostumeAvatar) { const cos = COSTUMES.find(c => c.avatar === activeCostumeAvatar); if (cos && (isDevUser() || isCostumeOwned(cos.id))) return { name: cos.name, avatar: cos.avatar }; } return { name: base.name, avatar: base.avatar }; }
+  function isCostumeOwned(costumeId, uname = getCurrentHvUsername()) { if (!uname || uname === 'guest') return false; if (isDevUser(uname)) return true; const w = ensureGbWallet(uname); return Array.isArray(w.owned) && w.owned.includes(`costume:${costumeId}`); }
   function getGbWalletKey(uname = getCurrentHvUsername()) { return `hv_gb_wallet_${uname && uname !== 'guest' ? uname : 'guest'}`; }
-  function ensureGbWallet(uname = getCurrentHvUsername()) {
-    if (!uname || uname === 'guest') return { balance: 0, claimedWelcome: false, owned: [] };
-    if (isDevUser(uname)) return { balance: Infinity, claimedWelcome: true, owned: [] };
-    try { const existing = JSON.parse(localStorage.getItem(getGbWalletKey(uname)) || 'null'); if (existing) { if (!Array.isArray(existing.owned)) existing.owned = []; return existing; } } catch (_) {}
-    const fresh = { balance: 1.00, claimedWelcome: true, owned: [] };
-    localStorage.setItem(getGbWalletKey(uname), JSON.stringify(fresh));
-    return fresh;
-  }
+  function ensureGbWallet(uname = getCurrentHvUsername()) { if (!uname || uname === 'guest') return { balance: 0, claimedWelcome: false, owned: [] }; if (isDevUser(uname)) return { balance: Infinity, claimedWelcome: true, owned: [] }; try { const existing = JSON.parse(localStorage.getItem(getGbWalletKey(uname)) || 'null'); if (existing) { if (!Array.isArray(existing.owned)) existing.owned = []; return existing; } } catch (_) {} const fresh = { balance: 1.00, claimedWelcome: true, owned: [] }; localStorage.setItem(getGbWalletKey(uname), JSON.stringify(fresh)); return fresh; }
   function getGbBalance(uname = getCurrentHvUsername()) { return isDevUser(uname) ? Infinity : Number(ensureGbWallet(uname).balance || 0); }
-  function spendGbCoins(amount, itemTag = '') {
-    const uname = getCurrentHvUsername();
-    if (!isRegisteredUser || !uname || uname === 'guest') return { ok: false, msg: 'Login karein.' };
-    if (isDevUser(uname)) return { ok: true, balance: Infinity };
-    const w = ensureGbWallet(uname);
-    if (Number(w.balance || 0) < amount) return { ok: false, msg: `Insufficient GB coins (${Number(w.balance || 0).toFixed(2)} GB). Top up account se coins add karein.` };
-    w.balance = Number((Number(w.balance) - amount).toFixed(2));
-    if (itemTag && !w.owned.includes(itemTag)) w.owned.push(itemTag);
-    localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w));
-    updateGbBalanceUI();
-    return { ok: true, balance: w.balance };
-  }
+  function spendGbCoins(amount, itemTag = '') { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest') return { ok: false, msg: 'Login karein.' }; if (isDevUser(uname)) return { ok: true, balance: Infinity }; const w = ensureGbWallet(uname); if (Number(w.balance || 0) < amount) return { ok: false, msg: `Insufficient GB coins (${Number(w.balance || 0).toFixed(2)} GB).` }; w.balance = Number((Number(w.balance) - amount).toFixed(2)); if (itemTag && !w.owned.includes(itemTag)) w.owned.push(itemTag); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); return { ok: true, balance: w.balance }; }
   function formatGbLabel(bal) { return bal === Infinity ? 'Unlimited' : `${Number(bal || 0).toFixed(2)} GB`; }
-  function updateGbBalanceUI() {
-    const uname = getCurrentHvUsername();
-    const label = (!isRegisteredUser || !uname || uname === 'guest') ? '0.00 GB' : formatGbLabel(getGbBalance(uname));
-    const dEl = document.getElementById('drawer-gb-balance'), sEl = document.getElementById('shop-gb-balance'), tEl = document.getElementById('topup-gb-balance'), cEl = document.getElementById('cc-create-cost-note');
-    if (dEl) dEl.textContent = label; if (sEl) sEl.textContent = label; if (tEl) tEl.textContent = label;
-    if (cEl) cEl.textContent = isDevUser(uname) ? 'King & Queeny: Free & Unlimited Custom Chatrooms.' : `Price: 1.00 GB coin (Your balance: ${label}).`;
-  }
+  function updateGbBalanceUI() { const uname = getCurrentHvUsername(), label = (!isRegisteredUser || !uname || uname === 'guest') ? '0.00 GB' : formatGbLabel(getGbBalance(uname)); const dEl = document.getElementById('drawer-gb-balance'), sEl = document.getElementById('shop-gb-balance'), tEl = document.getElementById('topup-gb-balance'), cEl = document.getElementById('cc-create-cost-note'); if (dEl) dEl.textContent = label; if (sEl) sEl.textContent = label; if (tEl) tEl.textContent = label; if (cEl) cEl.textContent = isDevUser(uname) ? 'King & Queeny: Free & Unlimited Custom Chatrooms.' : `Price: 1.00 GB coin (Your balance: ${label}).`; }
 
   function renderGbPacksList() { const box = document.getElementById('gb-pack-list'); if (!box) return; box.innerHTML = GB_COIN_PACKS.map(pack => `<button class="gb-pack-btn" type="button" onclick="selectGbCoinPack(${pack.coins}, ${pack.priceRs})"><span class="gb-pack-left"><img class="gb-coin-icon" src="GB.png" alt="GB" onerror="this.style.display='none'" /><span>${pack.label}</span></span><span class="gb-pack-price">${pack.priceRs} Rs</span></button>`).join(''); }
   function showTopUpMainView() { document.getElementById('topup-modal-title').textContent = 'TOP UP ACCOUNT'; document.getElementById('topup-main-actions').style.display = 'flex'; document.getElementById('gb-packs-page').style.display = 'none'; }
@@ -862,15 +837,7 @@
   function selectGbCoinPack(coins, priceRs) { const uname = getCurrentHvUsername(), status = document.getElementById('topup-status-note'); if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Pehle account login karein.'; status.className = 'status-note err'; return; } if (isDevUser(uname)) { status.textContent = `Selected ${priceRs} Rs - ${coins.toFixed(2)} GB pack (King & Queeny Unlimited).`; status.className = 'status-note ok'; return; } const w = ensureGbWallet(uname); w.balance = Number((Number(w.balance || 0) + Number(coins || 0)).toFixed(2)); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); status.textContent = `Pack ${priceRs} Rs selected: +${Number(coins).toFixed(2)} GB added.`; status.className = 'status-note ok'; }
 
   function playFallbackEagleTone() { try { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) return; const ctx = new AudioCtx(), osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = 'triangle'; gain.gain.value = 0.06; osc.connect(gain); gain.connect(ctx.destination); const now = ctx.currentTime; osc.frequency.setValueAtTime(1950, now); osc.frequency.exponentialRampToValueAtTime(1250, now + 0.45); osc.start(now); osc.stop(now + 0.5); } catch (_) {} }
-  function playDevArrivalAlert(devName) {
-    const label = devName === 'queeny' ? 'Developer Queeny' : 'Developer King', text = `Warning warning ${label} arrived`, banner = document.getElementById('siren-banner');
-    if (banner) { banner.textContent = `🦅 ${text}`; banner.classList.add('show'); setTimeout(() => banner.classList.remove('show'), 4500); }
-    let voicePlayed = false;
-    const speakArrival = () => { if (voicePlayed) return; voicePlayed = true; try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(text); const voices = speechSynthesis.getVoices() || []; const female = voices.find(v => /female|zira|samantha|google uk english female|aria|veena/i.test(v.name)); if (female) u.voice = female; u.pitch = 1.25; u.rate = 0.98; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (_) {} };
-    const sources = ['Eagle.m4a', 'eagle.m4a', 'eagle.mp3']; let idx = 0;
-    const tryNextAudio = () => { if (idx >= sources.length) { playFallbackEagleTone(); speakArrival(); return; } try { const eagle = new Audio(sources[idx++]); eagle.volume = 0.9; eagle.onended = speakArrival; eagle.onerror = tryNextAudio; const p = eagle.play(); if (p && typeof p.catch === 'function') p.catch(tryNextAudio); setTimeout(speakArrival, 2400); } catch (_) { tryNextAudio(); } };
-    tryNextAudio();
-  }
+  function playDevArrivalAlert(devName) { const label = devName === 'queeny' ? 'Developer Queeny' : 'Developer King', text = `Warning warning ${label} arrived`, banner = document.getElementById('siren-banner'); if (banner) { banner.textContent = `🦅 ${text}`; banner.classList.add('show'); setTimeout(() => banner.classList.remove('show'), 4500); } let voicePlayed = false; const speakArrival = () => { if (voicePlayed) return; voicePlayed = true; try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(text); const voices = speechSynthesis.getVoices() || []; const female = voices.find(v => /female|zira|samantha|google uk english female|aria|veena/i.test(v.name)); if (female) u.voice = female; u.pitch = 1.25; u.rate = 0.98; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (_) {} }; const sources = ['Eagle.m4a', 'eagle.m4a', 'eagle.mp3']; let idx = 0; const tryNextAudio = () => { if (idx >= sources.length) { playFallbackEagleTone(); speakArrival(); return; } try { const eagle = new Audio(sources[idx++]); eagle.volume = 0.9; eagle.onended = speakArrival; eagle.onerror = tryNextAudio; const p = eagle.play(); if (p && typeof p.catch === 'function') p.catch(tryNextAudio); setTimeout(speakArrival, 2400); } catch (_) { tryNextAudio(); } }; tryNextAudio(); }
   function checkAndAnnounceDevArrival(rows) { const devInRoom = rows.find(r => DEV_USERS.has(normalizeUsernameKey(r.username))); const key = devInRoom ? `${activeRoomId}:${normalizeUsernameKey(devInRoom.username)}` : ''; if (!key) { announcedDevKey = ''; return; } if (key !== announcedDevKey) { announcedDevKey = key; playDevArrivalAlert(normalizeUsernameKey(devInRoom.username)); } }
   function formatRemaining15d(untilMs) { const rem = Math.max(0, untilMs - Date.now()); return `${Math.floor(rem / 86400000)}d ${Math.floor((rem % 86400000) / 3600000)}h ${Math.floor((rem % 3600000) / 60000)}m`; }
 
@@ -998,12 +965,12 @@
   function renderMatrixCrt(data, extraLine = '') { const card = document.getElementById('matrix-crt-card'), out = document.getElementById('matrix-crt-output'); if (!data || !data.saved) { card.classList.remove('show'); return; } card.classList.add('show'); const lines = buildProfileCrtLines(data); if (extraLine) lines.push(extraLine); typeMatrixLines(out, lines); }
   function setProfileInputsLocked(locked) { ['pf-name', 'pf-age', 'pf-city', 'pf-status', 'pf-bio'].forEach(id => { document.getElementById(id).disabled = locked; }); document.getElementById('profile-pic-input').disabled = locked; }
   function compressImageToDataUrl(file, maxSize = 240, quality = 0.7) { return new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const ratio = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1)); canvas.width = Math.max(1, Math.round(img.width * ratio)); canvas.height = Math.max(1, Math.round(img.height * ratio)); canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL('image/jpeg', quality)); }; img.onerror = () => resolve(String(reader.result || 'SH1.png')); img.src = String(reader.result || ''); }; reader.onerror = () => resolve('SH1.png'); reader.readAsDataURL(file); }); }
-  async function openProfilePage() { const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); let saved = getStoredProfile(uname); if (uname && uname !== 'guest') { try { const res = await fetch(`${PROFILE_URL}?username=ilike.${encodeURIComponent(uname)}&select=*`, { headers: hvHeaders() }); if (res.ok) { const rows = await res.json(); if (rows[0]) { saved = Object.assign({ saved: true }, rows[0]); localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(saved)); } } } catch (_) {} } selectProfileLayout((saved && saved.layout) || 'default'); document.getElementById('profile-layout-picker').classList.remove('open'); document.getElementById('profile-pic-preview').src = (saved && saved.pic) || hero.avatar || 'SH1.png'; document.getElementById('pf-name').value = (saved && saved.name) || ''; document.getElementById('pf-age').value = (saved && saved.age) || ''; document.getElementById('pf-city').value = (saved && saved.city) || ''; document.getElementById('pf-status').value = (saved && saved.status) || ''; document.getElementById('pf-bio').value = (saved && saved.bio) || ''; const saveBtn = document.getElementById('profile-save-btn'); if (saved && saved.saved) { saveBtn.textContent = 'Profile Saved'; saveBtn.classList.add('saved'); setProfileInputsLocked(true); openScreen('profile-page'); renderMatrixCrt(saved); } else { saveBtn.textContent = 'Save'; saveBtn.classList.remove('saved'); setProfileInputsLocked(false); renderMatrixCrt(null); openScreen('profile-page'); } }
+  async function openProfilePage() { const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); let saved = getStoredProfile(uname); if (uname && uname !== 'guest') { try { const res = await fetch(`${PROFILE_URL}?username=ilike.${encodeURIComponent(uname)}&select=*`, { headers: hvHeaders() }); if (res.ok) { const rows = await res.json(); if (rows[0]) { saved = Object.assign({ saved: true }, rows[0]); localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(saved)); } } } catch (_) {} } selectProfileLayout((saved && saved.layout) || 'default'); document.getElementById('profile-layout-picker').classList.remove('open'); document.getElementById('profile-pic-preview').src = (saved && saved.pic) || hero.avatar || 'SH1.png'; document.getElementById('pf-name').value = (saved && saved.name) || ''; document.getElementById('pf-age').value = (saved && saved.age) || ''; document.getElementById('pf-city').value = (saved && saved.city) || ''; document.getElementById('pf-status').value = (saved && saved.status) || ''; document.getElementById('pf-bio').value = (saved && saved.bio) || ''; syncAuthorityBoxes(uname); const saveBtn = document.getElementById('profile-save-btn'); if (saved && saved.saved) { saveBtn.textContent = 'Profile Saved'; saveBtn.classList.add('saved'); setProfileInputsLocked(true); openScreen('profile-page'); renderMatrixCrt(saved); } else { saveBtn.textContent = 'Save'; saveBtn.classList.remove('saved'); setProfileInputsLocked(false); renderMatrixCrt(null); openScreen('profile-page'); } }
   async function handleProfilePicUpload(e) { const file = e.target.files && e.target.files[0]; if (!file) return; const compressed = await compressImageToDataUrl(file); document.getElementById('profile-pic-preview').src = compressed; const cur = getStoredProfile() || {}; cur.pic = compressed; localStorage.setItem(getProfileStorageKey(), JSON.stringify(cur)); }
   async function saveCyberProfile() { const uname = getCurrentHvUsername(), prev = getStoredProfile(uname) || {}, saveBtn = document.getElementById('profile-save-btn'); const data = { username: uname && uname !== 'guest' ? uname : 'default', layout: selectedProfileLayout || 'default', pic: document.getElementById('profile-pic-preview').src || prev.pic || 'SH1.png', name: document.getElementById('pf-name').value.trim(), age: document.getElementById('pf-age').value.trim(), city: document.getElementById('pf-city').value.trim(), status: document.getElementById('pf-status').value.trim(), bio: document.getElementById('pf-bio').value.trim(), saved: true, updated_at: new Date().toISOString() }; localStorage.setItem(getProfileStorageKey(uname), JSON.stringify(data)); let dbMsg = ''; if (uname && uname !== 'guest') { try { const res = await fetch(`${PROFILE_URL}?on_conflict=username`, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify({ username: data.username, layout: data.layout, pic: data.pic, name: data.name, age: data.age, city: data.city, status: data.status, bio: data.bio, updated_at: data.updated_at }) }); if (!res.ok) dbMsg = `// DB ERR ${res.status}: ${(await res.text()).slice(0, 70)}`; } catch (err) { dbMsg = `// DB ERR: ${String(err).slice(0, 70)}`; } } document.getElementById('profile-layout-picker').classList.remove('open'); saveBtn.textContent = dbMsg ? 'Saved (Local)' : 'Profile Saved'; saveBtn.classList.add('saved'); setProfileInputsLocked(true); renderMatrixCrt(data, dbMsg); }
   function enableProfileEdit() { setProfileInputsLocked(false); const saveBtn = document.getElementById('profile-save-btn'); saveBtn.textContent = 'Save'; saveBtn.classList.remove('saved'); document.getElementById('pf-name').focus(); }
   function toggleUserTagPopup(e, username) { e.stopPropagation(); document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open')); const popup = document.getElementById(`popup-${username}`); if (popup) popup.classList.add('open'); }
-  async function openVisitorProfilePage(username, fallbackAvatar) { document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open')); const clean = normalizeUsernameKey(username); activeVisitorUsername = clean; document.getElementById('visitor-username-badge').textContent = clean.toUpperCase(); let profile = getStoredProfile(clean); try { const res = await fetch(`${PROFILE_URL}?username=ilike.${encodeURIComponent(clean)}&select=*`, { headers: hvHeaders() }); if (res.ok) { const rows = await res.json(); if (rows[0]) { profile = rows[0]; localStorage.setItem(getProfileStorageKey(clean), JSON.stringify(Object.assign({ saved: true }, rows[0]))); } } } catch (_) {} applyFestiveLayoutToPage('visitor-profile-page', 'visitor-deco-layer', 'visitor-bg-img', (profile && profile.layout) || 'default'); document.getElementById('visitor-pic-preview').src = (profile && profile.pic) || fallbackAvatar || 'SH1.png'; openScreen('visitor-profile-page'); await refreshVisitorOnlineStatus(); const lines = profile ? buildProfileCrtLines(profile) : []; typeMatrixLines(document.getElementById('visitor-crt-output'), lines.length ? lines : ['> No details saved yet']); }
+  async function openVisitorProfilePage(username, fallbackAvatar) { document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open')); const clean = normalizeUsernameKey(username); activeVisitorUsername = clean; document.getElementById('visitor-username-badge').textContent = clean.toUpperCase(); let profile = getStoredProfile(clean); try { const res = await fetch(`${PROFILE_URL}?username=ilike.${encodeURIComponent(clean)}&select=*`, { headers: hvHeaders() }); if (res.ok) { const rows = await res.json(); if (rows[0]) { profile = rows[0]; localStorage.setItem(getProfileStorageKey(clean), JSON.stringify(Object.assign({ saved: true }, rows[0]))); } } } catch (_) {} applyFestiveLayoutToPage('visitor-profile-page', 'visitor-deco-layer', 'visitor-bg-img', (profile && profile.layout) || 'default'); document.getElementById('visitor-pic-preview').src = (profile && profile.pic) || fallbackAvatar || 'SH1.png'; const vst = ensureAuthorityState(clean); document.getElementById('visitor-auth-pts').textContent = `${vst.totalPoints.toLocaleString()} pts`; document.getElementById('visitor-auth-strip').innerHTML = renderOverlappingAuthorityHtml(vst.totalPoints); openScreen('visitor-profile-page'); await refreshVisitorOnlineStatus(); const lines = profile ? buildProfileCrtLines(profile) : []; typeMatrixLines(document.getElementById('visitor-crt-output'), lines.length ? lines : ['> No details saved yet']); }
 
   function syncViewportLock() { const vv = window.visualViewport ? window.visualViewport.height : window.innerHeight; const h = Math.min(window.innerHeight || vv, vv || window.innerHeight); if (h) document.documentElement.style.setProperty('--locked-vh', `${Math.round(h)}px`); }
   function openScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); if (id !== 'visitor-profile-page') activeVisitorUsername = ''; closeSideDrawer(); closeHandAnimDropdown(); closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); closeHvFriendsModals(); if (id === 'create-account-page') renderCharacterCarousel(); if (id === 'chat-window-page') { applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); updateGbBalanceUI(); renderLineup(); startBotCycle(); fetchCustomRooms(); syncRoomPresenceFromServer(); syncRoomMessages(); refreshInboxBadge(); updatePrisonCountdownUI(); } }
@@ -1024,20 +991,9 @@
   function confirmCharacterSelection() { activeCostumeAvatar = ''; heroOffsetX = 0; planetPanX = 0; persistSessionState(); const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); openScreen('chat-window-page'); }
 
   function syncAuraPresenceNow() { persistSessionState(); const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); }
-  function renderAurasDrawer() {
-    const panel = document.getElementById('drawer-auras-panel'), activeMeta = AURAS.find(a => a.id === activeAuraId);
-    document.getElementById('aura-drawer-label').textContent = activeMeta ? activeMeta.name : '▾';
-    panel.innerHTML = AURAS.map(a => {
-      const unlocked = isAuraUnlockedForMe(a.id);
-      return `<button class="drawer-item-btn ${a.id === activeAuraId ? 'active-aura' : ''} ${unlocked ? '' : 'locked-item'}" type="button" onclick="selectAura('${a.id}')"><span>${a.name}</span><span>${unlocked ? '✦' : '🔒'}</span></button>`;
-    }).join('') + `<button class="aura-remove-btn" type="button" onclick="removeActiveAura()">Remove</button>`;
-  }
+  function renderAurasDrawer() { const panel = document.getElementById('drawer-auras-panel'), activeMeta = AURAS.find(a => a.id === activeAuraId); document.getElementById('aura-drawer-label').textContent = activeMeta ? activeMeta.name : '▾'; panel.innerHTML = AURAS.map(a => { const unlocked = isAuraUnlockedForMe(a.id); return `<button class="drawer-item-btn ${a.id === activeAuraId ? 'active-aura' : ''} ${unlocked ? '' : 'locked-item'}" type="button" onclick="selectAura('${a.id}')"><span>${a.name}</span><span>${unlocked ? '✦' : '🔒'}</span></button>`; }).join('') + `<button class="aura-remove-btn" type="button" onclick="removeActiveAura()">Remove</button>`; }
   function toggleAurasDrawer() { renderAurasDrawer(); document.getElementById('drawer-auras-panel').classList.toggle('open'); }
-  function selectAura(id) {
-    const meta = AURAS.find(a => a.id === id), label = meta ? meta.name : id;
-    if (!isAuraUnlockedForMe(id)) { closeSideDrawer(); showSingleBotQA({ q: `${label} Locked`, a: `Only current milestone aura is usable (${meta?.reqText || ''}).` }); return; }
-    activeAuraId = id; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); closeSideDrawer();
-  }
+  function selectAura(id) { const meta = AURAS.find(a => a.id === id), label = meta ? meta.name : id; if (!isAuraUnlockedForMe(id)) { closeSideDrawer(); showSingleBotQA({ q: `${label} Locked`, a: `Only current milestone aura is usable (${meta?.reqText || ''}).` }); return; } activeAuraId = id; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); closeSideDrawer(); }
   function removeActiveAura() { activeAuraId = ''; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); }
 
   (function initStarsAndWeather() { const sc = document.getElementById('sky-stars-canvas'), wc = document.getElementById('weather-canvas'); if (!sc || !wc) return; const sctx = sc.getContext('2d'), wctx = wc.getContext('2d'); const stars = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random() * 0.72, r: 0.9 + Math.random() * 2.0, p: Math.random() * Math.PI * 2, sp: 0.035 + Math.random() * 0.04 })); const drops = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.008 + Math.random() * 0.014, r: 1.5 + Math.random() * 2.5 })); let flashAlpha = 0; const draw = () => { const sw = sc.width = sc.parentElement.clientWidth || 500, sh = sc.height = sc.parentElement.clientHeight || 800; sctx.clearRect(0, 0, sw, sh); if (!isCustomRoomId(activeRoomId) && !isPrisonRoom(activeRoomId)) stars.forEach(s => { s.p += s.sp; sctx.fillStyle = `rgba(255,255,255,${(0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.p))).toFixed(2)})`; sctx.beginPath(); sctx.arc(s.x * sw, s.y * sh, s.r, 0, Math.PI * 2); sctx.fill(); }); const ww = wc.width = wc.clientWidth || 380, wh = wc.height = wc.clientHeight || 700; wctx.clearRect(0, 0, ww, wh); if (activeWeather === 'snow') { wctx.fillStyle = 'rgba(255,255,255,0.88)'; drops.forEach(d => { d.y = (d.y + d.s * 0.35) % 1; d.x = (d.x + Math.sin(d.y * 8) * 0.001 + 1) % 1; wctx.beginPath(); wctx.arc(d.x * ww, d.y * wh, d.r, 0, Math.PI * 2); wctx.fill(); }); } else if (activeWeather === 'rain' || activeWeather === 'thunder') { wctx.strokeStyle = 'rgba(186,230,253,0.72)'; wctx.lineWidth = 1.6; drops.forEach(d => { d.y = (d.y + d.s * 2.2) % 1; wctx.beginPath(); wctx.moveTo(d.x * ww, d.y * wh); wctx.lineTo(d.x * ww - 4, d.y * wh + 18); wctx.stroke(); }); if (activeWeather === 'thunder') { if (Math.random() < 0.012) flashAlpha = 0.7; if (flashAlpha > 0.01) { wctx.fillStyle = `rgba(255,255,255,${flashAlpha.toFixed(2)})`; wctx.fillRect(0, 0, ww, wh); flashAlpha *= 0.85; } } } else if (activeWeather === 'fog') { const g = wctx.createLinearGradient(0, 0, 0, wh); g.addColorStop(0, 'rgba(203,213,225,0.28)'); g.addColorStop(0.5, 'rgba(226,232,240,0.45)'); g.addColorStop(1, 'rgba(148,163,184,0.22)'); wctx.fillStyle = g; wctx.fillRect(0, 0, ww, wh); } else if (activeWeather === 'rainbow') { ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7'].forEach((col, i) => { wctx.beginPath(); wctx.strokeStyle = col; wctx.globalAlpha = 0.42; wctx.lineWidth = 7; wctx.arc(ww * 0.5, wh * 0.48, ww * 0.44 - i * 8, Math.PI, 0); wctx.stroke(); }); wctx.globalAlpha = 1; } requestAnimationFrame(draw); }; requestAnimationFrame(draw); })();
