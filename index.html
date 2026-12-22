@@ -87,6 +87,13 @@
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
 
+    .gb-pack-list { display: flex; flex-direction: column; gap: 7px; max-height: 310px; overflow-y: auto; }
+    .gb-pack-btn { width: 100%; padding: 9px 11px; border-radius: 11px; border: 1.5px solid rgba(250, 204, 21, 0.55); background: #1e293b; color: #fef08a; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+    .gb-pack-btn:active { transform: scale(0.98); border-color: #4ade80; }
+    .gb-pack-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .gb-coin-icon { width: 24px; height: 24px; border-radius: 50%; object-fit: contain; flex-shrink: 0; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.65); }
+    .gb-pack-price { padding: 3px 9px; border-radius: 999px; background: rgba(22, 163, 74, 0.25); border: 1px solid #4ade80; color: #bbf7d0; font-size: 11.5px; font-weight: 900; white-space: nowrap; }
+
     .shop-tabs-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
     .shop-tab-btn { padding: 6px 2px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: #1e293b; color: #cbd5e1; font-size: 10px; font-weight: 800; cursor: pointer; text-align: center; }
     .shop-tab-btn.active { border-color: #facc15; background: rgba(250,204,21,0.2); color: #fde047; }
@@ -480,13 +487,17 @@
 
   <div id="hv-topup-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
     <div class="modal-card gold-border" onclick="event.stopPropagation()">
-      <div class="drawer-header"><span>TOP UP ACCOUNT</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
+      <div class="drawer-header"><span id="topup-modal-title">TOP UP ACCOUNT</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
       <div class="gb-balance-banner"><span>Current Balance</span><span id="topup-gb-balance">1.00 GB</span></div>
-      <div id="topup-dev-note" class="status-note">GB coins add karein (test wallet; live payment gateway baad me jodein).</div>
-      <button class="hv-btn" type="button" onclick="applyGbTopUp(1.00)">Add +1.00 GB Coin</button>
-      <button class="hv-btn blue" type="button" onclick="applyGbTopUp(5.00)">Add +5.00 GB Coins</button>
-      <input id="topup-code-input" class="hv-input" type="text" placeholder="Promo / Redeem code (HV1GB or HV5GB)" autocomplete="off" />
-      <button class="hv-btn blue" type="button" onclick="redeemGbCode()">Redeem Code</button>
+      <div id="topup-dev-note" class="status-note">GB coins pack chunein.</div>
+      <div id="topup-main-actions" style="display:flex;flex-direction:column;gap:8px;">
+        <button class="hv-btn" type="button" onclick="openGbPacksPage()">Add +1.00 GB Coin</button>
+        <button class="hv-btn blue" type="button" onclick="openGbPacksPage()">Add +5.00 GB Coins</button>
+      </div>
+      <div id="gb-packs-page" style="display:none;flex-direction:column;gap:8px;">
+        <div class="gb-pack-list" id="gb-pack-list"></div>
+        <button class="back-btn" type="button" onclick="showTopUpMainView()">← Back to Top Up</button>
+      </div>
       <div id="topup-status-note" class="status-note"></div>
     </div>
   </div>
@@ -560,6 +571,15 @@
   const KICK_NA_DURATION_MS = 15 * 24 * 60 * 60 * 1000;
   const DEV_USERS = new Set(['king', 'queeny']);
   const FREE_AURA_IDS = new Set(['RA1', 'RA2', 'RA3']);
+  const GB_COIN_PACKS = [
+    { id: 'gb-1', coins: 1.00, label: '1.00 GB coin', priceRs: 30 },
+    { id: 'gb-2', coins: 2.00, label: '2.00 GB coin', priceRs: 60 },
+    { id: 'gb-3', coins: 3.00, label: '3.00 GB coin', priceRs: 100 },
+    { id: 'gb-10', coins: 10.00, label: '10.00 GB coin', priceRs: 250 },
+    { id: 'gb-30', coins: 30.00, label: '30 GB coin', priceRs: 750 },
+    { id: 'gb-50', coins: 50.00, label: '50 GB coin', priceRs: 900 },
+    { id: 'gb-100', coins: 100.00, label: '100 GB coin', priceRs: 2500 }
+  ];
 
   const HOMOGLYPH_MAP = {
     'а': 'a', 'с': 'c', 'е': 'e', 'і': 'i', 'ј': 'j', 'о': 'o', 'р': 'p', 'ѕ': 's', 'х': 'x', 'у': 'y',
@@ -685,28 +705,59 @@
     if (cEl) cEl.textContent = isDevUser(uname) ? 'King & Queeny: Free & Unlimited Custom Chatrooms.' : `Price: 1.00 GB coin (Your balance: ${label}).`;
   }
 
+  function renderGbPacksList() {
+    const box = document.getElementById('gb-pack-list');
+    if (!box) return;
+    box.innerHTML = GB_COIN_PACKS.map(pack => (
+      `<button class="gb-pack-btn" type="button" onclick="selectGbCoinPack(${pack.coins}, ${pack.priceRs})">
+        <span class="gb-pack-left">
+          <img class="gb-coin-icon" src="GB.png" alt="GB" onerror="this.style.display='none'" />
+          <span>${pack.label}</span>
+        </span>
+        <span class="gb-pack-price">${pack.priceRs} Rs</span>
+      </button>`
+    )).join('');
+  }
+  function showTopUpMainView() {
+    const title = document.getElementById('topup-modal-title');
+    const mainBox = document.getElementById('topup-main-actions');
+    const packsBox = document.getElementById('gb-packs-page');
+    if (title) title.textContent = 'TOP UP ACCOUNT';
+    if (mainBox) mainBox.style.display = 'flex';
+    if (packsBox) packsBox.style.display = 'none';
+  }
+  function openGbPacksPage() {
+    const title = document.getElementById('topup-modal-title');
+    const mainBox = document.getElementById('topup-main-actions');
+    const packsBox = document.getElementById('gb-packs-page');
+    const status = document.getElementById('topup-status-note');
+    renderGbPacksList();
+    if (title) title.textContent = 'BUY GB COINS';
+    if (mainBox) mainBox.style.display = 'none';
+    if (packsBox) packsBox.style.display = 'flex';
+    if (status) { status.textContent = 'Pack chunein (payment checkout baad me connect karein).'; status.className = 'status-note'; }
+  }
   function openTopUpModal() {
-    closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI();
+    closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI(); showTopUpMainView();
     const uname = getCurrentHvUsername(), note = document.getElementById('topup-dev-note'), status = document.getElementById('topup-status-note');
     if (status) { status.textContent = ''; status.className = 'status-note'; }
-    if (note) note.textContent = isDevUser(uname) ? 'King & Queeny ke paas pehle se Unlimited GB coins hain.' : 'GB coins add karein (test wallet; live payment gateway baad me jodein).';
+    if (note) note.textContent = isDevUser(uname) ? 'King & Queeny ke paas pehle se Unlimited GB coins hain.' : 'GB coins add ya purchase karein.';
     document.getElementById('hv-topup-modal').classList.add('open');
   }
-  function applyGbTopUp(amount) {
+  function selectGbCoinPack(coins, priceRs) {
     const uname = getCurrentHvUsername(), status = document.getElementById('topup-status-note');
     if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Pehle account login karein.'; status.className = 'status-note err'; return; }
-    if (isDevUser(uname)) { status.textContent = 'Developer IDs (King/Queeny) already Unlimited hain.'; status.className = 'status-note ok'; return; }
+    if (isDevUser(uname)) {
+      status.textContent = `Selected ${priceRs} Rs - ${coins.toFixed(2)} GB pack (King & Queeny Unlimited).`;
+      status.className = 'status-note ok';
+      return;
+    }
     const w = ensureGbWallet(uname);
-    w.balance = Number((Number(w.balance || 0) + Number(amount || 0)).toFixed(2));
+    w.balance = Number((Number(w.balance || 0) + Number(coins || 0)).toFixed(2));
     localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w));
     updateGbBalanceUI();
-    status.textContent = `+${Number(amount).toFixed(2)} GB added!`; status.className = 'status-note ok';
-  }
-  function redeemGbCode() {
-    const code = String(document.getElementById('topup-code-input')?.value || '').trim().toUpperCase(), status = document.getElementById('topup-status-note');
-    if (code === 'HV1GB') applyGbTopUp(1.00);
-    else if (code === 'HV5GB') applyGbTopUp(5.00);
-    else { status.textContent = 'Invalid code. Try HV1GB or HV5GB.'; status.className = 'status-note err'; }
+    status.textContent = `Pack ${priceRs} Rs selected: +${Number(coins).toFixed(2)} GB added (connect live payment gateway to charge).`;
+    status.className = 'status-note ok';
   }
 
   function playFallbackEagleTone() {
