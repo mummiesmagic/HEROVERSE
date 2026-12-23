@@ -100,10 +100,11 @@
     .shop-card-box { padding: 10px; border-radius: 10px; background: #1e293b; border: 1px solid rgba(148,163,184,0.28); display: flex; flex-direction: column; gap: 6px; }
     .shop-card-title { font-size: 12.5px; font-weight: 800; color: #fde047; display: flex; justify-content: space-between; }
 
-    .hv-wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 9px; }
-    .hv-wheel-stage { position: relative; width: 248px; height: 248px; display: flex; align-items: center; justify-content: center; }
-    .hv-wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 6; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 24px solid #fde047; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.85)); }
-    #hv-lottery-canvas { width: 240px; height: 240px; border-radius: 50%; box-shadow: 0 0 0 5px #b45309, 0 0 0 8px #fef08a, 0 12px 24px rgba(0,0,0,0.85); }
+    /* SPIN.png Lottery Wheel */
+    .hv-wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .hv-wheel-stage { position: relative; width: 256px; height: 256px; display: flex; align-items: center; justify-content: center; }
+    .hv-wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 6; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 28px solid #ef4444; filter: drop-shadow(0 0 8px rgba(250,204,21,0.95)); }
+    #hv-lottery-wheel-img { width: 248px; height: 248px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px #facc15, 0 12px 26px rgba(0,0,0,0.88); will-change: transform; }
     .hv-wheel-result-box { width: 100%; padding: 9px 12px; border-radius: 12px; background: #020617; border: 1.5px solid #facc15; color: #fef08a; font-size: 12px; font-weight: 800; text-align: center; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 
     /* Overlapping Authority Stars & Gems Box inside Profile (White box, Big + Tight Overlap) */
@@ -619,6 +620,7 @@
   const DEV_USERS = new Set(['king', 'queeny']);
   const DEV_AUTHORITY_POINTS = (4 * 48828125) + (3 * 9765625);
   const COSTUME_PRICE_GB = 10.00;
+  const SPIN_OFFSET_DEG = 0;
 
   const AUTHORITY_TIERS = [
     { key: 'BRONZE',    img: 'BRONZE.png',    points: 5 },
@@ -634,13 +636,14 @@
     { key: 'BLACKGEM',  img: 'BLACKGEM.png',  points: 48828125 }
   ];
 
+  // Clockwise starting at top (12 o'clock) from SPIN.png
   const LOTTERY_SLICES = [
-    { label: '1 Free Costume', color: '#7c2d12', accent: '#fb923c', reward: 'costume' },
-    { label: '0.10 GB Coin',   color: '#14532d', accent: '#4ade80', reward: 'gb' },
-    { label: 'Silver Key',     color: '#1e3a8a', accent: '#93c5fd', reward: 'key' },
-    { label: 'Small Gold ★',   color: '#713f12', accent: '#fde047', reward: 'star' },
-    { label: 'Gold Chest',     color: '#581c87', accent: '#e9d5ff', reward: 'chest' },
-    { label: 'Try Again',      color: '#1f2937', accent: '#9ca3af', reward: 'retry' }
+    { label: 'Gold Chest',     reward: 'chest',   weight: 5  },
+    { label: 'Try Again',      reward: 'retry',   weight: 10 },
+    { label: '1 Free Costume', reward: 'costume', weight: 30 },
+    { label: '0.10 GB Coin',   reward: 'gb',      weight: 5  },
+    { label: 'Prison Key',     reward: 'key',     weight: 30 },
+    { label: 'Small Gold Star',reward: 'star',    weight: 20 }
   ];
 
   const COSTUMES = [
@@ -739,7 +742,7 @@
   let currentCharIndex = 0, activeCostumeAvatar = '', activeAuraId = '', auraCurrentRaf = null, matrixTypeTimer = null, crtAnimTimer = null;
   let selectedProfileLayout = 'default', activeVisitorUsername = '', activeDmPeer = '', dmPollTimer = null;
   let prisonUntilMs = 0, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'costumes';
-  let hvWheelAngle = 0, hvWheelSpinning = false;
+  let hvWheelDeg = 0, hvWheelSpinning = false;
   let roomEnteredAtIso = new Date().toISOString(), roomEpochMs = Date.now();
   let customRoomsCache = [], activeCustomRoom = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
@@ -756,17 +759,12 @@
   function isOwnerOfCurrentRoom(uname = getCurrentHvUsername()) { const cr = getActiveCustomRoom(); return Boolean(cr && normalizeUsernameKey(cr.owner_username) === normalizeUsernameKey(uname)); }
   function isSupervisorOfRoom(room, uname) { return Boolean(room && Array.isArray(room.supervisors) && room.supervisors.map(normalizeUsernameKey).includes(normalizeUsernameKey(uname))); }
 
-  /* Authority & Cooldown State (Milestone-based; points are never deducted on aura unlock) */
   function getAuthorityKey(uname = getCurrentHvUsername()) { return `hv_authority_${uname && uname !== 'guest' ? uname : 'guest'}`; }
   function ensureAuthorityState(uname = getCurrentHvUsername()) {
     if (!uname || uname === 'guest') return { totalPoints: 0, lastChestAt: 0, lastLotteryAt: 0 };
     if (isDevUser(uname)) {
-      try {
-        const d = JSON.parse(localStorage.getItem(getAuthorityKey(uname)) || 'null') || {};
-        return { totalPoints: DEV_AUTHORITY_POINTS, lastChestAt: Number(d.lastChestAt || 0), lastLotteryAt: Number(d.lastLotteryAt || 0) };
-      } catch (_) {
-        return { totalPoints: DEV_AUTHORITY_POINTS, lastChestAt: 0, lastLotteryAt: 0 };
-      }
+      try { const d = JSON.parse(localStorage.getItem(getAuthorityKey(uname)) || 'null') || {}; return { totalPoints: DEV_AUTHORITY_POINTS, lastChestAt: Number(d.lastChestAt || 0), lastLotteryAt: Number(d.lastLotteryAt || 0) }; }
+      catch (_) { return { totalPoints: DEV_AUTHORITY_POINTS, lastChestAt: 0, lastLotteryAt: 0 }; }
     }
     try { const d = JSON.parse(localStorage.getItem(getAuthorityKey(uname)) || 'null'); if (d) return { totalPoints: Number(d.totalPoints || 0), lastChestAt: Number(d.lastChestAt || 0), lastLotteryAt: Number(d.lastLotteryAt || 0) }; } catch (_) {}
     const fresh = { totalPoints: 0, lastChestAt: 0, lastLotteryAt: 0 };
@@ -839,47 +837,83 @@
     document.getElementById('hv-authority-modal').classList.add('open');
   }
 
-  /* 2D Realistic Lottery Wheel */
-  function drawHeroLotteryWheel(angleRad = hvWheelAngle) {
-    const c = document.getElementById('hv-lottery-canvas');
-    if (!c) return;
-    const ctx = c.getContext('2d'), cx = c.width / 2, cy = c.height / 2, r = cx - 12;
-    const step = (Math.PI * 2) / LOTTERY_SLICES.length;
-    ctx.clearRect(0, 0, c.width, c.height);
-
-    LOTTERY_SLICES.forEach((s, i) => {
-      const start = angleRad + i * step, end = start + step;
-      const grad = ctx.createRadialGradient(cx, cy, 24, cx, cy, r);
-      grad.addColorStop(0, s.accent); grad.addColorStop(0.32, s.color); grad.addColorStop(1, '#09090b');
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
-      ctx.fillStyle = grad; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(254, 240, 138, 0.72)'; ctx.stroke();
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + step / 2); ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.font = '800 20px Segoe UI, sans-serif'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 6; ctx.fillText(s.label, r - 22, 7); ctx.restore();
-    });
-    for (let i = 0; i < 12; i++) { const a = (Math.PI * 2 * i) / 12; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (r + 5), cy + Math.sin(a) * (r + 5), 4.5, 0, Math.PI * 2); ctx.fillStyle = i % 2 === 0 ? '#fef9c3' : '#fde047'; ctx.fill(); }
-    const gloss = ctx.createLinearGradient(0, 0, 0, c.height); gloss.addColorStop(0, 'rgba(255,255,255,0.22)'); gloss.addColorStop(0.45, 'rgba(255,255,255,0.02)'); gloss.addColorStop(1, 'rgba(0,0,0,0.28)');
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = gloss; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#facc15'; ctx.stroke();
+  /* Weighted Slice Pick + SPIN.png Exact Angle Rotation */
+  function pickWeightedLotterySliceIndex() {
+    const total = LOTTERY_SLICES.reduce((acc, s) => acc + s.weight, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < LOTTERY_SLICES.length; i++) {
+      r -= LOTTERY_SLICES[i].weight;
+      if (r <= 0) return i;
+    }
+    return 2;
+  }
+  function applySpinWheelTransform(deg) {
+    const img = document.getElementById('hv-lottery-wheel-img');
+    if (img) img.style.transform = `rotate(${deg}deg)`;
   }
   function spinHeroLotteryWheel() {
     if (hvWheelSpinning) return;
     const uname = getCurrentHvUsername(), box = document.getElementById('hv-wheel-result-box');
-    if (!isRegisteredUser || !uname || uname === 'guest') { if (box) box.innerHTML = `<span>Login Required</span><span class="status-note err">Account login karke spin karein.</span>`; return; }
-    if (!isDevUser(uname)) { const st = ensureAuthorityState(uname), rem = (st.lastLotteryAt || 0) + LOTTERY_COOLDOWN_MS - Date.now(); if (rem > 0) { if (box) box.innerHTML = `<span>Cooldown Active</span><span class="status-note err">Next free spin in ${formatDuration(rem)}</span>`; return; } st.lastLotteryAt = Date.now(); localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); }
+    if (!isRegisteredUser || !uname || uname === 'guest') {
+      if (box) box.innerHTML = `<span>Login Required</span><span class="status-note err">Account login karke spin karein.</span>`;
+      return;
+    }
+    if (!isDevUser(uname)) {
+      const st = ensureAuthorityState(uname), rem = (st.lastLotteryAt || 0) + LOTTERY_COOLDOWN_MS - Date.now();
+      if (rem > 0) {
+        if (box) box.innerHTML = `<span>Cooldown Active</span><span class="status-note err">Next free spin in ${formatDuration(rem)}</span>`;
+        return;
+      }
+      st.lastLotteryAt = Date.now();
+      localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st));
+    }
+
     hvWheelSpinning = true;
-    const pickIdx = Math.floor(Math.random() * LOTTERY_SLICES.length), step = (Math.PI * 2) / LOTTERY_SLICES.length, pointerAngle = -Math.PI / 2;
-    const targetSliceCenter = pickIdx * step + step / 2, desiredMod = ((pointerAngle - targetSliceCenter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), currentMod = ((hvWheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    const delta = ((desiredMod - currentMod) + Math.PI * 2) % (Math.PI * 2) + Math.PI * 2 * 6, startAngle = hvWheelAngle, startTime = performance.now(), duration = 4200;
-    const frame = (now) => { const t = Math.min(1, (now - startTime) / duration), eased = 1 - Math.pow(1 - t, 3.2); hvWheelAngle = startAngle + delta * eased; drawHeroLotteryWheel(hvWheelAngle); if (t < 1) return requestAnimationFrame(frame); hvWheelSpinning = false; applyLotteryReward(LOTTERY_SLICES[pickIdx], uname); };
+    const pickIdx = pickWeightedLotterySliceIndex();
+    const sliceDeg = 360 / LOTTERY_SLICES.length;
+    const targetMod = (((-(pickIdx * sliceDeg) + SPIN_OFFSET_DEG) % 360) + 360) % 360;
+    const currentMod = ((hvWheelDeg % 360) + 360) % 360;
+    const delta = (((targetMod - currentMod) % 360) + 360) % 360 + (360 * 6);
+    const startDeg = hvWheelDeg, startTime = performance.now(), duration = 4300;
+
+    const frame = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3.2);
+      hvWheelDeg = startDeg + delta * eased;
+      applySpinWheelTransform(hvWheelDeg);
+      if (t < 1) return requestAnimationFrame(frame);
+      hvWheelSpinning = false;
+      applyLotteryReward(LOTTERY_SLICES[pickIdx], uname);
+    };
     requestAnimationFrame(frame);
   }
   function applyLotteryReward(slice, uname) {
     const box = document.getElementById('hv-wheel-result-box');
     let label = slice.label, sub = 'Saved to your account';
-    if (slice.reward === 'gb' && !isDevUser(uname)) { const w = ensureGbWallet(uname); w.balance = Number((Number(w.balance || 0) + 0.10).toFixed(2)); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); }
-    else if (slice.reward === 'star') { const st = ensureAuthorityState(uname); st.totalPoints = Number(st.totalPoints || 0) + 25; localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); syncAuthorityBoxes(uname, 'SMALLGOLD'); }
-    else if (slice.reward === 'costume' && !isDevUser(uname)) { const w = ensureGbWallet(uname); const locked = COSTUMES.find(c => !w.owned.includes(`costume:${c.id}`)); if (locked) { w.owned.push(`costume:${locked.id}`); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); label = `Free Costume: ${locked.name}`; } else sub = 'All costumes already owned'; }
-    else if (slice.reward === 'key' || slice.reward === 'chest') { const invKey = `hv_inventory_${uname}`; const inv = JSON.parse(localStorage.getItem(invKey) || '{"silverKeys":0,"goldChests":0}'); if (slice.reward === 'key') inv.silverKeys = Number(inv.silverKeys || 0) + 1; if (slice.reward === 'chest') inv.goldChests = Number(inv.goldChests || 0) + 1; localStorage.setItem(invKey, JSON.stringify(inv)); }
-    else if (slice.reward === 'retry') sub = 'No reward this time — try again in 12h';
+    if (slice.reward === 'gb' && !isDevUser(uname)) {
+      const w = ensureGbWallet(uname);
+      w.balance = Number((Number(w.balance || 0) + 0.10).toFixed(2));
+      localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w));
+      updateGbBalanceUI();
+    } else if (slice.reward === 'star') {
+      const st = ensureAuthorityState(uname);
+      st.totalPoints = Number(st.totalPoints || 0) + 25;
+      localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st));
+      syncAuthorityBoxes(uname, 'SMALLGOLD');
+    } else if (slice.reward === 'costume' && !isDevUser(uname)) {
+      const w = ensureGbWallet(uname);
+      const locked = COSTUMES.find(c => !w.owned.includes(`costume:${c.id}`));
+      if (locked) { w.owned.push(`costume:${locked.id}`); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); label = `Free Costume: ${locked.name}`; }
+      else sub = 'All costumes already owned';
+    } else if (slice.reward === 'key' || slice.reward === 'chest') {
+      const invKey = `hv_inventory_${uname}`;
+      const inv = JSON.parse(localStorage.getItem(invKey) || '{"silverKeys":0,"goldChests":0}');
+      if (slice.reward === 'key') inv.silverKeys = Number(inv.silverKeys || 0) + 1;
+      if (slice.reward === 'chest') inv.goldChests = Number(inv.goldChests || 0) + 1;
+      localStorage.setItem(invKey, JSON.stringify(inv));
+    } else if (slice.reward === 'retry') {
+      sub = 'No reward this time — try again in 12h';
+    }
     if (box) box.innerHTML = `<span>Won: ${label}</span><span class="status-note ok">${sub}</span>`;
   }
 
@@ -946,8 +980,8 @@
       status.textContent = dev ? 'King & Queeny: Sabhi costumes free hain.' : 'Costume price: 10.00 GB coin. Ek bar kharidne par Owned rahega.';
     } else if (tab === 'chests') body.innerHTML = `<div class="shop-card-box"><div class="shop-card-title"><span>Mystery Chests</span><span>6h Free</span></div><div class="status-note">Chests layout baad me add hoga (6h free cooldown active).</div></div>`;
     else if (tab === 'lottery') {
-      body.innerHTML = `<div class="hv-wheel-wrap"><div class="hv-wheel-stage"><div class="hv-wheel-pointer"></div><canvas id="hv-lottery-canvas" width="496" height="496"></canvas></div><button id="hv-spin-btn" class="hv-btn" type="button" onclick="spinHeroLotteryWheel()">Spin Wheel (12h Free)</button><div id="hv-wheel-result-box" class="hv-wheel-result-box"><span>Ready to Spin</span><span class="status-note">1 Free Costume · 0.10 GB · Silver Key · Small Gold ★ · Gold Chest · Try Again</span></div></div>`;
-      setTimeout(() => drawHeroLotteryWheel(hvWheelAngle), 0);
+      body.innerHTML = `<div class="hv-wheel-wrap"><div class="hv-wheel-stage"><div class="hv-wheel-pointer"></div><img id="hv-lottery-wheel-img" src="SPIN.png" alt="SPIN.png" onerror="document.getElementById('hv-wheel-result-box').innerHTML='<span>SPIN.png not found</span><span class=\\'status-note err\\'>Repo root me SPIN.png upload karein.</span>'" /></div><button id="hv-spin-btn" class="hv-btn" type="button" onclick="spinHeroLotteryWheel()">Spin Wheel (12h Free)</button><div id="hv-wheel-result-box" class="hv-wheel-result-box"><span>Ready to Spin</span><span class="status-note">1 Free Costume · Prison Key · Small Gold Star · Gold Chest · 0.10 GB · Try Again</span></div></div>`;
+      setTimeout(() => applySpinWheelTransform(hvWheelDeg), 0);
     } else body.innerHTML = `<div class="shop-card-box"><div class="shop-card-title"><span>Create Chatroom</span><span>${isDevUser() ? 'Free' : '1.00 GB'}</span></div><div class="status-note">Apna customized chatroom banao (Owner 👑).</div><button class="hv-btn" type="button" onclick="openCreateChatroomModal()">Open Create Chatroom</button></div>`;
   }
   function selectOrBuyCostume(costumeId) { const cos = COSTUMES.find(c => c.id === costumeId), status = document.getElementById('hv-shop-status'), uname = getCurrentHvUsername(); if (!cos) return; if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Login karein.'; status.className = 'status-note err'; return; } const dev = isDevUser(uname); let owned = dev || isCostumeOwned(cos.id, uname); if (!owned) { const spend = spendGbCoins(cos.price, `costume:${cos.id}`); if (!spend.ok) { status.textContent = spend.msg; status.className = 'status-note err'; return; } owned = true; } activeCostumeAvatar = cos.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, cos.avatar); switchShopTab('costumes'); status.textContent = `${cos.name} equipped!`; status.className = 'status-note ok'; }
