@@ -88,6 +88,11 @@
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
 
+    /* Left-side Yellow Prison Key Button for Normal Users */
+    #prison-key-btn { position: fixed; left: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 86; padding: 8px 13px; border-radius: 999px; border: 2px solid #fef08a; background: linear-gradient(135deg, #facc15, #eab308); color: #09090b; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; font-weight: 900; display: none; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 0 18px rgba(250, 204, 21, 0.8); }
+    #prison-key-btn.show { display: inline-flex; }
+    #prison-key-btn.disabled-key { opacity: 0.55; filter: grayscale(0.4); }
+
     /* Snow Floating Gift Boxes Arena & Collapsible Yellow Controls */
     #snow-shoot-layer { display: none; position: fixed; inset: 54px 0 calc(62px + env(safe-area-inset-bottom)) 0; z-index: 26; pointer-events: none; overflow: hidden; }
     #snow-shoot-layer.active { display: block; }
@@ -409,6 +414,7 @@
         <button class="snow-btn hv-btn gold" type="button" onclick="respawnSnowGiftBoxesIfAllowed()">Respawn Boxes</button>
       </div>
 
+      <button id="prison-key-btn" type="button" onclick="usePrisonKeyToEscape()">🗝️ 0</button>
       <div id="prison-timer-box">PRISON LOCK: 60 min 00s</div>
 
       <div id="prison-extend-dropdown" onclick="event.stopPropagation()">
@@ -821,6 +827,23 @@
   function saveInventory(inv, uname = getCurrentHvUsername()) { localStorage.setItem(getInventoryKey(uname), JSON.stringify(inv)); }
   function hasActiveCostumeTrial(costumeId, uname = getCurrentHvUsername()) { const inv = ensureInventory(uname); if (!inv.trialCostumeId || inv.trialExpiresAt <= Date.now()) return false; return !costumeId || inv.trialCostumeId === costumeId; }
 
+  /* Daily Key Usage Gate */
+  function getTodayKeyStamp() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function hasUsedPrisonKeyToday(uname = getCurrentHvUsername()) { return localStorage.getItem(`hv_key_use_day_${uname || 'guest'}`) === getTodayKeyStamp(); }
+  function markPrisonKeyUsedToday(uname = getCurrentHvUsername()) { localStorage.setItem(`hv_key_use_day_${uname || 'guest'}`, getTodayKeyStamp()); }
+  function syncPrisonKeyButtonUI() {
+    const btn = document.getElementById('prison-key-btn');
+    if (!btn) return;
+    const uname = getCurrentHvUsername();
+    const show = Boolean(isRegisteredUser && uname && uname !== 'guest' && !isDevUser(uname) && isPrisonRoom(activeRoomId));
+    btn.classList.toggle('show', show);
+    if (!show) return;
+    const inv = ensureInventory(uname);
+    const usedToday = hasUsedPrisonKeyToday(uname);
+    btn.textContent = `🗝️ ${inv.silverKeys}`;
+    btn.classList.toggle('disabled-key', Boolean(prisonSentByDev || usedToday || inv.silverKeys <= 0));
+  }
+
   /* Menu -> Game -> Snow Shoot 5-Box Batch Logic */
   function toggleGameDrawer() { document.getElementById('drawer-game-panel').classList.toggle('open'); }
   function toggleSnowShootRoomsPanel() {
@@ -841,19 +864,13 @@
     if (!isDevUser(uname)) { const spend = spendGbCoins(costGb, ''); if (!spend.ok) { showSnowBanner(spend.msg); return; } }
     snowHitsLeft += hits;
     const layer = document.getElementById('snow-shoot-layer');
-    if (layer && layer.querySelectorAll('.snow-gift-box').length === 0) {
-      snowBatchOpened = 0;
-      spawnFiveGiftBoxes();
-    }
-    syncSnowHud();
-    showSnowBanner(`Added ${hits} Hit(s)`);
+    if (layer && layer.querySelectorAll('.snow-gift-box').length === 0) { snowBatchOpened = 0; spawnFiveGiftBoxes(); }
+    syncSnowHud(); showSnowBanner(`Added ${hits} Hit(s)`);
   }
   function respawnSnowGiftBoxesIfAllowed() {
     const uname = getCurrentHvUsername();
     if (!isDevUser(uname) && snowHitsLeft <= 0) { showSnowBanner('Pehle Hits kharidein.'); return; }
-    snowBatchOpened = 0;
-    spawnFiveGiftBoxes();
-    showSnowBanner('5 Gift Boxes ready');
+    snowBatchOpened = 0; spawnFiveGiftBoxes(); showSnowBanner('5 Gift Boxes ready');
   }
   function pickFloatingGiftReward() {
     const r = Math.random();
@@ -870,11 +887,7 @@
     SNOW_GIFT_IMAGES.forEach((giftImg, idx) => {
       const [leftPct, topPct] = coords[idx];
       const box = document.createElement('button');
-      box.type = 'button';
-      box.className = 'snow-gift-box';
-      box.style.left = `${leftPct}%`;
-      box.style.top = `${topPct}%`;
-      box.style.animationDelay = `${(idx * 0.25).toFixed(2)}s`;
+      box.type = 'button'; box.className = 'snow-gift-box'; box.style.left = `${leftPct}%`; box.style.top = `${topPct}%`; box.style.animationDelay = `${(idx * 0.25).toFixed(2)}s`;
       box.innerHTML = `<img src="${giftImg}" alt="${giftImg}" onerror="this.style.display='none'" />`;
       box.onclick = () => openFloatingGiftBox(box, leftPct, topPct);
       layer.appendChild(box);
@@ -884,34 +897,15 @@
   function openFloatingGiftBox(boxEl, leftPct, topPct) {
     const uname = getCurrentHvUsername();
     if (!isRegisteredUser || !uname || uname === 'guest') { showSnowBanner('Login karein.'); return; }
-    if (!isDevUser(uname)) {
-      if (snowHitsLeft <= 0) { showSnowBanner('Hits khatam! Yellow button se Hits kharidein.'); return; }
-      snowHitsLeft -= 1;
-    }
-    boxEl.remove();
-    snowBatchOpened += 1;
-    const reward = pickFloatingGiftReward();
-    const layer = document.getElementById('snow-shoot-layer');
-    const pop = document.createElement('div');
-    pop.className = 'snow-gift-reveal';
-    pop.style.left = `calc(${leftPct}% + 36px)`;
-    pop.style.top = `calc(${topPct}% + 36px)`;
+    if (!isDevUser(uname)) { if (snowHitsLeft <= 0) { showSnowBanner('Hits khatam! Yellow button se Hits kharidein.'); return; } snowHitsLeft -= 1; }
+    boxEl.remove(); snowBatchOpened += 1;
+    const reward = pickFloatingGiftReward(), layer = document.getElementById('snow-shoot-layer'), pop = document.createElement('div');
+    pop.className = 'snow-gift-reveal'; pop.style.left = `calc(${leftPct}% + 36px)`; pop.style.top = `calc(${topPct}% + 36px)`;
     pop.innerHTML = (reward.img ? `<img src="${reward.img}" alt="${reward.label}" onerror="this.style.display='none'" />` : '') + `<span class="snow-gift-reveal-lbl">${reward.label}</span>`;
-    layer.appendChild(pop);
-    setTimeout(() => pop.remove(), 1300);
-
-    if (reward.pts > 0) {
-      const st = ensureAuthorityState(uname);
-      st.totalPoints = Number(st.totalPoints || 0) + reward.pts;
-      localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st));
-      syncAuthorityBoxes(uname, reward.type);
-    }
+    layer.appendChild(pop); setTimeout(() => pop.remove(), 1300);
+    if (reward.pts > 0) { const st = ensureAuthorityState(uname); st.totalPoints = Number(st.totalPoints || 0) + reward.pts; localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); syncAuthorityBoxes(uname, reward.type); }
     showSnowBanner(reward.pts > 0 ? `Won ${reward.label}` : 'Empty box');
-
-    if (snowBatchOpened >= 5 && (isDevUser(uname) || snowHitsLeft > 0)) {
-      snowBatchOpened = 0;
-      setTimeout(() => spawnFiveGiftBoxes(), 650);
-    }
+    if (snowBatchOpened >= 5 && (isDevUser(uname) || snowHitsLeft > 0)) { snowBatchOpened = 0; setTimeout(() => spawnFiveGiftBoxes(), 650); }
     syncSnowHud();
   }
   function syncSnowHud() {
@@ -946,8 +940,21 @@
   function updateLotteryCooldownTick() { const chip = document.getElementById('hv-free-timer-chip'), freeBtn = document.getElementById('hv-free-spin-btn'); if (!chip || !freeBtn) return; const uname = getCurrentHvUsername(); if (isDevUser(uname)) { chip.textContent = 'FREE (DEV)'; freeBtn.disabled = hvWheelSpinning; return; } const st = ensureAuthorityState(uname), rem = (st.lastLotteryAt || 0) + LOTTERY_COOLDOWN_MS - Date.now(); if (rem > 0) { chip.textContent = formatDuration(rem); freeBtn.disabled = true; } else { chip.textContent = 'FREE READY'; freeBtn.disabled = hvWheelSpinning; } }
   function startLotteryTicker() { if (lotteryTickerId) clearInterval(lotteryTickerId); updateLotteryCooldownTick(); lotteryTickerId = setInterval(() => { if (activeShopTab !== 'lottery' || !document.getElementById('hv-shop-modal')?.classList.contains('open')) return; updateLotteryCooldownTick(); }, 1000); }
   function spinHeroLotteryWheel(mode = 'free') { if (hvWheelSpinning) return; const uname = getCurrentHvUsername(), box = document.getElementById('hv-wheel-result-box'); if (!isRegisteredUser || !uname || uname === 'guest') { if (box) box.innerHTML = `<span>Login Required</span><span class="status-note err">Account login karke spin karein.</span>`; return; } if (mode === 'free') { if (!isDevUser(uname)) { const st = ensureAuthorityState(uname), rem = (st.lastLotteryAt || 0) + LOTTERY_COOLDOWN_MS - Date.now(); if (rem > 0) { if (box) box.innerHTML = `<span>Cooldown Active</span><span class="status-note err">Next free spin in ${formatDuration(rem)}</span>`; return; } st.lastLotteryAt = Date.now(); localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); } } else { const spend = spendGbCoins(PAID_SPIN_COST_GB, ''); if (!spend.ok) { if (box) box.innerHTML = `<span>Insufficient GB</span><span class="status-note err">0.25 GB coin chahiye.</span>`; return; } } hvWheelSpinning = true; const freeBtn = document.getElementById('hv-free-spin-btn'), paidBtn = document.getElementById('hv-paid-spin-btn'); if (freeBtn) freeBtn.disabled = true; if (paidBtn) paidBtn.disabled = true; const pickIdx = pickWeightedLotterySliceIndex(), sliceDeg = 360 / LOTTERY_SLICES.length, targetMod = (((-(pickIdx * sliceDeg) + SPIN_OFFSET_DEG) % 360) + 360) % 360, currentMod = ((hvWheelDeg % 360) + 360) % 360, delta = (((targetMod - currentMod) % 360) + 360) % 360 + (360 * 6), startDeg = hvWheelDeg, startTime = performance.now(), duration = 4300; const frame = (now) => { const t = Math.min(1, (now - startTime) / duration), eased = 1 - Math.pow(1 - t, 3.2); hvWheelDeg = startDeg + delta * eased; applySpinWheelTransform(hvWheelDeg); if (t < 1) return requestAnimationFrame(frame); hvWheelSpinning = false; if (paidBtn) paidBtn.disabled = false; updateLotteryCooldownTick(); applyLotteryReward(LOTTERY_SLICES[pickIdx], uname, mode); }; requestAnimationFrame(frame); }
-  function applyLotteryReward(slice, uname, mode) { const box = document.getElementById('hv-wheel-result-box'), inv = ensureInventory(uname); let label = slice.label, sub = `${mode === 'paid' ? '0.25 GB Spin' : '12h Free Spin'} reward saved`; if (slice.reward === 'gb' && !isDevUser(uname)) { const w = ensureGbWallet(uname); w.balance = Number((Number(w.balance || 0) + 0.10).toFixed(2)); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); sub = '+0.10 GB added to wallet'; } else if (slice.reward === 'star') { const st = ensureAuthorityState(uname); st.totalPoints = Number(st.totalPoints || 0) + 25; localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); syncAuthorityBoxes(uname, 'SMALLGOLD'); sub = 'SMALLGOLD.png added to Authority'; } else if (slice.reward === 'costume') { const pick = COSTUMES[Math.floor(Math.random() * COSTUMES.length)]; inv.trialCostumeId = pick.id; inv.trialExpiresAt = Date.now() + TRIAL_COSTUME_MS; saveInventory(inv, uname); activeCostumeAvatar = pick.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, pick.avatar); label = `1 Free Costume: ${pick.name} (1d)`; sub = 'Free for 24h, then expires'; } else if (slice.reward === 'key') { inv.silverKeys += 1; saveInventory(inv, uname); sub = `Gift Prison Keys: ${inv.silverKeys}`; } else if (slice.reward === 'chest') { inv.goldChests += 1; saveInventory(inv, uname); sub = `Gold Chests: ${inv.goldChests}`; } else sub = 'No reward this time'; if (box) box.innerHTML = `<span>Won: ${label}</span><span class="status-note ok">${sub}</span>`; }
-  async function usePrisonKeyToEscape() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest' || !isPrisonRoom(activeRoomId)) return; if (prisonSentByDev || isDevUser(uname)) { showSingleBotQA({ q: 'Key Blocked', a: 'Developer prison sentences cannot be skipped with a Prison Key.' }); return; } const inv = ensureInventory(uname); if (inv.silverKeys <= 0) { showSingleBotQA({ q: 'No Key', a: 'Prison Key: 0 in your gifts.' }); return; } inv.silverKeys -= 1; saveInventory(inv, uname); prisonUntilMs = 0; prisonSentByDev = false; saveUserPrisonLock(uname, 0); await switchRobBotRoom(computeAssignedRoomId(uname), true); }
+  function applyLotteryReward(slice, uname, mode) { const box = document.getElementById('hv-wheel-result-box'), inv = ensureInventory(uname); let label = slice.label, sub = `${mode === 'paid' ? '0.25 GB Spin' : '12h Free Spin'} reward saved`; if (slice.reward === 'gb' && !isDevUser(uname)) { const w = ensureGbWallet(uname); w.balance = Number((Number(w.balance || 0) + 0.10).toFixed(2)); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); sub = '+0.10 GB added to wallet'; } else if (slice.reward === 'star') { const st = ensureAuthorityState(uname); st.totalPoints = Number(st.totalPoints || 0) + 25; localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); syncAuthorityBoxes(uname, 'SMALLGOLD'); sub = 'SMALLGOLD.png added to Authority'; } else if (slice.reward === 'costume') { const pick = COSTUMES[Math.floor(Math.random() * COSTUMES.length)]; inv.trialCostumeId = pick.id; inv.trialExpiresAt = Date.now() + TRIAL_COSTUME_MS; saveInventory(inv, uname); activeCostumeAvatar = pick.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, pick.avatar); label = `1 Free Costume: ${pick.name} (1d)`; sub = 'Free for 24h, then expires'; } else if (slice.reward === 'key') { inv.silverKeys += 1; saveInventory(inv, uname); sub = `Gift Prison Keys: ${inv.silverKeys}`; } else if (slice.reward === 'chest') { inv.goldChests += 1; saveInventory(inv, uname); sub = `Gold Chests: ${inv.goldChests}`; } else sub = 'No reward this time'; if (box) box.innerHTML = `<span>Won: ${label}</span><span class="status-note ok">${sub}</span>`; syncPrisonKeyButtonUI(); }
+
+  /* Normal User Prison Key Escape (Once/Day, Blocked if Sent by King/Queeny) */
+  async function usePrisonKeyToEscape() {
+    const uname = getCurrentHvUsername();
+    if (!isRegisteredUser || !uname || uname === 'guest' || isDevUser(uname) || !isPrisonRoom(activeRoomId)) return;
+    if (prisonSentByDev) { showSingleBotQA({ q: 'Key Blocked', a: 'Developer prison sentences cannot be skipped with a Prison Key.' }); return; }
+    if (hasUsedPrisonKeyToday(uname)) { showSingleBotQA({ q: 'Daily Limit', a: 'Prison Key can only be used once per day.' }); return; }
+    const inv = ensureInventory(uname);
+    if (inv.silverKeys <= 0) { showSingleBotQA({ q: 'No Key', a: 'Prison Key: 0 in your gifts.' }); return; }
+    inv.silverKeys -= 1; saveInventory(inv, uname); markPrisonKeyUsedToday(uname);
+    prisonUntilMs = 0; prisonSentByDev = false; saveUserPrisonLock(uname, 0);
+    syncPrisonKeyButtonUI();
+    await switchRobBotRoom(ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)].id, true);
+  }
 
   function getActiveHeroDisplay() { const base = characters[currentCharIndex] || characters[0]; if (activeCostumeAvatar) { const cos = COSTUMES.find(c => c.avatar === activeCostumeAvatar); if (cos && (isDevUser() || isCostumeOwned(cos.id) || hasActiveCostumeTrial(cos.id))) return { name: cos.name, avatar: cos.avatar }; } return { name: base.name, avatar: base.avatar }; }
   function isCostumeOwned(costumeId, uname = getCurrentHvUsername()) { if (!uname || uname === 'guest') return false; if (isDevUser(uname)) return true; const w = ensureGbWallet(uname); return Array.isArray(w.owned) && w.owned.includes(`costume:${costumeId}`); }
@@ -989,24 +996,16 @@
 
   /* Hardened Prison Bomb Send + Dev-Only Release */
   function handleBombButtonClick(e) {
-    if (e) e.stopPropagation();
-    const me = getCurrentHvUsername();
-    if (!isRegisteredUser || !me || me === 'guest') return;
-
+    if (e) e.stopPropagation(); const me = getCurrentHvUsername(); if (!isRegisteredUser || !me || me === 'guest') return;
     if (isPrisonRoom(activeRoomId)) {
       if (!isDevUser(me)) return;
       const dd = document.getElementById('prison-extend-dropdown');
       if (dd) {
-        dd.innerHTML =
-          `<button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(1)">1 hour</button>` +
-          `<button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(3)">3 hours</button>` +
-          `<button type="button" class="hand-opt-btn stop" onclick="extendPrisonHours(5)">5 hours</button>` +
-          `<button type="button" class="hand-opt-btn animate" onclick="releaseInmateFromPrison()">Release</button>`;
+        dd.innerHTML = `<button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(1)">1 hour</button><button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(3)">3 hours</button><button type="button" class="hand-opt-btn stop" onclick="extendPrisonHours(5)">5 hours</button><button type="button" class="hand-opt-btn animate" onclick="releaseInmateFromPrison()">Release</button>`;
         dd.classList.toggle('open');
       }
       return;
     }
-
     if (isCustomRoomId(activeRoomId)) {
       const cr = getActiveCustomRoom(), target = getNearestOtherUser(); if (!target || !target.name) return;
       const tName = normalizeUsernameKey(target.name);
@@ -1016,121 +1015,43 @@
       if (!isDevUser(me) && !isSup && isTargetSup) { showSingleBotQA({ q: 'Protected', a: 'Normal users cannot bomb Star Supervisors.' }); return; }
       sendTargetToPrisonWithHours(tName, 1, isDevUser(me)); return;
     }
-
     if (!isDevUser(me)) return;
     const target = getNearestOtherUser(); if (!target || !target.name) return;
     const tName = normalizeUsernameKey(target.name);
     if (isDevUser(tName)) { showSingleBotQA({ q: 'Protected', a: 'King & Queeny cannot send each other to Prison.' }); return; }
     sendTargetToPrisonWithHours(tName, 1, true);
   }
-
   async function sendTargetToPrisonWithHours(targetUsername, hours, byDev = false) {
-    const cleanTarget = normalizeUsernameKey(targetUsername);
-    if (!cleanTarget) return;
-    const prisonRoom = PRISON_ROOMS[Math.floor(Math.random() * PRISON_ROOMS.length)];
-    const untilIso = new Date(Date.now() + hours * 3600000).toISOString();
+    const cleanTarget = normalizeUsernameKey(targetUsername); if (!cleanTarget) return;
+    const prisonRoom = PRISON_ROOMS[Math.floor(Math.random() * PRISON_ROOMS.length)], untilIso = new Date(Date.now() + hours * 3600000).toISOString();
     const payload = { room_id: prisonRoom.id, prison_until: untilIso, pos_x: 0, updated_at: new Date().toISOString() };
-
     let updated = false;
-    try {
-      const patchRes = await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(cleanTarget)}`, {
-        method: 'PATCH',
-        headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
-        body: JSON.stringify(payload)
-      });
-      if (patchRes.ok) { const rows = await patchRes.json(); updated = Array.isArray(rows) && rows.length > 0; }
-    } catch (_) {}
-
-    if (!updated) {
-      try {
-        await fetch(`${PRESENCE_URL}?on_conflict=username`, {
-          method: 'POST',
-          headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
-          body: JSON.stringify(Object.assign({ username: cleanTarget, avatar: 'SH1.png' }, payload))
-        });
-      } catch (_) {}
-    }
-
-    if (cleanTarget === getCurrentHvUsername()) {
-      prisonSentByDev = byDev;
-      prisonUntilMs = Date.parse(untilIso);
-      saveUserPrisonLock(cleanTarget, prisonUntilMs);
-    }
-
-    roomOtherUsers = roomOtherUsers.filter(u => normalizeUsernameKey(u.name) !== cleanTarget);
-    renderLineup();
-
+    try { const patchRes = await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(cleanTarget)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }), body: JSON.stringify(payload) }); if (patchRes.ok) { const rows = await patchRes.json(); updated = Array.isArray(rows) && rows.length > 0; } } catch (_) {}
+    if (!updated) { try { await fetch(`${PRESENCE_URL}?on_conflict=username`, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify(Object.assign({ username: cleanTarget, avatar: 'SH1.png' }, payload)) }); } catch (_) {} }
+    if (cleanTarget === getCurrentHvUsername()) { prisonSentByDev = byDev; prisonUntilMs = Date.parse(untilIso); saveUserPrisonLock(cleanTarget, prisonUntilMs); }
+    roomOtherUsers = roomOtherUsers.filter(u => normalizeUsernameKey(u.name) !== cleanTarget); renderLineup();
     showSingleBotQA({ q: 'PRISON SENTENCE', a: `${cleanTarget} -> ${prisonRoom.name} (${hours}h)` });
-
-    try {
-      await fetch(MSG_URL, {
-        method: 'POST',
-        headers: hvHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({
-          room_id: activeRoomId,
-          username: getCurrentHvUsername() || 'king',
-          avatar: getActiveHeroDisplay().avatar,
-          message: `[PRISON_CMD:${cleanTarget}:${prisonRoom.id}:${untilIso}:${byDev ? 1 : 0}]`
-        })
-      });
-    } catch (_) {}
-
+    try { await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: getCurrentHvUsername() || 'king', avatar: getActiveHeroDisplay().avatar, message: `[PRISON_CMD:${cleanTarget}:${prisonRoom.id}:${untilIso}:${byDev ? 1 : 0}]` }) }); } catch (_) {}
     await syncRoomPresenceFromServer();
   }
-
   async function releaseInmateFromPrison() {
     document.getElementById('prison-extend-dropdown').classList.remove('open');
     if (!isDevUser() || !isPrisonRoom(activeRoomId)) return;
-    const target = getNearestOtherUser();
-    if (!target || !target.name) { showSingleBotQA({ q: 'No Inmate Nearby', a: 'Swipe near an inmate in Prison first.' }); return; }
-    const cleanTarget = normalizeUsernameKey(target.name);
-    const randomRob = ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)];
+    const target = getNearestOtherUser(); if (!target || !target.name) { showSingleBotQA({ q: 'No Inmate Nearby', a: 'Swipe near an inmate in Prison first.' }); return; }
+    const cleanTarget = normalizeUsernameKey(target.name), randomRob = ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)];
     const payload = { room_id: randomRob.id, prison_until: null, pos_x: 0, updated_at: new Date().toISOString() };
-
     let updated = false;
-    try {
-      const patchRes = await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(cleanTarget)}`, {
-        method: 'PATCH',
-        headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
-        body: JSON.stringify(payload)
-      });
-      if (patchRes.ok) { const rows = await patchRes.json(); updated = Array.isArray(rows) && rows.length > 0; }
-    } catch (_) {}
-
-    if (!updated) {
-      try {
-        await fetch(`${PRESENCE_URL}?on_conflict=username`, {
-          method: 'POST',
-          headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
-          body: JSON.stringify(Object.assign({ username: cleanTarget, avatar: 'SH1.png' }, payload))
-        });
-      } catch (_) {}
-    }
-
-    roomOtherUsers = roomOtherUsers.filter(u => normalizeUsernameKey(u.name) !== cleanTarget);
-    renderLineup();
-
-    try {
-      await fetch(MSG_URL, {
-        method: 'POST',
-        headers: hvHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({
-          room_id: activeRoomId,
-          username: getCurrentHvUsername() || 'king',
-          avatar: getActiveHeroDisplay().avatar,
-          message: `[RELEASE_CMD:${cleanTarget}:${randomRob.id}]`
-        })
-      });
-    } catch (_) {}
-
+    try { const patchRes = await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(cleanTarget)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }), body: JSON.stringify(payload) }); if (patchRes.ok) { const rows = await patchRes.json(); updated = Array.isArray(rows) && rows.length > 0; } } catch (_) {}
+    if (!updated) { try { await fetch(`${PRESENCE_URL}?on_conflict=username`, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify(Object.assign({ username: cleanTarget, avatar: 'SH1.png' }, payload)) }); } catch (_) {} }
+    roomOtherUsers = roomOtherUsers.filter(u => normalizeUsernameKey(u.name) !== cleanTarget); renderLineup();
+    try { await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: getCurrentHvUsername() || 'king', avatar: getActiveHeroDisplay().avatar, message: `[RELEASE_CMD:${cleanTarget}:${randomRob.id}]` }) }); } catch (_) {}
     showSingleBotQA({ q: 'RELEASED', a: `${cleanTarget} -> ${randomRob.name}` });
     await syncRoomPresenceFromServer();
   }
-
   async function extendPrisonHours(hours) { document.getElementById('prison-extend-dropdown').classList.remove('open'); if (!isDevUser() || !isPrisonRoom(activeRoomId)) return; const target = getNearestOtherUser(); if (!target || !target.name) { showSingleBotQA({ q: 'No Inmate Nearby', a: 'Swipe near an inmate in Prison first.' }); return; } const tName = normalizeUsernameKey(target.name); if (isDevUser(tName)) return; const untilIso = new Date(Date.now() + hours * 3600000).toISOString(); await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(tName)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, prison_until: untilIso, updated_at: new Date().toISOString() }) }); showSingleBotQA({ q: 'SENTENCE EXTENDED', a: `${tName} locked for ${hours} hour(s).` }); }
 
   function updateActionButtonsVisibility() { const bombBtn = document.getElementById('bomb-kick-btn'), starBtn = document.getElementById('star-sup-btn'), supKickBtn = document.getElementById('sup-kick-btn'); const custom = isCustomRoomId(activeRoomId), prison = isPrisonRoom(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername(), dev = isDevUser(me); if (bombBtn) { bombBtn.classList.toggle('bottom-left', custom); const showBomb = isRegisteredUser && (custom || dev); bombBtn.classList.toggle('show', showBomb); bombBtn.classList.toggle('armed', Boolean(showBomb && (prison || getNearestOtherUser()))); } if (starBtn) starBtn.classList.toggle('show', Boolean(custom && cr && normalizeUsernameKey(cr.owner_username) === me)); if (supKickBtn) supKickBtn.classList.toggle('show', Boolean(custom && cr && isSupervisorOfRoom(cr, me))); }
-  function updateRoomTopBarUI() { const prisonBtn = document.getElementById('prison-room-toggle-btn'), robBtn = document.getElementById('rob-room-toggle-btn'), ownerBtn = document.getElementById('custom-owner-room-btn'); if (!isRegisteredUser) { prisonBtn.style.display = 'none'; ownerBtn.style.display = 'none'; robBtn.textContent = 'Rob Bot'; updateActionButtonsVisibility(); return; } prisonBtn.style.display = 'inline-block'; const currentPrison = PRISON_ROOMS.find(r => r.id === activeRoomId); prisonBtn.textContent = isDevUser() ? (currentPrison ? `${currentPrison.name} ▾` : 'Prison ▾') : ((currentPrison && isInActivePrisonLock()) ? `${currentPrison.name} 🔒` : 'Prison 🔒'); const cr = getActiveCustomRoom(); if (cr && isOwnerOfCurrentRoom()) { ownerBtn.style.display = 'inline-block'; ownerBtn.textContent = `👑 ${cr.name} ▾`; } else ownerBtn.style.display = 'none'; const currentRoom = findRoomMeta(activeRoomId); robBtn.textContent = `${currentRoom.name} ▾`; updateActionButtonsVisibility(); syncSnowHud(); }
+  function updateRoomTopBarUI() { const prisonBtn = document.getElementById('prison-room-toggle-btn'), robBtn = document.getElementById('rob-room-toggle-btn'), ownerBtn = document.getElementById('custom-owner-room-btn'); if (!isRegisteredUser) { prisonBtn.style.display = 'none'; ownerBtn.style.display = 'none'; robBtn.textContent = 'Rob Bot'; updateActionButtonsVisibility(); syncPrisonKeyButtonUI(); return; } prisonBtn.style.display = 'inline-block'; const currentPrison = PRISON_ROOMS.find(r => r.id === activeRoomId); prisonBtn.textContent = isDevUser() ? (currentPrison ? `${currentPrison.name} ▾` : 'Prison ▾') : ((currentPrison && isInActivePrisonLock()) ? `${currentPrison.name} 🔒` : 'Prison 🔒'); const cr = getActiveCustomRoom(); if (cr && isOwnerOfCurrentRoom()) { ownerBtn.style.display = 'inline-block'; ownerBtn.textContent = `👑 ${cr.name} ▾`; } else ownerBtn.style.display = 'none'; const currentRoom = findRoomMeta(activeRoomId); robBtn.textContent = `${currentRoom.name} ▾`; updateActionButtonsVisibility(); syncSnowHud(); syncPrisonKeyButtonUI(); }
 
   function openShopModal(tab = 'costumes') { closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI(); document.getElementById('hv-shop-modal').classList.add('open'); switchShopTab(tab === 'auras' ? 'costumes' : tab); }
   function switchShopTab(tab) {
@@ -1163,7 +1084,7 @@
   function saveUserPrisonLock(uname, untilMs) { if (!uname || uname === 'guest') return; if (!isDevUser(uname) && untilMs > Date.now()) localStorage.setItem(getUserPrisonLockKey(uname), JSON.stringify({ until: untilMs, byDev: prisonSentByDev })); else localStorage.removeItem(getUserPrisonLockKey(uname)); }
   function isInActivePrisonLock() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest' || isDevUser(uname)) return false; return isPrisonRoom(activeRoomId) && prisonUntilMs > Date.now(); }
 
-  function togglePrisonRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closeRobRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('prison-rooms-dropdown'); if (isDevUser()) dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Dev)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}', true)"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Enter'}</span></button>`).join(''); else { const lockedByTimer = isInActivePrisonLock(), inv = ensureInventory(); const keyBtn = (lockedByTimer && !prisonSentByDev && inv.silverKeys > 0) ? `<button type="button" class="rob-room-item" style="border-color:#4ade80;color:#bbf7d0;" onclick="usePrisonKeyToEscape()"><span>Use Prison Key</span><span class="rob-room-meta">${inv.silverKeys} left</span></button>` : ''; dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Locked)</div>` + keyBtn + PRISON_ROOMS.map(r => `<button type="button" class="${(r.id === activeRoomId && lockedByTimer) ? 'rob-room-item active' : 'rob-room-item locked'}" onclick="handleLockedPrisonClick()"><span>${r.name}</span><span class="rob-room-meta">${(r.id === activeRoomId && lockedByTimer) ? 'Locked' : '🔒 Locked'}</span></button>`).join(''); } dd.classList.toggle('open'); }
+  function togglePrisonRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closeRobRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('prison-rooms-dropdown'); if (isDevUser()) dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Dev)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}', true)"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Enter'}</span></button>`).join(''); else { const lockedByTimer = isInActivePrisonLock(), inv = ensureInventory(); const keyBtn = (lockedByTimer && !prisonSentByDev && !hasUsedPrisonKeyToday() && inv.silverKeys > 0) ? `<button type="button" class="rob-room-item" style="border-color:#4ade80;color:#bbf7d0;" onclick="usePrisonKeyToEscape()"><span>Use Prison Key</span><span class="rob-room-meta">${inv.silverKeys} left</span></button>` : ''; dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Locked)</div>` + keyBtn + PRISON_ROOMS.map(r => `<button type="button" class="${(r.id === activeRoomId && lockedByTimer) ? 'rob-room-item active' : 'rob-room-item locked'}" onclick="handleLockedPrisonClick()"><span>${r.name}</span><span class="rob-room-meta">${(r.id === activeRoomId && lockedByTimer) ? 'Locked' : '🔒 Locked'}</span></button>`).join(''); } dd.classList.toggle('open'); }
   function handleLockedPrisonClick() { showSingleBotQA({ q: 'Prison Locked', a: 'Only King & Queeny can enter Prison freely. Others enter only via Bomb kick.' }); closePrisonRoomsDropdown(); }
   function toggleRobRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('rob-rooms-dropdown'); dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join(''); dd.classList.toggle('open'); }
   async function switchRobBotRoom(roomId, allowOverride = false) { const dev = isDevUser(); if (!dev && !allowOverride && isPrisonRoom(roomId)) { handleLockedPrisonClick(); return; } if (!dev && !allowOverride && isInActivePrisonLock()) { showSingleBotQA({ q: 'Prison Timer Active', a: 'You cannot leave Prison until the 60-minute timer finishes.' }); return; } if (isRoomWarping || roomId === activeRoomId) { closeRobRoomsDropdown(); closePrisonRoomsDropdown(); return; } isRoomWarping = true; closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); chatHistoryItems = []; renderChatOverlay(); const heroSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (heroSlot) { heroSlot.classList.remove('warping-in', 'jumping'); heroSlot.classList.add('warping-out'); spawnFxBurst(4); runHeroFxLoop(); await waitMs(520); } activeRoomId = roomId; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); heroOffsetX = 0; planetPanX = 0; applyPlanetTransform(false); persistSessionState(); const cr = isCustomRoomId(roomId) ? customRoomsCache.find(r => r.id === roomId) : null; activeCustomRoom = cr || null; activeWeather = cr ? (cr.weather || 'none') : 'none'; applyRoomBackgroundMode(roomId); const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') { await setUserRoomPresence(uname, roomId, hero.avatar); if (isDevUser(uname)) { announcedDevKey = `${roomId}:${uname}`; playDevArrivalAlert(uname); } } updateRoomTopBarUI(); renderLineup(); updatePrisonCountdownUI(); const arrivedSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (arrivedSlot) { arrivedSlot.classList.remove('warping-out'); arrivedSlot.classList.add('warping-in'); } await Promise.all([syncRoomPresenceFromServer(), syncRoomMessages()]); await waitMs(660); const finalSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (finalSlot) finalSlot.classList.remove('warping-in'); isRoomWarping = false; }
@@ -1187,7 +1108,7 @@
   function stopHeroPowerAnimations() { closeHandAnimDropdown(); fxActive = false; document.getElementById('hand-anim-btn').classList.remove('running'); if (fxInterval) clearInterval(fxInterval); if (fxSequenceTimer) clearInterval(fxSequenceTimer); fxParticles = []; if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; } }
 
   async function setUserRoomPresence(username, roomId, avatar) { if (!username || username === 'guest') return; const clean = normalizeUsernameKey(username); try { const payload = { username: clean, room_id: roomId, avatar: avatar || 'SH1.png', aura_id: activeAuraId || '', pos_x: Math.round(heroOffsetX || 0), prison_until: (!isDevUser(clean) && isPrisonRoom(roomId) && prisonUntilMs > Date.now()) ? new Date(prisonUntilMs).toISOString() : null, updated_at: new Date().toISOString() }; await fetch(`${PRESENCE_URL}?on_conflict=username`, { method: 'POST', keepalive: true, headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify(payload) }); } catch (_) {} }
-  async function syncRoomPresenceFromServer() { const uname = getCurrentHvUsername(); try { const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString(); const res = await fetch(`${PRESENCE_URL}?username=not.is.null&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,aura_id,pos_x,prison_until`, { headers: hvHeaders() }); if (!res.ok) return; const rows = await res.json(), meRow = rows.find(r => normalizeUsernameKey(r.username) === uname); if (isRegisteredUser && meRow && !isDevUser(uname)) { const until = meRow.prison_until ? Date.parse(meRow.prison_until) : 0; const serverLocked = isPrisonRoom(meRow.room_id) && Number.isFinite(until) && until > Date.now(); if (serverLocked) { prisonUntilMs = until; saveUserPrisonLock(uname, until); updatePrisonCountdownUI(); if (meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id, true); return; } } else { prisonUntilMs = 0; prisonSentByDev = false; saveUserPrisonLock(uname, 0); updatePrisonCountdownUI(); if (isPrisonRoom(activeRoomId) && !isRoomWarping) { await switchRobBotRoom(computeAssignedRoomId(uname), true); return; } if (meRow.room_id && meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id, true); return; } } } const inRoomRows = rows.filter(r => r.username && r.room_id === activeRoomId); checkAndAnnounceDevArrival(inRoomRows); roomOtherUsers = inRoomRows.filter(r => normalizeUsernameKey(r.username) !== uname).map(r => ({ name: normalizeUsernameKey(r.username), roomId: r.room_id, avatar: r.avatar, auraId: r.aura_id || '', posX: Number(r.pos_x || 0) })); renderLineup(); } catch (_) {} }
+  async function syncRoomPresenceFromServer() { const uname = getCurrentHvUsername(); try { const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString(); const res = await fetch(`${PRESENCE_URL}?username=not.is.null&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,aura_id,pos_x,prison_until`, { headers: hvHeaders() }); if (!res.ok) return; const rows = await res.json(), meRow = rows.find(r => normalizeUsernameKey(r.username) === uname); if (isRegisteredUser && meRow && !isDevUser(uname)) { const until = meRow.prison_until ? Date.parse(meRow.prison_until) : 0; const serverLocked = isPrisonRoom(meRow.room_id) && Number.isFinite(until) && until > Date.now(); if (serverLocked) { prisonUntilMs = until; saveUserPrisonLock(uname, until); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id, true); return; } } else { prisonUntilMs = 0; prisonSentByDev = false; saveUserPrisonLock(uname, 0); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (isPrisonRoom(activeRoomId) && !isRoomWarping) { await switchRobBotRoom(computeAssignedRoomId(uname), true); return; } if (meRow.room_id && meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id, true); return; } } } const inRoomRows = rows.filter(r => r.username && r.room_id === activeRoomId); checkAndAnnounceDevArrival(inRoomRows); roomOtherUsers = inRoomRows.filter(r => normalizeUsernameKey(r.username) !== uname).map(r => ({ name: normalizeUsernameKey(r.username), roomId: r.room_id, avatar: r.avatar, auraId: r.aura_id || '', posX: Number(r.pos_x || 0) })); renderLineup(); } catch (_) {} }
 
   async function sendChatMessage(e) { e.preventDefault(); const input = document.getElementById('chat-input'), q = input.value.trim(); if (!q) return; input.value = ''; const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') { await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q }) }); syncRoomMessages(); } else { chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar, isMe: true }); renderChatOverlay(); } }
   async function syncRoomMessages() {
@@ -1203,25 +1124,19 @@
         if (msg.startsWith('[PRISON_CMD:') && msg.endsWith(']')) {
           const parts = msg.slice(12, -1).split(':');
           const tUser = normalizeUsernameKey(parts[0] || ''), pRoom = parts[1] || '', untilIso = parts.slice(2, -1).join(':'), byDev = parts[parts.length - 1] === '1';
-          if (tUser === uname && !isDevUser(uname) && Date.parse(untilIso) > Date.now() && activeRoomId !== pRoom && !isRoomWarping) {
-            prisonSentByDev = byDev;
-            prisonUntilMs = Date.parse(untilIso);
-            saveUserPrisonLock(uname, prisonUntilMs);
-            updatePrisonCountdownUI();
-            await switchRobBotRoom(pRoom, true);
-            return;
+          if (tUser === uname && !isDevUser(uname) && Date.parse(untilIso) > Date.now() && !isRoomWarping) {
+            prisonSentByDev = byDev; prisonUntilMs = Date.parse(untilIso); saveUserPrisonLock(uname, prisonUntilMs);
+            updatePrisonCountdownUI(); syncPrisonKeyButtonUI();
+            if (activeRoomId !== pRoom) { await switchRobBotRoom(pRoom, true); return; }
           }
         }
         if (msg.startsWith('[RELEASE_CMD:') && msg.endsWith(']')) {
           const parts = msg.slice(13, -1).split(':');
           const tUser = normalizeUsernameKey(parts[0] || ''), destRoom = parts[1] || '';
           if (tUser === uname && !isDevUser(uname) && destRoom && activeRoomId !== destRoom && !isRoomWarping) {
-            prisonUntilMs = 0;
-            prisonSentByDev = false;
-            saveUserPrisonLock(uname, 0);
-            updatePrisonCountdownUI();
-            await switchRobBotRoom(destRoom, true);
-            return;
+            prisonUntilMs = 0; prisonSentByDev = false; saveUserPrisonLock(uname, 0);
+            updatePrisonCountdownUI(); syncPrisonKeyButtonUI();
+            await switchRobBotRoom(destRoom, true); return;
           }
         }
       }
@@ -1297,7 +1212,7 @@
   function removeActiveAura() { activeAuraId = ''; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); }
 
   (function initStarsAndWeather() { const sc = document.getElementById('sky-stars-canvas'), wc = document.getElementById('weather-canvas'); if (!sc || !wc) return; const sctx = sc.getContext('2d'), wctx = wc.getContext('2d'); const stars = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random() * 0.72, r: 0.9 + Math.random() * 2.0, p: Math.random() * Math.PI * 2, sp: 0.035 + Math.random() * 0.04 })); const drops = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.008 + Math.random() * 0.014, r: 1.5 + Math.random() * 2.5 })); let flashAlpha = 0; const draw = () => { const sw = sc.width = sc.parentElement.clientWidth || 500, sh = sc.height = sc.parentElement.clientHeight || 800; sctx.clearRect(0, 0, sw, sh); if (!isCustomRoomId(activeRoomId) && !isSnowRoom(activeRoomId) && !isPrisonRoom(activeRoomId)) stars.forEach(s => { s.p += s.sp; sctx.fillStyle = `rgba(255,255,255,${(0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.p))).toFixed(2)})`; sctx.beginPath(); sctx.arc(s.x * sw, s.y * sh, s.r, 0, Math.PI * 2); sctx.fill(); }); const ww = wc.width = wc.clientWidth || 380, wh = wc.height = wc.clientHeight || 700; wctx.clearRect(0, 0, ww, wh); if (activeWeather === 'snow') { wctx.fillStyle = 'rgba(255,255,255,0.88)'; drops.forEach(d => { d.y = (d.y + d.s * 0.35) % 1; d.x = (d.x + Math.sin(d.y * 8) * 0.001 + 1) % 1; wctx.beginPath(); wctx.arc(d.x * ww, d.y * wh, d.r, 0, Math.PI * 2); wctx.fill(); }); } else if (activeWeather === 'rain' || activeWeather === 'thunder') { wctx.strokeStyle = 'rgba(186,230,253,0.72)'; wctx.lineWidth = 1.6; drops.forEach(d => { d.y = (d.y + d.s * 2.2) % 1; wctx.beginPath(); wctx.moveTo(d.x * ww, d.y * wh); wctx.lineTo(d.x * ww - 4, d.y * wh + 18); wctx.stroke(); }); if (activeWeather === 'thunder') { if (Math.random() < 0.012) flashAlpha = 0.7; if (flashAlpha > 0.01) { wctx.fillStyle = `rgba(255,255,255,${flashAlpha.toFixed(2)})`; wctx.fillRect(0, 0, ww, wh); flashAlpha *= 0.85; } } } else if (activeWeather === 'fog') { const g = wctx.createLinearGradient(0, 0, 0, wh); g.addColorStop(0, 'rgba(203,213,225,0.28)'); g.addColorStop(0.5, 'rgba(226,232,240,0.45)'); g.addColorStop(1, 'rgba(148,163,184,0.22)'); wctx.fillStyle = g; wctx.fillRect(0, 0, ww, wh); } else if (activeWeather === 'rainbow') { ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7'].forEach((col, i) => { wctx.beginPath(); wctx.strokeStyle = col; wctx.globalAlpha = 0.42; wctx.lineWidth = 7; wctx.arc(ww * 0.5, wh * 0.48, ww * 0.44 - i * 8, Math.PI, 0); wctx.stroke(); }); wctx.globalAlpha = 1; } requestAnimationFrame(draw); }; requestAnimationFrame(draw); })();
-  (function initTouch() { const stage = document.getElementById('planet-stage'), world = document.getElementById('planet-world'); let mode = null, startX = 0, lastTap = 0; stage.addEventListener('pointerdown', e => { if (!e.target.closest('.user-tag-popup')) document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open')); if (e.target.closest('button, input, select, aside, #hand-anim-control, #rob-rooms-dropdown, #prison-rooms-dropdown, #owner-room-dropdown, #prison-extend-dropdown, #snow-hud-panel, #snow-controls-toggle-btn, .snow-gift-box, .chat-input-bar, .modal-backdrop, #chat-messages, .other-user-tag, .user-tag-popup')) return; closeHandAnimDropdown(); closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('sup-kick-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); const now = Date.now(); if (now - lastTap < 320) { const rect = world.getBoundingClientRect(); heroOffsetX = Math.max(-240, Math.min(240, e.clientX - (rect.left + rect.width * 0.56))); applyHeroOffset(); updateActionButtonsVisibility(); persistSessionState(); const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) { slot.classList.remove('jumping'); void slot.offsetWidth; slot.classList.add('jumping'); } const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); lastTap = 0; return; } lastTap = now; mode = 'world'; startX = e.clientX - planetPanX; }); stage.addEventListener('pointermove', e => { if (mode === 'world' && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) { planetPanX = Math.max(-240, Math.min(240, e.clientX - startX)); applyPlanetTransform(false); } }); stage.addEventListener('pointerup', () => { mode = null; }); })();
+  (function initTouch() { const stage = document.getElementById('planet-stage'), world = document.getElementById('planet-world'); let mode = null, startX = 0, lastTap = 0; stage.addEventListener('pointerdown', e => { if (!e.target.closest('.user-tag-popup')) document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open')); if (e.target.closest('button, input, select, aside, #hand-anim-control, #rob-rooms-dropdown, #prison-rooms-dropdown, #owner-room-dropdown, #prison-extend-dropdown, #prison-key-btn, #snow-hud-panel, #snow-controls-toggle-btn, .snow-gift-box, .chat-input-bar, .modal-backdrop, #chat-messages, .other-user-tag, .user-tag-popup')) return; closeHandAnimDropdown(); closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('sup-kick-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); const now = Date.now(); if (now - lastTap < 320) { const rect = world.getBoundingClientRect(); heroOffsetX = Math.max(-240, Math.min(240, e.clientX - (rect.left + rect.width * 0.56))); applyHeroOffset(); updateActionButtonsVisibility(); persistSessionState(); const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) { slot.classList.remove('jumping'); void slot.offsetWidth; slot.classList.add('jumping'); } const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); lastTap = 0; return; } lastTap = now; mode = 'world'; startX = e.clientX - planetPanX; }); stage.addEventListener('pointermove', e => { if (mode === 'world' && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) { planetPanX = Math.max(-240, Math.min(240, e.clientX - startX)); applyPlanetTransform(false); } }); stage.addEventListener('pointerup', () => { mode = null; }); })();
 
   window.addEventListener('resize', syncViewportLock);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportLock);
