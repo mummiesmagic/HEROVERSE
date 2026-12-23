@@ -106,14 +106,14 @@
     #hv-lottery-canvas { width: 240px; height: 240px; border-radius: 50%; box-shadow: 0 0 0 5px #b45309, 0 0 0 8px #fef08a, 0 12px 24px rgba(0,0,0,0.85); }
     .hv-wheel-result-box { width: 100%; padding: 9px 12px; border-radius: 12px; background: #020617; border: 1.5px solid #facc15; color: #fef08a; font-size: 12px; font-weight: 800; text-align: center; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 
-    /* Overlapping Authority Stars & Gems Box inside Profile (Big + Close Overlap, No 4x/3x badges) */
+    /* Overlapping Authority Stars & Gems Box inside Profile (White box, Big + Tight Overlap) */
     .auth-box-card { padding: 11px 12px; border-radius: 12px; background: rgba(2, 6, 23, 0.88); border: 1.5px solid #fde047; box-shadow: 0 0 16px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 8px; }
     .auth-box-head { display: flex; justify-content: space-between; align-items: center; font-family: 'Courier New', Consolas, monospace; font-size: 11.5px; font-weight: 900; color: #fde047; text-transform: uppercase; }
-    .auth-overlap-strip { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; overflow-x: auto; padding: 10px 12px; min-height: 92px; background: rgba(15, 23, 42, 0.82); border-radius: 10px; border: 1px solid rgba(148,163,184,0.32); }
-    .auth-overlap-token { position: relative; width: 62px; height: 66px; margin-left: -26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.88)); transition: transform 0.2s ease; }
+    .auth-overlap-strip { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; overflow-x: auto; padding: 10px 14px; min-height: 104px; background: #ffffff; border-radius: 10px; border: 1.5px solid #cbd5e1; }
+    .auth-overlap-token { position: relative; width: 76px; height: 78px; margin-left: -36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)); transition: transform 0.2s ease; }
     .auth-overlap-token:first-child { margin-left: 0; }
-    .auth-overlap-token.tier-gap { margin-left: -12px; }
-    .auth-overlap-token img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.65); display: block; }
+    .auth-overlap-token.tier-gap { margin-left: -24px; }
+    .auth-overlap-token img { width: 100%; height: 100%; object-fit: contain; transform: scale(2.15); display: block; }
     .auth-overlap-token.merged-pop { animation: hvAuthPop 0.55s ease; }
     @keyframes hvAuthPop { 0% { transform: scale(0.6); } 60% { transform: scale(1.22); } 100% { transform: scale(1); } }
     .auth-box-sub { font-family: 'Courier New', Consolas, monospace; font-size: 11px; color: #bae6fd; text-align: center; }
@@ -785,7 +785,7 @@
   }
   function renderOverlappingAuthorityHtml(totalPoints, popKey = '') {
     const breakdown = computeAuthorityBreakdown(totalPoints).filter(t => t.count > 0);
-    if (!breakdown.length) return `<span class="auth-box-sub">No stars or gems earned yet.</span>`;
+    if (!breakdown.length) return `<span class="auth-box-sub" style="color:#0f172a;">No stars or gems earned yet.</span>`;
     let html = '', firstTier = true;
     for (const tier of breakdown) {
       const cap = Math.min(tier.count, 8);
