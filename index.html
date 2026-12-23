@@ -89,18 +89,24 @@
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
 
-    /* Snow Shoot Arena & HUD */
+    /* Snow Shoot Arena & Collapsible Yellow Controls */
     #snow-shoot-layer { display: none; position: fixed; inset: 54px 0 calc(62px + env(safe-area-inset-bottom)) 0; z-index: 26; pointer-events: none; }
     #snow-shoot-layer.active { display: block; }
     #snow-arena-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     #snow-snowman-img { position: absolute; top: 14%; left: 50%; width: 74px; height: 84px; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 8px 14px rgba(0,0,0,0.75)); }
-    #snow-centrigun-img { position: absolute; bottom: 10px; left: 50%; width: 96px; height: 96px; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 8px 14px rgba(0,0,0,0.85)); }
+    #snow-centrigun-img { position: absolute; bottom: 10px; left: 50%; width: 96px; height: 96px; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 8px 14px rgba(0,0,0,0.85)); pointer-events: auto; cursor: pointer; }
     #snow-bullet-img { display: none; position: absolute; width: 22px; height: 34px; object-fit: contain; transform: translate(-50%, -50%); z-index: 29; }
     #snow-scope-overlay { display: none; position: fixed; left: 50%; top: 44%; width: 170px; height: 170px; border-radius: 50%; border: 3px solid #fde047; overflow: hidden; transform: translate(-50%, -50%); z-index: 33; box-shadow: 0 0 24px rgba(56,189,248,0.8); }
     #snow-scope-overlay.active { display: block; }
     #snow-scope-overlay img { width: 100%; height: 100%; object-fit: cover; }
 
-    #snow-hud-panel { position: fixed; left: 10px; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 45; width: 174px; padding: 7px; border-radius: 12px; background: rgba(15,23,42,0.92); border: 1.5px solid #38bdf8; display: flex; flex-direction: column; gap: 5px; pointer-events: auto; }
+    #snow-controls-toggle-btn { position: fixed; left: 10px; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 48; padding: 7px 12px; border-radius: 999px; border: 2px solid #fef08a; background: linear-gradient(135deg, #facc15, #eab308); color: #09090b; font-size: 11px; font-weight: 900; cursor: pointer; display: none; box-shadow: 0 4px 14px rgba(250,204,21,0.45); }
+    #snow-controls-toggle-btn.show { display: block; }
+    #snow-hud-panel { position: fixed; left: 10px; bottom: calc(112px + env(safe-area-inset-bottom)); z-index: 47; width: 184px; padding: 8px; border-radius: 12px; background: rgba(15,23,42,0.96); border: 1.5px solid #facc15; display: none; flex-direction: column; gap: 5px; pointer-events: auto; box-shadow: 0 10px 26px rgba(0,0,0,0.8); }
+    #snow-hud-panel.open { display: flex; }
+    #snow-float-shoot-btn { position: fixed; left: 50%; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 49; padding: 9px 24px; border-radius: 999px; border: 2px solid #bbf7d0; background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; font-size: 13px; font-weight: 900; cursor: pointer; display: none; box-shadow: 0 6px 20px rgba(34,197,94,0.55); }
+    #snow-float-shoot-btn.show { display: block; }
+
     .snow-hud-top { display: flex; justify-content: space-between; font-family: 'Courier New', Consolas, monospace; font-size: 10px; font-weight: 900; color: #fde047; }
     .snow-btn { width: 100%; padding: 6px 8px; border-radius: 8px; border: none; font-size: 10.5px; font-weight: 900; cursor: pointer; }
     .snow-move-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
@@ -399,7 +405,10 @@
       </div>
       <div id="snow-scope-overlay"><img src="SCOPE.png" alt="Scope" onerror="this.parentElement.classList.remove('active')" /></div>
 
-      <div id="snow-hud-panel" style="display:none;">
+      <button id="snow-controls-toggle-btn" type="button" onclick="toggleSnowControlsPanel(event)">🎯 Controls</button>
+      <button id="snow-float-shoot-btn" type="button" onclick="fireSnowBullet()">Shoot</button>
+
+      <div id="snow-hud-panel" onclick="event.stopPropagation()">
         <div class="snow-hud-top">
           <span id="snow-ammo-label">Ammo: 0</span>
           <span id="snow-hits-label">Hits: 0/5</span>
@@ -417,7 +426,6 @@
         </div>
         <button id="snow-use-scope-btn" class="snow-btn hv-btn blue" type="button" style="display:none;" onclick="toggleUseSnowScope()">Use Scope</button>
         <button id="snow-buy-scope-btn" class="snow-btn hv-btn blue" type="button" onclick="buySnowScope()">Buy Scope (0.50 GB)</button>
-        <button id="snow-shoot-btn" class="snow-btn hv-btn" type="button" onclick="fireSnowBullet()">Shoot</button>
         <div class="snow-move-grid">
           <button class="snow-move-btn" type="button" onclick="buySnowBullets(1)">1 Bullet 0.15</button>
           <button class="snow-move-btn" type="button" onclick="buySnowBullets(3)">3 Bullet 0.45</button>
@@ -812,6 +820,7 @@
   let prisonUntilMs = 0, prisonSentByDev = false, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'costumes';
   let hvWheelDeg = 0, hvWheelSpinning = false, lotteryTickerId = null;
   let snowPathUntilMs = 0, snowScopeActive = false, snowBulletFlying = false, snowAimX = 0, snowAimY = -180, snowManX = 0, snowManDir = 1, snowHits = 0, snowLoopRaf = null;
+  let snowControlsOpen = false, snowShootBtnVisible = false, lastGunTapMs = 0;
   let roomEnteredAtIso = new Date().toISOString(), roomEpochMs = Date.now();
   let customRoomsCache = [], activeCustomRoom = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
@@ -851,15 +860,44 @@
   }
   async function enterSnowShootRoom(roomId) {
     if (!isRegisteredUser) { showSingleBotQA({ q: 'Login Required', a: 'Login karke Snow Shoot rooms join karein.' }); return; }
-    snowScopeActive = false; snowHits = 0; document.getElementById('snow-scope-overlay').classList.remove('active');
+    snowScopeActive = false; snowHits = 0; snowControlsOpen = false; snowShootBtnVisible = false;
+    document.getElementById('snow-scope-overlay').classList.remove('active');
     await switchRobBotRoom(roomId, true);
   }
   function showSnowBanner(msg) { const b = document.getElementById('snow-status-banner'); if (!b) return; b.textContent = msg; b.classList.add('show'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('show'), 2600); }
+  function toggleSnowControlsPanel(e) {
+    if (e) e.stopPropagation();
+    snowControlsOpen = !snowControlsOpen;
+    const panel = document.getElementById('snow-hud-panel');
+    if (panel) panel.classList.toggle('open', snowControlsOpen);
+  }
+  function handleCentrigunDoubleTap(e) {
+    if (e) e.stopPropagation();
+    const now = Date.now();
+    if (now - lastGunTapMs < 340) {
+      snowShootBtnVisible = !snowShootBtnVisible;
+      const shootBtn = document.getElementById('snow-float-shoot-btn');
+      if (shootBtn) shootBtn.classList.toggle('show', snowShootBtnVisible);
+      lastGunTapMs = 0;
+      return;
+    }
+    lastGunTapMs = now;
+  }
   function syncSnowHud() {
-    const panel = document.getElementById('snow-hud-panel'), layer = document.getElementById('snow-shoot-layer'), active = isSnowRoom(activeRoomId);
-    if (panel) panel.style.display = active ? 'flex' : 'none';
+    const toggleBtn = document.getElementById('snow-controls-toggle-btn'), panel = document.getElementById('snow-hud-panel'), shootBtn = document.getElementById('snow-float-shoot-btn'), layer = document.getElementById('snow-shoot-layer');
+    const active = isSnowRoom(activeRoomId);
+    if (toggleBtn) toggleBtn.classList.toggle('show', active);
     if (layer) layer.classList.toggle('active', active);
-    if (!active) { snowScopeActive = false; document.getElementById('snow-scope-overlay').classList.remove('active'); if (snowLoopRaf) { cancelAnimationFrame(snowLoopRaf); snowLoopRaf = null; } return; }
+    if (!active) {
+      snowControlsOpen = false; snowShootBtnVisible = false; snowScopeActive = false;
+      if (panel) panel.classList.remove('open');
+      if (shootBtn) shootBtn.classList.remove('show');
+      document.getElementById('snow-scope-overlay')?.classList.remove('active');
+      if (snowLoopRaf) { cancelAnimationFrame(snowLoopRaf); snowLoopRaf = null; }
+      return;
+    }
+    if (panel) panel.classList.toggle('open', snowControlsOpen);
+    if (shootBtn) shootBtn.classList.toggle('show', snowShootBtnVisible);
     const uname = getCurrentHvUsername(), inv = ensureInventory(uname), pathOn = snowPathUntilMs > Date.now();
     document.getElementById('snow-ammo-label').textContent = `Ammo: ${isDevUser(uname) ? '∞' : inv.bullets}`;
     document.getElementById('snow-hits-label').textContent = `Hits: ${snowHits}/5`;
@@ -1149,8 +1187,9 @@
   function removeActiveAura() { activeAuraId = ''; renderAurasDrawer(); renderLineup(); syncAuraPresenceNow(); }
 
   (function initStarsAndWeather() { const sc = document.getElementById('sky-stars-canvas'), wc = document.getElementById('weather-canvas'); if (!sc || !wc) return; const sctx = sc.getContext('2d'), wctx = wc.getContext('2d'); const stars = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random() * 0.72, r: 0.9 + Math.random() * 2.0, p: Math.random() * Math.PI * 2, sp: 0.035 + Math.random() * 0.04 })); const drops = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.008 + Math.random() * 0.014, r: 1.5 + Math.random() * 2.5 })); let flashAlpha = 0; const draw = () => { const sw = sc.width = sc.parentElement.clientWidth || 500, sh = sc.height = sc.parentElement.clientHeight || 800; sctx.clearRect(0, 0, sw, sh); if (!isCustomRoomId(activeRoomId) && !isSnowRoom(activeRoomId) && !isPrisonRoom(activeRoomId)) stars.forEach(s => { s.p += s.sp; sctx.fillStyle = `rgba(255,255,255,${(0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.p))).toFixed(2)})`; sctx.beginPath(); sctx.arc(s.x * sw, s.y * sh, s.r, 0, Math.PI * 2); sctx.fill(); }); const ww = wc.width = wc.clientWidth || 380, wh = wc.height = wc.clientHeight || 700; wctx.clearRect(0, 0, ww, wh); if (activeWeather === 'snow') { wctx.fillStyle = 'rgba(255,255,255,0.88)'; drops.forEach(d => { d.y = (d.y + d.s * 0.35) % 1; d.x = (d.x + Math.sin(d.y * 8) * 0.001 + 1) % 1; wctx.beginPath(); wctx.arc(d.x * ww, d.y * wh, d.r, 0, Math.PI * 2); wctx.fill(); }); } else if (activeWeather === 'rain' || activeWeather === 'thunder') { wctx.strokeStyle = 'rgba(186,230,253,0.72)'; wctx.lineWidth = 1.6; drops.forEach(d => { d.y = (d.y + d.s * 2.2) % 1; wctx.beginPath(); wctx.moveTo(d.x * ww, d.y * wh); wctx.lineTo(d.x * ww - 4, d.y * wh + 18); wctx.stroke(); }); if (activeWeather === 'thunder') { if (Math.random() < 0.012) flashAlpha = 0.7; if (flashAlpha > 0.01) { wctx.fillStyle = `rgba(255,255,255,${flashAlpha.toFixed(2)})`; wctx.fillRect(0, 0, ww, wh); flashAlpha *= 0.85; } } } else if (activeWeather === 'fog') { const g = wctx.createLinearGradient(0, 0, 0, wh); g.addColorStop(0, 'rgba(203,213,225,0.28)'); g.addColorStop(0.5, 'rgba(226,232,240,0.45)'); g.addColorStop(1, 'rgba(148,163,184,0.22)'); wctx.fillStyle = g; wctx.fillRect(0, 0, ww, wh); } else if (activeWeather === 'rainbow') { ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7'].forEach((col, i) => { wctx.beginPath(); wctx.strokeStyle = col; wctx.globalAlpha = 0.42; wctx.lineWidth = 7; wctx.arc(ww * 0.5, wh * 0.48, ww * 0.44 - i * 8, Math.PI, 0); wctx.stroke(); }); wctx.globalAlpha = 1; } requestAnimationFrame(draw); }; requestAnimationFrame(draw); })();
-  (function initTouch() { const stage = document.getElementById('planet-stage'), world = document.getElementById('planet-world'); let mode = null, startX = 0, lastTap = 0; stage.addEventListener('pointerdown', e => { if (!e.target.closest('.user-tag-popup')) document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open')); if (e.target.closest('button, input, select, aside, #hand-anim-control, #rob-rooms-dropdown, #prison-rooms-dropdown, #owner-room-dropdown, #prison-extend-dropdown, #snow-hud-panel, .chat-input-bar, .modal-backdrop, #chat-messages, .other-user-tag, .user-tag-popup')) return; closeHandAnimDropdown(); closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('sup-kick-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); const now = Date.now(); if (now - lastTap < 320) { const rect = world.getBoundingClientRect(); heroOffsetX = Math.max(-240, Math.min(240, e.clientX - (rect.left + rect.width * 0.56))); applyHeroOffset(); updateActionButtonsVisibility(); persistSessionState(); const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) { slot.classList.remove('jumping'); void slot.offsetWidth; slot.classList.add('jumping'); } const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); lastTap = 0; return; } lastTap = now; mode = 'world'; startX = e.clientX - planetPanX; }); stage.addEventListener('pointermove', e => { if (mode === 'world' && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) { planetPanX = Math.max(-240, Math.min(240, e.clientX - startX)); applyPlanetTransform(false); } }); stage.addEventListener('pointerup', () => { mode = null; }); })();
+  (function initTouch() { const stage = document.getElementById('planet-stage'), world = document.getElementById('planet-world'); let mode = null, startX = 0, lastTap = 0; stage.addEventListener('pointerdown', e => { if (!e.target.closest('.user-tag-popup')) document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open')); if (e.target.closest('button, input, select, aside, #hand-anim-control, #rob-rooms-dropdown, #prison-rooms-dropdown, #owner-room-dropdown, #prison-extend-dropdown, #snow-hud-panel, #snow-controls-toggle-btn, #snow-float-shoot-btn, #snow-centrigun-img, .chat-input-bar, .modal-backdrop, #chat-messages, .other-user-tag, .user-tag-popup')) return; closeHandAnimDropdown(); closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('sup-kick-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); const now = Date.now(); if (now - lastTap < 320) { const rect = world.getBoundingClientRect(); heroOffsetX = Math.max(-240, Math.min(240, e.clientX - (rect.left + rect.width * 0.56))); applyHeroOffset(); updateActionButtonsVisibility(); persistSessionState(); const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) { slot.classList.remove('jumping'); void slot.offsetWidth; slot.classList.add('jumping'); } const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); lastTap = 0; return; } lastTap = now; mode = 'world'; startX = e.clientX - planetPanX; }); stage.addEventListener('pointermove', e => { if (mode === 'world' && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) { planetPanX = Math.max(-240, Math.min(240, e.clientX - startX)); applyPlanetTransform(false); } }); stage.addEventListener('pointerup', () => { mode = null; }); })();
 
+  document.getElementById('snow-centrigun-img')?.addEventListener('pointerdown', handleCentrigunDoubleTap);
   window.addEventListener('resize', syncViewportLock);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportLock);
   function pingPresenceOnBackground() { const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); chatHistoryItems = []; renderChatOverlay(); if (!isRegisteredUser || !uname || uname === 'guest') return; persistSessionState(); setUserRoomPresence(uname, activeRoomId, hero.avatar); }
