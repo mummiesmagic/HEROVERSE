@@ -127,6 +127,21 @@
     .shop-card-box { padding: 10px; border-radius: 10px; background: #1e293b; border: 1px solid rgba(148,163,184,0.28); display: flex; flex-direction: column; gap: 6px; }
     .shop-card-title { font-size: 12.5px; font-weight: 800; color: #fde047; display: flex; justify-content: space-between; }
 
+    /* Chests Shop Cards & Shake-Reveal Stage */
+    .chest-tier-card { padding: 10px; border-radius: 12px; background: #1e293b; border: 1.5px solid rgba(250,204,21,0.45); display: flex; flex-direction: column; gap: 7px; }
+    .chest-tier-top { display: flex; align-items: center; gap: 10px; }
+    .chest-tier-img { width: 58px; height: 58px; object-fit: contain; flex-shrink: 0; }
+    .chest-tier-meta { font-size: 11px; color: #cbd5e1; line-height: 1.35; }
+    .chest-tier-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .chest-stage-box { padding: 14px; border-radius: 14px; background: #020617; border: 1.5px solid #fde047; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+    .chest-anim-img { width: 98px; height: 98px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(250,204,21,0.85)); }
+    .chest-shaking { animation: hvChestShake 0.14s infinite; }
+    @keyframes hvChestShake { 0% { transform: translate(0,0) rotate(0deg) scale(1.04); } 25% { transform: translate(-5px,2px) rotate(-6deg) scale(1.08); } 50% { transform: translate(5px,-2px) rotate(6deg) scale(1.1); } 75% { transform: translate(-4px,-1px) rotate(-4deg) scale(1.06); } 100% { transform: translate(0,0) rotate(0deg) scale(1.04); } }
+    .chest-reward-pop { display: flex; flex-direction: column; align-items: center; gap: 5px; animation: hvChestRewardFly 0.85s ease-out forwards; }
+    .chest-reward-pop img { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 0 16px #fde047); }
+    @keyframes hvChestRewardFly { 0% { opacity: 0; transform: translateY(26px) scale(0.7); } 55% { opacity: 1; transform: translateY(-10px) scale(1.16); } 100% { opacity: 1; transform: translateY(0px) scale(1); } }
+    .trial-picker-banner { padding: 9px 10px; border-radius: 10px; background: rgba(20, 83, 45, 0.85); border: 1.5px solid #4ade80; color: #dcfce7; font-size: 11.5px; font-weight: 800; display: flex; flex-direction: column; gap: 6px; }
+
     .hv-wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 9px; }
     .hv-wheel-stage { position: relative; width: 248px; height: 248px; display: flex; align-items: center; justify-content: center; }
     .hv-wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 6; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 28px solid #ef4444; filter: drop-shadow(0 0 8px rgba(250,204,21,0.95)); }
@@ -151,6 +166,7 @@
     .costume-card.owned { border-color: #38bdf8; background: rgba(14, 116, 144, 0.28); }
     .costume-card.equipped { border-color: #4ade80; background: #14532d; box-shadow: 0 0 12px rgba(74, 222, 128, 0.45); }
     .costume-card.locked { opacity: 0.85; border-color: rgba(248, 113, 113, 0.55); }
+    .costume-card.pickable { border-color: #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
     .costume-thumb { width: 66px; height: 74px; object-fit: contain; display: block; }
     .costume-name { font-size: 11.5px; font-weight: 900; color: #fef08a; letter-spacing: 0.4px; }
     .costume-badge { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px; }
@@ -678,6 +694,12 @@
   const SNOW_SHOOT_ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: `snow-shoot-${i + 1}`, name: `Snow Shoot * ${i + 1}`, bg: 'SNOWGAME.gif' }));
   const SNOW_GIFT_IMAGES = ['GIFTGREEN.png', 'GIFTPINK.png', 'GIFTYELLOW.png', 'GIFTPURPLE.png', 'GIFTRED.png'];
 
+  const CHEST_TIERS = [
+    { id: 'gold',    name: 'Gold Chest',    img: 'Goldchest.png',    priceGb: 1.99, freeCooldownMs: 6 * 3600000, desc: 'Rare BIGGOLD/SILVER, 2x SMALLGOLD, PrisonKey ↔ 1d Costume' },
+    { id: 'doom',    name: 'Doom Chest',    img: 'Doomchest.png',    priceGb: 2.99, freeCooldownMs: 0,             desc: 'Rare BIGGOLD, 2x SILVER, 7d ↔ 1d Free Costume' },
+    { id: 'diamond', name: 'Diamond Chest', img: 'Diamondchest.png', priceGb: 4.99, freeCooldownMs: 0,             desc: 'Rare BLUEGEM/REDGEM, 2x BIGGOLD ↔ 15d Free Costume' }
+  ];
+
   const AUTHORITY_TIERS = [
     { key: 'BRONZE',    img: 'BRONZE.png',    points: 5 },
     { key: 'SMALLGOLD', img: 'SMALLGOLD.png', points: 25 },
@@ -797,7 +819,7 @@
   let currentCharIndex = 0, activeCostumeAvatar = '', activeAuraId = '', auraCurrentRaf = null, matrixTypeTimer = null, crtAnimTimer = null;
   let selectedProfileLayout = 'default', activeVisitorUsername = '', activeDmPeer = '', dmPollTimer = null;
   let prisonUntilMs = 0, prisonSentByDev = false, prisonGraceUntilMs = 0, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'costumes';
-  let hvWheelDeg = 0, hvWheelSpinning = false, lotteryTickerId = null;
+  let hvWheelDeg = 0, hvWheelSpinning = false, lotteryTickerId = null, chestOpening = false;
   let snowControlsOpen = false, snowHitsLeft = 0, snowBatchOpened = 0, snowInitialSpawned = false;
   let roomEnteredAtIso = new Date().toISOString(), roomEpochMs = Date.now();
   let customRoomsCache = [], activeCustomRoom = null;
@@ -816,15 +838,36 @@
   function isOwnerOfCurrentRoom(uname = getCurrentHvUsername()) { const cr = getActiveCustomRoom(); return Boolean(cr && normalizeUsernameKey(cr.owner_username) === normalizeUsernameKey(uname)); }
   function isSupervisorOfRoom(room, uname) { return Boolean(room && Array.isArray(room.supervisors) && room.supervisors.map(normalizeUsernameKey).includes(normalizeUsernameKey(uname))); }
 
+  /* Inventory & Pending Costume Trials (1d auto, 7d/15d pickable) */
   function getInventoryKey(uname = getCurrentHvUsername()) { return `hv_inventory_${uname && uname !== 'guest' ? uname : 'guest'}`; }
   function ensureInventory(uname = getCurrentHvUsername()) {
     try {
       const d = JSON.parse(localStorage.getItem(getInventoryKey(uname)) || 'null') || {};
-      return { silverKeys: Number(d.silverKeys || 0), goldChests: Number(d.goldChests || 0), trialCostumeId: String(d.trialCostumeId || ''), trialExpiresAt: Number(d.trialExpiresAt || 0) };
-    } catch (_) { return { silverKeys: 0, goldChests: 0, trialCostumeId: '', trialExpiresAt: 0 }; }
+      return {
+        silverKeys: Number(d.silverKeys || 0),
+        goldChests: Number(d.goldChests || 0),
+        lastGoldFreeAt: Number(d.lastGoldFreeAt || 0),
+        altGoldToggle: Number(d.altGoldToggle || 0),
+        altDoomToggle: Number(d.altDoomToggle || 0),
+        altDiamondToggle: Number(d.altDiamondToggle || 0),
+        trialCostumeId: String(d.trialCostumeId || ''),
+        trialExpiresAt: Number(d.trialExpiresAt || 0),
+        pendingTrialDays: Number(d.pendingTrialDays || 0)
+      };
+    } catch (_) { return { silverKeys: 0, goldChests: 0, lastGoldFreeAt: 0, altGoldToggle: 0, altDoomToggle: 0, altDiamondToggle: 0, trialCostumeId: '', trialExpiresAt: 0, pendingTrialDays: 0 }; }
   }
   function saveInventory(inv, uname = getCurrentHvUsername()) { localStorage.setItem(getInventoryKey(uname), JSON.stringify(inv)); }
   function hasActiveCostumeTrial(costumeId, uname = getCurrentHvUsername()) { const inv = ensureInventory(uname); if (!inv.trialCostumeId || inv.trialExpiresAt <= Date.now()) return false; return !costumeId || inv.trialCostumeId === costumeId; }
+  function claimPendingTrialCostume(costumeId) {
+    const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest') return;
+    const inv = ensureInventory(uname); if (!inv.pendingTrialDays) return;
+    const days = inv.pendingTrialDays, cos = COSTUMES.find(c => c.id === costumeId); if (!cos) return;
+    inv.trialCostumeId = cos.id; inv.trialExpiresAt = Date.now() + (days * 86400000); inv.pendingTrialDays = 0;
+    saveInventory(inv, uname); activeCostumeAvatar = cos.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, cos.avatar);
+    switchShopTab('costumes');
+    document.getElementById('hv-shop-status').textContent = `${cos.name} equipped for ${days} days free!`;
+    document.getElementById('hv-shop-status').className = 'status-note ok';
+  }
 
   function getTodayKeyStamp() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
   function hasUsedPrisonKeyToday(uname = getCurrentHvUsername()) { return localStorage.getItem(`hv_key_use_day_${uname || 'guest'}`) === getTodayKeyStamp(); }
@@ -929,7 +972,69 @@
   function getCurrentAchievedAuraId(uname = getCurrentHvUsername()) { if (isDevUser(uname)) return 'RA10'; const pts = ensureAuthorityState(uname).totalPoints; let achieved = ''; for (const a of AURAS) if (pts >= a.reqPoints) achieved = a.id; return achieved; }
   function isAuraUnlockedForMe(auraId, uname = getCurrentHvUsername()) { if (isDevUser(uname)) return true; const currentId = getCurrentAchievedAuraId(uname); return Boolean(currentId && String(auraId || '').toUpperCase() === currentId); }
   function formatDuration(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`; }
-  function openAuthorityModal() { closeSideDrawer(); closeHvFriendsModals(); const uname = getCurrentHvUsername(), st = ensureAuthorityState(uname), inv = ensureInventory(uname), now = Date.now(); const currentAura = AURAS.find(a => a.id === getCurrentAchievedAuraId(uname)), nextAura = AURAS.find(a => st.totalPoints < a.reqPoints); document.getElementById('authority-summary-card').innerHTML = `<div><b>Points:</b> ${st.totalPoints.toLocaleString()} pts</div><div><b>Current Aura:</b> ${isDevUser(uname) ? 'All (Developer)' : (currentAura ? `${currentAura.name} (${currentAura.id})` : 'None')}</div><div><b>Gifts:</b> Keys ${inv.silverKeys} · Chests ${inv.goldChests}</div><div><b>Next:</b> ${isDevUser(uname) ? 'Developer Max' : (nextAura ? `${nextAura.name} @ ${nextAura.reqPoints.toLocaleString()} pts` : 'Max')}</div>`; document.getElementById('authority-overlap-modal-strip').innerHTML = renderOverlappingAuthorityHtml(st.totalPoints); const chestRem = Math.max(0, st.lastChestAt + CHEST_COOLDOWN_MS - now), lotRem = Math.max(0, st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now); document.getElementById('authority-cooldown-note').textContent = isDevUser(uname) ? 'Developer Authority: 4 BLACKGEM + 3 YELLOWGEM' : `Chest free in: ${chestRem ? formatDuration(chestRem) : 'Ready (6h)'} | Lottery free spin in: ${lotRem ? formatDuration(lotRem) : 'Ready (12h)'}`; document.getElementById('hv-authority-modal').classList.add('open'); }
+  function openAuthorityModal() { closeSideDrawer(); closeHvFriendsModals(); const uname = getCurrentHvUsername(), st = ensureAuthorityState(uname), inv = ensureInventory(uname), now = Date.now(); const currentAura = AURAS.find(a => a.id === getCurrentAchievedAuraId(uname)), nextAura = AURAS.find(a => st.totalPoints < a.reqPoints); document.getElementById('authority-summary-card').innerHTML = `<div><b>Points:</b> ${st.totalPoints.toLocaleString()} pts</div><div><b>Current Aura:</b> ${isDevUser(uname) ? 'All (Developer)' : (currentAura ? `${currentAura.name} (${currentAura.id})` : 'None')}</div><div><b>Gifts:</b> Keys ${inv.silverKeys} · Chests ${inv.goldChests}</div><div><b>Next:</b> ${isDevUser(uname) ? 'Developer Max' : (nextAura ? `${nextAura.name} @ ${nextAura.reqPoints.toLocaleString()} pts` : 'Max')}</div>`; document.getElementById('authority-overlap-modal-strip').innerHTML = renderOverlappingAuthorityHtml(st.totalPoints); const chestRem = Math.max(0, (inv.lastGoldFreeAt || 0) + (6 * 3600000) - now), lotRem = Math.max(0, st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now); document.getElementById('authority-cooldown-note').textContent = isDevUser(uname) ? 'Developer Authority: 4 BLACKGEM + 3 YELLOWGEM' : `Gold Chest free in: ${chestRem ? formatDuration(chestRem) : 'Ready (6h)'} | Lottery free spin in: ${lotRem ? formatDuration(lotRem) : 'Ready (12h)'}`; document.getElementById('hv-authority-modal').classList.add('open'); }
+
+  /* Chest Rolling & Shake-Reveal Animation */
+  function rollChestReward(tierId, uname) {
+    const inv = ensureInventory(uname), r = Math.random();
+    if (tierId === 'gold') {
+      if (r < 0.08) return { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 625, label: '1 BIGGOLD.png' };
+      if (r < 0.22) return { kind: 'pts', key: 'SILVER', img: 'SILVER.png', pts: 125, label: '1 SILVER.png' };
+      if (r < 0.56) return { kind: 'pts', key: 'SMALLGOLD', img: 'SMALLGOLD.png', pts: 50, label: '2 SMALLGOLD.png' };
+      const useKey = (inv.altGoldToggle % 2) === 0; inv.altGoldToggle += 1; saveInventory(inv, uname);
+      return useKey ? { kind: 'key', img: 'Prisonkey.png', label: '1 Prison Key' } : { kind: 'trial', days: 1, img: 'Costume.png', label: '1 Day Free Costume' };
+    }
+    if (tierId === 'doom') {
+      if (r < 0.10) return { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 625, label: '1 BIGGOLD.png' };
+      if (r < 0.45) return { kind: 'pts', key: 'SILVER', img: 'SILVER.png', pts: 250, label: '2 SILVER.png' };
+      const use7d = (inv.altDoomToggle % 2) === 0; inv.altDoomToggle += 1; saveInventory(inv, uname);
+      return use7d ? { kind: 'pick_trial', days: 7, img: 'Costume.png', label: '7 Days Free Costume' } : { kind: 'trial', days: 1, img: 'Costume.png', label: '1 Day Free Costume' };
+    }
+    if (r < 0.10) return { kind: 'pts', key: 'BLUEGEM', img: 'BLUEGEM.png', pts: 15625, label: '1 BLUEGEM.png' };
+    if (r < 0.20) return { kind: 'pts', key: 'REDGEM', img: 'REDGEM.png', pts: 3125, label: '1 REDGEM.png' };
+    const useBig = (inv.altDiamondToggle % 2) === 0; inv.altDiamondToggle += 1; saveInventory(inv, uname);
+    return useBig ? { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 1250, label: '2 BIGGOLD.png' } : { kind: 'pick_trial', days: 15, img: 'Costume.png', label: '15 Days Free Costume' };
+  }
+  function openChestTier(tierId, useFree = false) {
+    if (chestOpening) return;
+    const uname = getCurrentHvUsername(), status = document.getElementById('hv-shop-status');
+    if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Login karein.'; status.className = 'status-note err'; return; }
+    const tier = CHEST_TIERS.find(t => t.id === tierId); if (!tier) return;
+    const inv = ensureInventory(uname);
+    if (useFree) {
+      if (!isDevUser(uname)) {
+        const rem = (inv.lastGoldFreeAt || 0) + tier.freeCooldownMs - Date.now();
+        if (rem > 0) { status.textContent = `Free Gold Chest ready in ${formatDuration(rem)}.`; status.className = 'status-note err'; return; }
+        inv.lastGoldFreeAt = Date.now(); saveInventory(inv, uname);
+      }
+    } else {
+      const spend = spendGbCoins(tier.priceGb, '');
+      if (!spend.ok) { status.textContent = spend.msg; status.className = 'status-note err'; return; }
+    }
+    chestOpening = true;
+    const body = document.getElementById('hv-shop-body');
+    body.innerHTML = `<div class="chest-stage-box"><img class="chest-anim-img chest-shaking" src="${tier.img}" alt="${tier.name}" onerror="this.style.display='none'" /><div class="status-note ok">Opening ${tier.name}...</div></div>`;
+    setTimeout(() => {
+      const reward = rollChestReward(tierId, uname);
+      const curInv = ensureInventory(uname);
+      let extraBtnHtml = '';
+      if (reward.kind === 'pts') {
+        const st = ensureAuthorityState(uname); st.totalPoints = Number(st.totalPoints || 0) + reward.pts; localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); syncAuthorityBoxes(uname, reward.key);
+      } else if (reward.kind === 'key') {
+        curInv.silverKeys += 1; saveInventory(curInv, uname); syncPrisonKeyButtonUI();
+      } else if (reward.kind === 'trial') {
+        const pick = COSTUMES[Math.floor(Math.random() * COSTUMES.length)];
+        curInv.trialCostumeId = pick.id; curInv.trialExpiresAt = Date.now() + 86400000; saveInventory(curInv, uname);
+        activeCostumeAvatar = pick.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, pick.avatar);
+        reward.label = `1d Trial: ${pick.name}`;
+      } else if (reward.kind === 'pick_trial') {
+        curInv.pendingTrialDays = reward.days; saveInventory(curInv, uname);
+        extraBtnHtml = `<button class="hv-btn" type="button" onclick="switchShopTab('costumes')">Choose ${reward.days}d Costume</button>`;
+      }
+      body.innerHTML = `<div class="chest-stage-box"><div class="chest-reward-pop"><img src="${reward.img}" alt="${reward.label}" onerror="this.style.display='none'" /><div style="font-size:13.5px;font-weight:900;color:#fde047;">${reward.label}</div></div>${extraBtnHtml}<button class="hv-btn gold" type="button" onclick="switchShopTab('chests')">Back to Chests</button></div>`;
+      chestOpening = false;
+    }, 1050);
+  }
 
   function pickWeightedLotterySliceIndex() { const total = LOTTERY_SLICES.reduce((acc, s) => acc + s.weight, 0); let r = Math.random() * total; for (let i = 0; i < LOTTERY_SLICES.length; i++) { r -= LOTTERY_SLICES[i].weight; if (r <= 0) return i; } return 2; }
   function applySpinWheelTransform(deg) { const img = document.getElementById('hv-lottery-wheel-img'); if (img) img.style.transform = `rotate(${deg}deg)`; }
@@ -1083,12 +1188,22 @@
     const body = document.getElementById('hv-shop-body'), status = document.getElementById('hv-shop-status');
     status.textContent = '';
     if (tab === 'costumes') {
-      const dev = isDevUser(), inv = ensureInventory();
-      const cards = COSTUMES.map(cos => { const owned = dev || isCostumeOwned(cos.id), trial = !owned && hasActiveCostumeTrial(cos.id), equipped = activeCostumeAvatar === cos.avatar; const cardCls = equipped ? 'costume-card equipped' : ((owned || trial) ? 'costume-card owned' : 'costume-card locked'); const badgeHtml = equipped ? `<span class="costume-badge equipped">✓ Equipped</span>` : (owned ? `<span class="costume-badge owned">${dev ? '✦ Free (Dev)' : '✓ Owned'}</span>` : (trial ? `<span class="costume-badge owned">⏳ 1d Trial</span>` : `<span class="costume-badge price"><img class="gb-coin-icon" style="width:14px;height:14px;" src="GB.png" alt="" onerror="this.style.display='none'" /> 🔒 ${cos.price.toFixed(2)} GB</span>`)); return `<button class="${cardCls}" type="button" onclick="selectOrBuyCostume('${cos.id}')"><img class="costume-thumb" src="${cos.avatar}" alt="${cos.name}" onerror="this.style.opacity='0.3'" /><span class="costume-name">${cos.name}</span>${badgeHtml}</button>`; }).join('');
-      body.innerHTML = `<div class="costume-grid">${cards}</div>`; status.textContent = inv.trialCostumeId && inv.trialExpiresAt > Date.now() ? `Active 1d trial: ${inv.trialCostumeId} (${formatDuration(inv.trialExpiresAt - Date.now())} left).` : (dev ? 'King & Queeny: Sabhi costumes free hain.' : 'Costume price: 10.00 GB coin.');
-    } else if (tab === 'chests') { const inv = ensureInventory(); body.innerHTML = `<div class="shop-card-box"><div class="shop-card-title"><span>Mystery Chests</span><span>Gold: ${inv.goldChests}</span></div><div class="status-note">Chests layout baad me add hoga (6h free cooldown active).</div></div>`; }
-    else if (tab === 'lottery') { body.innerHTML = `<div class="hv-wheel-wrap"><div class="hv-wheel-stage"><div class="hv-wheel-pointer"></div><img id="hv-lottery-wheel-img" src="SPIN.png" alt="SPIN.png" onerror="document.getElementById('hv-wheel-result-box').innerHTML='<span>SPIN.png not found</span><span class=\\'status-note err\\'>Repo root me SPIN.png upload karein.</span>'" /></div><div class="hv-wheel-controls"><button id="hv-free-spin-btn" class="hv-btn" type="button" onclick="spinHeroLotteryWheel('free')">Free Spin (12h)</button><div id="hv-free-timer-chip" class="hv-timer-chip">12:00:00</div></div><button id="hv-paid-spin-btn" class="hv-btn gold" type="button" onclick="spinHeroLotteryWheel('paid')">Spin Now (0.25 GB)</button><div id="hv-wheel-result-box" class="hv-wheel-result-box"><span>Ready to Spin</span><span class="status-note">1 Free Costume · Prison Key · Small Gold Star · Gold Chest · 0.10 GB · Try Again</span></div></div>`; setTimeout(() => { applySpinWheelTransform(hvWheelDeg); startLotteryTicker(); }, 0); }
-    else body.innerHTML = `<div class="shop-card-box"><div class="shop-card-title"><span>Create Chatroom</span><span>${isDevUser() ? 'Free' : '1.00 GB'}</span></div><div class="status-note">Apna customized chatroom banao (Owner 👑).</div><button class="hv-btn" type="button" onclick="openCreateChatroomModal()">Open Create Chatroom</button></div>`;
+      const dev = isDevUser(), inv = ensureInventory(), picking = (!dev && inv.pendingTrialDays > 0);
+      const banner = picking ? `<div class="trial-picker-banner"><span>Choose 1 costume for ${inv.pendingTrialDays} days FREE!</span></div>` : '';
+      const cards = COSTUMES.map(cos => { const owned = dev || isCostumeOwned(cos.id), trial = !owned && hasActiveCostumeTrial(cos.id), equipped = activeCostumeAvatar === cos.avatar; const cardCls = picking ? 'costume-card pickable' : (equipped ? 'costume-card equipped' : ((owned || trial) ? 'costume-card owned' : 'costume-card locked')); const badgeHtml = picking ? `<span class="costume-badge owned">Pick ${inv.pendingTrialDays}d</span>` : (equipped ? `<span class="costume-badge equipped">✓ Equipped</span>` : (owned ? `<span class="costume-badge owned">${dev ? '✦ Free (Dev)' : '✓ Owned'}</span>` : (trial ? `<span class="costume-badge owned">⏳ Trial</span>` : `<span class="costume-badge price"><img class="gb-coin-icon" style="width:14px;height:14px;" src="GB.png" alt="" onerror="this.style.display='none'" /> 🔒 ${cos.price.toFixed(2)} GB</span>`))); return `<button class="${cardCls}" type="button" onclick="${picking ? `claimPendingTrialCostume('${cos.id}')` : `selectOrBuyCostume('${cos.id}')`}"><img class="costume-thumb" src="${cos.avatar}" alt="${cos.name}" onerror="this.style.opacity='0.3'" /><span class="costume-name">${cos.name}</span>${badgeHtml}</button>`; }).join('');
+      body.innerHTML = `${banner}<div class="costume-grid">${cards}</div>`; status.textContent = inv.trialCostumeId && inv.trialExpiresAt > Date.now() ? `Active trial: ${inv.trialCostumeId} (${formatDuration(inv.trialExpiresAt - Date.now())} left).` : (dev ? 'King & Queeny: Sabhi costumes free hain.' : 'Costume price: 10.00 GB coin.');
+    } else if (tab === 'chests') {
+      const inv = ensureInventory(), now = Date.now(), dev = isDevUser();
+      body.innerHTML = CHEST_TIERS.map(t => {
+        const freeRem = (t.freeCooldownMs > 0 && !dev) ? Math.max(0, (inv.lastGoldFreeAt || 0) + t.freeCooldownMs - now) : 0;
+        const freeBtn = t.freeCooldownMs > 0 ? `<button class="hv-btn" type="button" ${freeRem > 0 ? 'disabled' : ''} onclick="openChestTier('${t.id}', true)">${freeRem > 0 ? `Free: ${formatDuration(freeRem)}` : 'Free (6h)'}</button>` : '';
+        return `<div class="chest-tier-card"><div class="chest-tier-top"><img class="chest-tier-img" src="${t.img}" alt="${t.name}" onerror="this.style.display='none'" /><div><div class="shop-card-title"><span>${t.name}</span><span>${t.priceGb.toFixed(2)} GB</span></div><div class="chest-tier-meta">${t.desc}</div></div></div><div class="chest-tier-actions">${freeBtn}<button class="hv-btn gold" style="${freeBtn ? '' : 'grid-column:span 2;'}" type="button" onclick="openChestTier('${t.id}', false)">Open (${t.priceGb.toFixed(2)} GB)</button></div></div>`;
+      }).join('');
+    } else if (tab === 'lottery') {
+      body.innerHTML = `<div class="hv-wheel-wrap"><div class="hv-wheel-stage"><div class="hv-wheel-pointer"></div><img id="hv-lottery-wheel-img" src="SPIN.png" alt="SPIN.png" onerror="document.getElementById('hv-wheel-result-box').innerHTML='<span>SPIN.png not found</span><span class=\\'status-note err\\'>Repo root me SPIN.png upload karein.</span>'" /></div><div class="hv-wheel-controls"><button id="hv-free-spin-btn" class="hv-btn" type="button" onclick="spinHeroLotteryWheel('free')">Free Spin (12h)</button><div id="hv-free-timer-chip" class="hv-timer-chip">12:00:00</div></div><button id="hv-paid-spin-btn" class="hv-btn gold" type="button" onclick="spinHeroLotteryWheel('paid')">Spin Now (0.25 GB)</button><div id="hv-wheel-result-box" class="hv-wheel-result-box"><span>Ready to Spin</span><span class="status-note">1 Free Costume · Prison Key · Small Gold Star · Gold Chest · 0.10 GB · Try Again</span></div></div>`; setTimeout(() => { applySpinWheelTransform(hvWheelDeg); startLotteryTicker(); }, 0);
+    } else {
+      body.innerHTML = `<div class="shop-card-box"><div class="shop-card-title"><span>Create Chatroom</span><span>${isDevUser() ? 'Free' : '1.00 GB'}</span></div><div class="status-note">Apna customized chatroom banao (Owner 👑).</div><button class="hv-btn" type="button" onclick="openCreateChatroomModal()">Open Create Chatroom</button></div>`;
+    }
   }
   function selectOrBuyCostume(costumeId) { const cos = COSTUMES.find(c => c.id === costumeId), status = document.getElementById('hv-shop-status'), uname = getCurrentHvUsername(); if (!cos) return; if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Login karein.'; status.className = 'status-note err'; return; } const dev = isDevUser(uname), hasAccess = dev || isCostumeOwned(cos.id, uname) || hasActiveCostumeTrial(cos.id, uname); if (!hasAccess) { const spend = spendGbCoins(cos.price, `costume:${cos.id}`); if (!spend.ok) { status.textContent = spend.msg; status.className = 'status-note err'; return; } } activeCostumeAvatar = cos.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, cos.avatar); switchShopTab('costumes'); status.textContent = `${cos.name} equipped!`; status.className = 'status-note ok'; }
 
@@ -1096,17 +1211,7 @@
   function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); const savedCos = String(raw.costumeAvatar || ''); const cosMeta = COSTUMES.find(c => c.avatar === savedCos); activeCostumeAvatar = (cosMeta && (DEV_USERS.has(clean) || isCostumeOwned(cosMeta.id, clean) || hasActiveCostumeTrial(cosMeta.id, clean))) ? savedCos : ''; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); const candAura = String(raw.auraId || ''); activeAuraId = isAuraUnlockedForMe(candAura, clean) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, getActiveHeroDisplay().avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
   function logoutCurrentSession() { try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {} activeSession = null; isRegisteredUser = false; prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; activeCostumeAvatar = ''; activeCustomRoom = null; activeWeather = 'none'; chatHistoryItems = []; renderChatOverlay(); document.getElementById('session-user-pill').textContent = 'Guest'; updateRoomTopBarUI(); updateGbBalanceUI(); updatePrisonCountdownUI(); closeSideDrawer(); openScreen('login-screen'); }
 
-  function applyRoomBackgroundMode(roomId) {
-    const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg || !room) return;
-    const isPrison = isPrisonRoom(roomId), isSnow = isSnowRoom(roomId), isCustom = isCustomRoomId(roomId);
-    const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png')), fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png';
-    window.__hvFallbackBg = fallbackBg;
-    const isTomb = isCustom && targetBg === 'Tomb.gif', isChristmasGif = isCustom && targetBg === 'CHRISTMAS513.gif';
-    bg.style.display = 'block'; bg.onerror = function () { bg.onerror = null; bg.style.display = 'block'; bg.src = fallbackBg; }; bg.src = targetBg;
-    bg.classList.toggle('prison-bg-fit', isPrison || (isCustom && !isTomb && !isChristmasGif));
-    bg.classList.toggle('snow-gif-bg', isSnow); bg.classList.toggle('tomb-gif-bg', isTomb); bg.classList.toggle('christmas-gif-bg', isChristmasGif);
-    if (isPrison || isSnow || isCustom || isTomb || isChristmasGif) { planetPanX = 0; applyPlanetTransform(false); }
-  }
+  function applyRoomBackgroundMode(roomId) { const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg || !room) return; const isPrison = isPrisonRoom(roomId), isSnow = isSnowRoom(roomId), isCustom = isCustomRoomId(roomId); const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png')), fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png'; window.__hvFallbackBg = fallbackBg; const isTomb = isCustom && targetBg === 'Tomb.gif', isChristmasGif = isCustom && targetBg === 'CHRISTMAS513.gif'; bg.style.display = 'block'; bg.onerror = function () { bg.onerror = null; bg.style.display = 'block'; bg.src = fallbackBg; }; bg.src = targetBg; bg.classList.toggle('prison-bg-fit', isPrison || (isCustom && !isTomb && !isChristmasGif)); bg.classList.toggle('snow-gif-bg', isSnow); bg.classList.toggle('tomb-gif-bg', isTomb); bg.classList.toggle('christmas-gif-bg', isChristmasGif); if (isPrison || isSnow || isCustom || isTomb || isChristmasGif) { planetPanX = 0; applyPlanetTransform(false); } }
   function getLocalUsers() { try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); } catch (_) { return {}; } }
   function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
   function computeAssignedRoomId(u) { const clean = normalizeUsernameKey(u); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
@@ -1142,7 +1247,6 @@
 
   async function setUserRoomPresence(username, roomId, avatar) { if (!username || username === 'guest') return; const clean = normalizeUsernameKey(username); try { const payload = { username: clean, room_id: roomId, avatar: avatar || 'SH1.png', aura_id: activeAuraId || '', pos_x: Math.round(heroOffsetX || 0), prison_until: (!isDevUser(clean) && isPrisonRoom(roomId) && prisonUntilMs > Date.now()) ? new Date(prisonUntilMs).toISOString() : null, updated_at: new Date().toISOString() }; await fetch(`${PRESENCE_URL}?on_conflict=username`, { method: 'POST', keepalive: true, headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }), body: JSON.stringify(payload) }); } catch (_) {} }
 
-  /* Prison bounce-proof presence sync with local grace window */
   async function syncRoomPresenceFromServer() {
     const uname = getCurrentHvUsername();
     try {
