@@ -415,6 +415,7 @@
         <button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(1)">1 hour</button>
         <button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(3)">3 hours</button>
         <button type="button" class="hand-opt-btn stop" onclick="extendPrisonHours(5)">5 hours</button>
+        <button type="button" class="hand-opt-btn animate" onclick="releaseInmateFromPrison()">Release</button>
       </div>
 
       <div id="hand-anim-control">
@@ -424,7 +425,7 @@
           <button type="button" class="hand-opt-btn stop" onclick="supervisorKickNearest(true)">Kick N/A (15d)</button>
         </div>
         <button id="sup-kick-btn" class="action-circle-btn" type="button" title="Supervisor Kick" onclick="toggleSupKickDropdown(event)">💢</button>
-        <button id="bomb-kick-btn" class="action-circle-btn" type="button" title="Bomb Kick / Extend" onclick="handleBombButtonClick(event)">💣</button>
+        <button id="bomb-kick-btn" class="action-circle-btn" type="button" title="Bomb Kick / Extend / Release" onclick="handleBombButtonClick(event)">💣</button>
         <div id="hand-anim-dropdown">
           <button type="button" class="hand-opt-btn animate" onclick="startHeroPowerAnimations()">Animate</button>
           <button type="button" class="hand-opt-btn stop" onclick="stopHeroPowerAnimations()">Stop</button>
@@ -986,8 +987,43 @@
   function toggleSupKickDropdown(e) { if (e) e.stopPropagation(); document.getElementById('sup-kick-dropdown').classList.toggle('open'); }
   async function supervisorKickNearest(isBan15Days) { document.getElementById('sup-kick-dropdown').classList.remove('open'); const cr = getActiveCustomRoom(), me = getCurrentHvUsername(); if (!cr || !isSupervisorOfRoom(cr, me)) return; const target = getNearestOtherUser(); if (!target || !target.name) return; const tName = normalizeUsernameKey(target.name); if (isDevUser(tName) || tName === normalizeUsernameKey(cr.owner_username) || isSupervisorOfRoom(cr, tName)) { showSingleBotQA({ q: 'Protected', a: 'Developer, Owner, and Star Supervisors cannot be kicked.' }); return; } if (isBan15Days) { const bl = Object.assign({}, cr.blacklist || {}); bl[tName] = new Date(Date.now() + KICK_NA_DURATION_MS).toISOString(); await fetch(`${CC_URL}?id=eq.${encodeURIComponent(cr.id)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ blacklist: bl }) }); cr.blacklist = bl; } const randomRob = ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)]; await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(tName)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: randomRob.id, pos_x: 0, updated_at: new Date().toISOString() }) }); await syncRoomPresenceFromServer(); }
 
-  /* Hardened Prison Bomb Send (ilike PATCH + UPSERT fallback + instant eviction + PRISON_CMD broadcast) */
-  function handleBombButtonClick(e) { if (e) e.stopPropagation(); const me = getCurrentHvUsername(); if (!isRegisteredUser || !me || me === 'guest') return; if (isPrisonRoom(activeRoomId)) { if (!isDevUser(me)) return; document.getElementById('prison-extend-dropdown').classList.toggle('open'); return; } if (isCustomRoomId(activeRoomId)) { const cr = getActiveCustomRoom(), target = getNearestOtherUser(); if (!target || !target.name) return; const tName = normalizeUsernameKey(target.name); if (isDevUser(tName)) { showSingleBotQA({ q: 'Protected', a: 'Developer King & Queeny cannot be sent to Prison.' }); return; } if (!isDevUser(me) && cr && tName === normalizeUsernameKey(cr.owner_username)) { showSingleBotQA({ q: 'Protected', a: 'Room Owner cannot be sent to Prison.' }); return; } const isSup = cr && isSupervisorOfRoom(cr, me), isTargetSup = cr && isSupervisorOfRoom(cr, tName); if (!isDevUser(me) && !isSup && isTargetSup) { showSingleBotQA({ q: 'Protected', a: 'Normal users cannot bomb Star Supervisors.' }); return; } sendTargetToPrisonWithHours(tName, 1, isDevUser(me)); return; } if (!isDevUser(me)) return; const target = getNearestOtherUser(); if (!target || !target.name) return; const tName = normalizeUsernameKey(target.name); if (isDevUser(tName)) { showSingleBotQA({ q: 'Protected', a: 'King & Queeny cannot send each other to Prison.' }); return; } sendTargetToPrisonWithHours(tName, 1, true); }
+  /* Hardened Prison Bomb Send + Dev-Only Release */
+  function handleBombButtonClick(e) {
+    if (e) e.stopPropagation();
+    const me = getCurrentHvUsername();
+    if (!isRegisteredUser || !me || me === 'guest') return;
+
+    if (isPrisonRoom(activeRoomId)) {
+      if (!isDevUser(me)) return;
+      const dd = document.getElementById('prison-extend-dropdown');
+      if (dd) {
+        dd.innerHTML =
+          `<button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(1)">1 hour</button>` +
+          `<button type="button" class="hand-opt-btn warn" onclick="extendPrisonHours(3)">3 hours</button>` +
+          `<button type="button" class="hand-opt-btn stop" onclick="extendPrisonHours(5)">5 hours</button>` +
+          `<button type="button" class="hand-opt-btn animate" onclick="releaseInmateFromPrison()">Release</button>`;
+        dd.classList.toggle('open');
+      }
+      return;
+    }
+
+    if (isCustomRoomId(activeRoomId)) {
+      const cr = getActiveCustomRoom(), target = getNearestOtherUser(); if (!target || !target.name) return;
+      const tName = normalizeUsernameKey(target.name);
+      if (isDevUser(tName)) { showSingleBotQA({ q: 'Protected', a: 'Developer King & Queeny cannot be sent to Prison.' }); return; }
+      if (!isDevUser(me) && cr && tName === normalizeUsernameKey(cr.owner_username)) { showSingleBotQA({ q: 'Protected', a: 'Room Owner cannot be sent to Prison.' }); return; }
+      const isSup = cr && isSupervisorOfRoom(cr, me), isTargetSup = cr && isSupervisorOfRoom(cr, tName);
+      if (!isDevUser(me) && !isSup && isTargetSup) { showSingleBotQA({ q: 'Protected', a: 'Normal users cannot bomb Star Supervisors.' }); return; }
+      sendTargetToPrisonWithHours(tName, 1, isDevUser(me)); return;
+    }
+
+    if (!isDevUser(me)) return;
+    const target = getNearestOtherUser(); if (!target || !target.name) return;
+    const tName = normalizeUsernameKey(target.name);
+    if (isDevUser(tName)) { showSingleBotQA({ q: 'Protected', a: 'King & Queeny cannot send each other to Prison.' }); return; }
+    sendTargetToPrisonWithHours(tName, 1, true);
+  }
+
   async function sendTargetToPrisonWithHours(targetUsername, hours, byDev = false) {
     const cleanTarget = normalizeUsernameKey(targetUsername);
     if (!cleanTarget) return;
@@ -1041,6 +1077,56 @@
 
     await syncRoomPresenceFromServer();
   }
+
+  async function releaseInmateFromPrison() {
+    document.getElementById('prison-extend-dropdown').classList.remove('open');
+    if (!isDevUser() || !isPrisonRoom(activeRoomId)) return;
+    const target = getNearestOtherUser();
+    if (!target || !target.name) { showSingleBotQA({ q: 'No Inmate Nearby', a: 'Swipe near an inmate in Prison first.' }); return; }
+    const cleanTarget = normalizeUsernameKey(target.name);
+    const randomRob = ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)];
+    const payload = { room_id: randomRob.id, prison_until: null, pos_x: 0, updated_at: new Date().toISOString() };
+
+    let updated = false;
+    try {
+      const patchRes = await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(cleanTarget)}`, {
+        method: 'PATCH',
+        headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
+        body: JSON.stringify(payload)
+      });
+      if (patchRes.ok) { const rows = await patchRes.json(); updated = Array.isArray(rows) && rows.length > 0; }
+    } catch (_) {}
+
+    if (!updated) {
+      try {
+        await fetch(`${PRESENCE_URL}?on_conflict=username`, {
+          method: 'POST',
+          headers: hvHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify(Object.assign({ username: cleanTarget, avatar: 'SH1.png' }, payload))
+        });
+      } catch (_) {}
+    }
+
+    roomOtherUsers = roomOtherUsers.filter(u => normalizeUsernameKey(u.name) !== cleanTarget);
+    renderLineup();
+
+    try {
+      await fetch(MSG_URL, {
+        method: 'POST',
+        headers: hvHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          room_id: activeRoomId,
+          username: getCurrentHvUsername() || 'king',
+          avatar: getActiveHeroDisplay().avatar,
+          message: `[RELEASE_CMD:${cleanTarget}:${randomRob.id}]`
+        })
+      });
+    } catch (_) {}
+
+    showSingleBotQA({ q: 'RELEASED', a: `${cleanTarget} -> ${randomRob.name}` });
+    await syncRoomPresenceFromServer();
+  }
+
   async function extendPrisonHours(hours) { document.getElementById('prison-extend-dropdown').classList.remove('open'); if (!isDevUser() || !isPrisonRoom(activeRoomId)) return; const target = getNearestOtherUser(); if (!target || !target.name) { showSingleBotQA({ q: 'No Inmate Nearby', a: 'Swipe near an inmate in Prison first.' }); return; } const tName = normalizeUsernameKey(target.name); if (isDevUser(tName)) return; const untilIso = new Date(Date.now() + hours * 3600000).toISOString(); await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(tName)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, prison_until: untilIso, updated_at: new Date().toISOString() }) }); showSingleBotQA({ q: 'SENTENCE EXTENDED', a: `${tName} locked for ${hours} hour(s).` }); }
 
   function updateActionButtonsVisibility() { const bombBtn = document.getElementById('bomb-kick-btn'), starBtn = document.getElementById('star-sup-btn'), supKickBtn = document.getElementById('sup-kick-btn'); const custom = isCustomRoomId(activeRoomId), prison = isPrisonRoom(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername(), dev = isDevUser(me); if (bombBtn) { bombBtn.classList.toggle('bottom-left', custom); const showBomb = isRegisteredUser && (custom || dev); bombBtn.classList.toggle('show', showBomb); bombBtn.classList.toggle('armed', Boolean(showBomb && (prison || getNearestOtherUser()))); } if (starBtn) starBtn.classList.toggle('show', Boolean(custom && cr && normalizeUsernameKey(cr.owner_username) === me)); if (supKickBtn) supKickBtn.classList.toggle('show', Boolean(custom && cr && isSupervisorOfRoom(cr, me))); }
@@ -1112,7 +1198,6 @@
       const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&created_at=gte.${sinceIso}&order=created_at.desc&limit=8`, { headers: hvHeaders() });
       if (!res.ok) return;
       const rows = (await res.json()).reverse();
-      // Check for [PRISON_CMD:target:prisonRoomId:untilIso:byDev] broadcast
       for (const r of rows) {
         const msg = String(r.message || '');
         if (msg.startsWith('[PRISON_CMD:') && msg.endsWith(']')) {
@@ -1127,9 +1212,21 @@
             return;
           }
         }
+        if (msg.startsWith('[RELEASE_CMD:') && msg.endsWith(']')) {
+          const parts = msg.slice(13, -1).split(':');
+          const tUser = normalizeUsernameKey(parts[0] || ''), destRoom = parts[1] || '';
+          if (tUser === uname && !isDevUser(uname) && destRoom && activeRoomId !== destRoom && !isRoomWarping) {
+            prisonUntilMs = 0;
+            prisonSentByDev = false;
+            saveUserPrisonLock(uname, 0);
+            updatePrisonCountdownUI();
+            await switchRobBotRoom(destRoom, true);
+            return;
+          }
+        }
       }
       const botMsg = chatHistoryItems.find(m => m.sender === 'bot');
-      chatHistoryItems = rows.filter(r => !String(r.message || '').startsWith('[PRISON_CMD:')).slice(-4).map(r => ({ sender: 'user', name: normalizeUsernameKey(r.username) === uname ? 'You' : normalizeUsernameKey(r.username), text: r.message, avatar: r.avatar, isMe: normalizeUsernameKey(r.username) === uname }));
+      chatHistoryItems = rows.filter(r => !String(r.message || '').startsWith('[PRISON_CMD:') && !String(r.message || '').startsWith('[RELEASE_CMD:')).slice(-4).map(r => ({ sender: 'user', name: normalizeUsernameKey(r.username) === uname ? 'You' : normalizeUsernameKey(r.username), text: r.message, avatar: r.avatar, isMe: normalizeUsernameKey(r.username) === uname }));
       if (botMsg && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) chatHistoryItems.push(botMsg);
       renderChatOverlay();
     } catch (_) {}
