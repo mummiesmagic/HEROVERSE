@@ -91,7 +91,7 @@
     /* Snow Floating Gift Boxes Arena & Collapsible Yellow Controls */
     #snow-shoot-layer { display: none; position: fixed; inset: 54px 0 calc(62px + env(safe-area-inset-bottom)) 0; z-index: 26; pointer-events: none; overflow: hidden; }
     #snow-shoot-layer.active { display: block; }
-    .snow-gift-box { position: absolute; width: 68px; height: 68px; border: none; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; animation: hvGiftFloat 2.8s ease-in-out infinite; transition: transform 0.16s ease, opacity 0.2s ease; }
+    .snow-gift-box { position: absolute; width: 72px; height: 72px; border: none; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; animation: hvGiftFloat 2.8s ease-in-out infinite; transition: transform 0.16s ease, opacity 0.2s ease; }
     .snow-gift-box::before, .snow-gift-box::after { content: none; }
     .snow-gift-box img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.65)); }
     .snow-gift-box:active { transform: scale(0.92); }
@@ -406,7 +406,7 @@
         <button class="snow-pack-btn" type="button" onclick="buySnowHits(3, 3.99)"><span>3 Hits</span><span>3.99 GB</span></button>
         <button class="snow-pack-btn" type="button" onclick="buySnowHits(5, 5.99)"><span>5 Hits</span><span>5.99 GB</span></button>
         <button class="snow-pack-btn" type="button" onclick="buySnowHits(10, 10.99)"><span>10 Hits</span><span>10.99 GB</span></button>
-        <button class="snow-btn hv-btn gold" type="button" onclick="spawnFloatingGiftBoxes(true)">Respawn Boxes</button>
+        <button class="snow-btn hv-btn gold" type="button" onclick="respawnSnowGiftBoxesIfAllowed()">Respawn Boxes</button>
       </div>
 
       <div id="prison-timer-box">PRISON LOCK: 60 min 00s</div>
@@ -792,7 +792,7 @@
   let selectedProfileLayout = 'default', activeVisitorUsername = '', activeDmPeer = '', dmPollTimer = null;
   let prisonUntilMs = 0, prisonSentByDev = false, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'costumes';
   let hvWheelDeg = 0, hvWheelSpinning = false, lotteryTickerId = null;
-  let snowControlsOpen = false, snowHitsLeft = 0;
+  let snowControlsOpen = false, snowHitsLeft = 0, snowBatchOpened = 0, snowInitialSpawned = false;
   let roomEnteredAtIso = new Date().toISOString(), roomEpochMs = Date.now();
   let customRoomsCache = [], activeCustomRoom = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
@@ -820,7 +820,7 @@
   function saveInventory(inv, uname = getCurrentHvUsername()) { localStorage.setItem(getInventoryKey(uname), JSON.stringify(inv)); }
   function hasActiveCostumeTrial(costumeId, uname = getCurrentHvUsername()) { const inv = ensureInventory(uname); if (!inv.trialCostumeId || inv.trialExpiresAt <= Date.now()) return false; return !costumeId || inv.trialCostumeId === costumeId; }
 
-  /* Menu -> Game -> Snow Shoot Floating Gift Boxes */
+  /* Menu -> Game -> Snow Shoot 5-Box Batch Logic */
   function toggleGameDrawer() { document.getElementById('drawer-game-panel').classList.toggle('open'); }
   function toggleSnowShootRoomsPanel() {
     const panel = document.getElementById('drawer-snow-rooms-panel');
@@ -829,7 +829,7 @@
   }
   async function enterSnowShootRoom(roomId) {
     if (!isRegisteredUser) { showSingleBotQA({ q: 'Login Required', a: 'Login karke Snow Shoot rooms join karein.' }); return; }
-    snowControlsOpen = false;
+    snowControlsOpen = false; snowBatchOpened = 0; snowInitialSpawned = false;
     await switchRobBotRoom(roomId, true);
   }
   function showSnowBanner(msg) { const b = document.getElementById('snow-status-banner'); if (!b) return; b.textContent = msg; b.classList.add('show'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('show'), 2400); }
@@ -838,7 +838,21 @@
     const uname = getCurrentHvUsername();
     if (!isRegisteredUser || !uname || uname === 'guest') { showSnowBanner('Login karein.'); return; }
     if (!isDevUser(uname)) { const spend = spendGbCoins(costGb, ''); if (!spend.ok) { showSnowBanner(spend.msg); return; } }
-    snowHitsLeft += hits; syncSnowHud(); showSnowBanner(`Added ${hits} Hit(s)`);
+    snowHitsLeft += hits;
+    const layer = document.getElementById('snow-shoot-layer');
+    if (layer && layer.querySelectorAll('.snow-gift-box').length === 0) {
+      snowBatchOpened = 0;
+      spawnFiveGiftBoxes();
+    }
+    syncSnowHud();
+    showSnowBanner(`Added ${hits} Hit(s)`);
+  }
+  function respawnSnowGiftBoxesIfAllowed() {
+    const uname = getCurrentHvUsername();
+    if (!isDevUser(uname) && snowHitsLeft <= 0) { showSnowBanner('Pehle Hits kharidein.'); return; }
+    snowBatchOpened = 0;
+    spawnFiveGiftBoxes();
+    showSnowBanner('5 Gift Boxes ready');
   }
   function pickFloatingGiftReward() {
     const r = Math.random();
@@ -847,24 +861,24 @@
     if (r < 0.88) return { type: 'SMALLGOLD', img: 'SMALLGOLD.png', pts: 25, label: 'SMALLGOLD' };
     return { type: 'EMPTY', img: '', pts: 0, label: 'EMPTY' };
   }
-  function spawnFloatingGiftBoxes(force = false) {
+  function spawnFiveGiftBoxes() {
     const layer = document.getElementById('snow-shoot-layer');
     if (!layer || !isSnowRoom(activeRoomId)) return;
-    if (!force && layer.querySelectorAll('.snow-gift-box').length > 0) return;
     layer.querySelectorAll('.snow-gift-box').forEach(n => n.remove());
-    const coords = [[14,18],[44,14],[74,20],[22,42],[56,38],[80,48],[18,66],[50,62],[76,70]];
-    coords.forEach(([leftPct, topPct], idx) => {
+    const coords = [[14,20],[66,18],[40,42],[16,66],[68,64]];
+    SNOW_GIFT_IMAGES.forEach((giftImg, idx) => {
+      const [leftPct, topPct] = coords[idx];
       const box = document.createElement('button');
-      const giftImg = SNOW_GIFT_IMAGES[idx % SNOW_GIFT_IMAGES.length];
       box.type = 'button';
       box.className = 'snow-gift-box';
       box.style.left = `${leftPct}%`;
       box.style.top = `${topPct}%`;
-      box.style.animationDelay = `${(idx * 0.27).toFixed(2)}s`;
+      box.style.animationDelay = `${(idx * 0.25).toFixed(2)}s`;
       box.innerHTML = `<img src="${giftImg}" alt="${giftImg}" onerror="this.style.display='none'" />`;
       box.onclick = () => openFloatingGiftBox(box, leftPct, topPct);
       layer.appendChild(box);
     });
+    snowInitialSpawned = true;
   }
   function openFloatingGiftBox(boxEl, leftPct, topPct) {
     const uname = getCurrentHvUsername();
@@ -874,12 +888,13 @@
       snowHitsLeft -= 1;
     }
     boxEl.remove();
+    snowBatchOpened += 1;
     const reward = pickFloatingGiftReward();
     const layer = document.getElementById('snow-shoot-layer');
     const pop = document.createElement('div');
     pop.className = 'snow-gift-reveal';
-    pop.style.left = `calc(${leftPct}% + 34px)`;
-    pop.style.top = `calc(${topPct}% + 34px)`;
+    pop.style.left = `calc(${leftPct}% + 36px)`;
+    pop.style.top = `calc(${topPct}% + 36px)`;
     pop.innerHTML = (reward.img ? `<img src="${reward.img}" alt="${reward.label}" onerror="this.style.display='none'" />` : '') + `<span class="snow-gift-reveal-lbl">${reward.label}</span>`;
     layer.appendChild(pop);
     setTimeout(() => pop.remove(), 1300);
@@ -891,19 +906,24 @@
       syncAuthorityBoxes(uname, reward.type);
     }
     showSnowBanner(reward.pts > 0 ? `Won ${reward.label}` : 'Empty box');
+
+    // For 10-hit packs: after first 5 boxes are opened and hits still remain, spawn the next 5 boxes
+    if (snowBatchOpened >= 5 && (isDevUser(uname) || snowHitsLeft > 0)) {
+      snowBatchOpened = 0;
+      setTimeout(() => spawnFiveGiftBoxes(), 650);
+    }
     syncSnowHud();
-    if (layer.querySelectorAll('.snow-gift-box').length === 0) setTimeout(() => spawnFloatingGiftBoxes(true), 900);
   }
   function syncSnowHud() {
     const toggleBtn = document.getElementById('snow-controls-toggle-btn'), panel = document.getElementById('snow-hud-panel'), layer = document.getElementById('snow-shoot-layer');
     const active = isSnowRoom(activeRoomId);
     if (toggleBtn) toggleBtn.classList.toggle('show', active);
     if (layer) layer.classList.toggle('active', active);
-    if (!active) { snowControlsOpen = false; panel?.classList.remove('open'); layer?.querySelectorAll('.snow-gift-box').forEach(n => n.remove()); return; }
+    if (!active) { snowControlsOpen = false; snowInitialSpawned = false; panel?.classList.remove('open'); layer?.querySelectorAll('.snow-gift-box').forEach(n => n.remove()); return; }
     panel?.classList.toggle('open', snowControlsOpen);
     const uname = getCurrentHvUsername();
     document.getElementById('snow-hits-left-label').textContent = `Hits Left: ${isDevUser(uname) ? '∞' : snowHitsLeft}`;
-    spawnFloatingGiftBoxes(false);
+    if (!snowInitialSpawned) spawnFiveGiftBoxes();
   }
 
   function getAuthorityKey(uname = getCurrentHvUsername()) { return `hv_authority_${uname && uname !== 'guest' ? uname : 'guest'}`; }
