@@ -87,6 +87,8 @@
     .status-note { font-size: 11px; color: #bae6fd; line-height: 1.35; }
     .status-note.err { color: #fca5a5; }
     .status-note.ok { color: #4ade80; }
+    .recovery-code-box { padding: 10px; border-radius: 10px; background: #020617; border: 1.5px dashed #facc15; color: #fde047; font-family: 'Courier New', Consolas, monospace; font-size: 16px; font-weight: 900; text-align: center; letter-spacing: 1.5px; user-select: all; }
+    .link-btn { background: none; border: none; color: #38bdf8; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; align-self: center; padding: 4px; }
 
     #prison-key-btn { position: fixed; left: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 86; padding: 8px 13px; border-radius: 999px; border: 2px solid #fef08a; background: linear-gradient(135deg, #facc15, #eab308); color: #09090b; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; font-weight: 900; display: none; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 0 18px rgba(250, 204, 21, 0.8); }
     #prison-key-btn.show { display: inline-flex; }
@@ -122,6 +124,7 @@
     .gb-pack-price { padding: 3px 9px; border-radius: 999px; background: rgba(22, 163, 74, 0.25); border: 1px solid #4ade80; color: #bbf7d0; font-size: 11.5px; font-weight: 900; white-space: nowrap; }
 
     .shop-tabs-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .forgot-tabs-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
     .shop-tab-btn { padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: #1e293b; color: #cbd5e1; font-size: 10.5px; font-weight: 800; cursor: pointer; text-align: center; }
     .shop-tab-btn.active { border-color: #facc15; background: rgba(250,204,21,0.2); color: #fde047; }
     .shop-card-box { padding: 10px; border-radius: 10px; background: #1e293b; border: 1px solid rgba(148,163,184,0.28); display: flex; flex-direction: column; gap: 6px; }
@@ -394,9 +397,20 @@
           <div id="register-dropdown" class="drawer-dropdown">
             <input id="reg-username" class="hv-input" type="text" placeholder="Username (unique)" autocomplete="off" />
             <input id="reg-password" class="hv-input" type="password" placeholder="Create password (min 6 chars)" autocomplete="off" />
+            <input id="reg-sec-q" class="hv-input" type="text" placeholder="Security Q (e.g. Favorite hero?)" autocomplete="off" />
+            <input id="reg-sec-a" class="hv-input" type="text" placeholder="Security Answer (optional backup)" autocomplete="off" />
             <button class="hv-btn blue" type="button" onclick="registerWithUsernamePassword()">Register Account</button>
             <div id="reg-status-note" class="status-note">Username aur password se instant account banega.</div>
           </div>
+          <button class="drawer-item-btn" type="button" onclick="toggleChangePassDropdown()"><span>Change Password</span><span>🔑</span></button>
+          <div id="change-pass-dropdown" class="drawer-dropdown">
+            <input id="cp-old-pass" class="hv-input" type="password" placeholder="Current password" autocomplete="off" />
+            <input id="cp-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" />
+            <input id="cp-confirm-pass" class="hv-input" type="password" placeholder="Confirm new password" autocomplete="off" />
+            <button class="hv-btn blue" type="button" onclick="changeUserPassword()">Update Password</button>
+            <div id="cp-status-note" class="status-note"></div>
+          </div>
+          <button id="drawer-dev-resets-btn" class="drawer-item-btn" type="button" style="display:none;" onclick="openDevResetQueueModal()"><span>Reset Tickets (Dev)</span><span>🛡️</span></button>
           <label style="font-size:11.5px;color:#bae6fd;">Planet size: <span id="planet-size-label">100%</span></label>
           <input id="planet-size-slider" type="range" min="80" max="140" step="5" value="100" oninput="setPlanetWorldSize(this.value)" />
           <button class="drawer-item-btn" type="button" onclick="closeSideDrawer(); openScreen('login-form-page');"><span>Account Login</span><span>🔐</span></button>
@@ -529,8 +543,42 @@
         <input id="login-username" class="hv-input" type="text" placeholder="Username" autocomplete="off" />
         <input id="login-password" class="hv-input" type="password" placeholder="Password" autocomplete="off" />
         <button class="hv-btn" type="button" onclick="loginWithUsernamePassword()">Login</button>
+        <button class="link-btn" type="button" onclick="openForgotPasswordModal()">Forgot Password?</button>
         <div id="login-status-note" class="status-note"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Recovery Code One-Time Card Modal -->
+  <div id="hv-recovery-card-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
+    <div class="modal-card gold-border" onclick="event.stopPropagation()">
+      <div class="drawer-header"><span>SAVE RECOVERY CODE</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
+      <div class="status-note">Password bhool jaane par is code se account recover hoga. Ise screenshot ya copy karke safe rakhein:</div>
+      <div id="hv-new-recovery-code" class="recovery-code-box">HV-0000-00</div>
+      <button class="hv-btn gold" type="button" onclick="copyRecoveryCode()">Copy Recovery Code</button>
+      <div id="hv-copy-rc-note" class="status-note ok"></div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="hv-forgot-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
+    <div class="modal-card gold-border" onclick="event.stopPropagation()">
+      <div class="drawer-header"><span>FORGOT PASSWORD</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
+      <div class="forgot-tabs-bar">
+        <button class="shop-tab-btn active" data-ftab="code" type="button" onclick="switchForgotTab('code')">Backup Code</button>
+        <button class="shop-tab-btn" data-ftab="secq" type="button" onclick="switchForgotTab('secq')">Security Q</button>
+        <button class="shop-tab-btn" data-ftab="ticket" type="button" onclick="switchForgotTab('ticket')">Ask Dev</button>
+      </div>
+      <div id="hv-forgot-body" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div id="hv-forgot-status" class="status-note"></div>
+    </div>
+  </div>
+
+  <!-- Dev Reset Tickets Queue Modal -->
+  <div id="hv-dev-resets-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
+    <div class="modal-card gold-border" onclick="event.stopPropagation()">
+      <div class="drawer-header"><span>RESET TICKETS (DEV)</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
+      <div id="hv-dev-resets-list" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -673,6 +721,7 @@
   const PRESENCE_KEY = 'sb_publishable_pcsm36y8lAP7q_qi17iScw_PZJmQ2ru';
   const SESSION_STORAGE_KEY = 'hv_active_session_v1';
   const CLAIMED_KEYS_STORAGE = 'hv_claimed_username_keys_v1';
+  const RESET_TICKETS_STORAGE = 'hv_reset_tickets_v1';
   const ONLINE_WINDOW_MS = 120000;
   const PRISON_DURATION_MS = 60 * 60 * 1000;
   const KICK_NA_DURATION_MS = 15 * 24 * 60 * 60 * 1000;
@@ -766,6 +815,157 @@
     if (getClaimedKeys().has(key)) return { blocked: true, reason: 'This username (or lookalike) is already taken.' };
     try { const res = await fetch(`${PRESENCE_URL}?select=username&limit=500`, { headers: hvHeaders() }); if (res.ok && (await res.json()).some(r => normalizeUsernameKey(r.username) === key)) { saveClaimedKey(key); return { blocked: true, reason: 'This username (or lookalike) is already taken.' }; } } catch (_) {}
     return { blocked: false, key };
+  }
+
+  /* Password Recovery Code & Security Helpers */
+  function generateRecoveryCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const pick = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `HV-${pick(4)}-${pick(2)}`;
+  }
+  function getRecoveryMetaKey(uname) { return `hv_recovery_meta_${normalizeUsernameKey(uname)}`; }
+  function saveRecoveryMeta(uname, meta) { localStorage.setItem(getRecoveryMetaKey(uname), JSON.stringify(meta)); }
+  function loadRecoveryMeta(uname) { try { return JSON.parse(localStorage.getItem(getRecoveryMetaKey(uname)) || 'null'); } catch (_) { return null; } }
+  function showRecoveryCodeModal(code) {
+    closeHvFriendsModals();
+    document.getElementById('hv-new-recovery-code').textContent = code;
+    document.getElementById('hv-copy-rc-note').textContent = '';
+    document.getElementById('hv-recovery-card-modal').classList.add('open');
+  }
+  async function copyRecoveryCode() {
+    const code = document.getElementById('hv-new-recovery-code').textContent.trim();
+    const note = document.getElementById('hv-copy-rc-note');
+    try { await navigator.clipboard.writeText(code); note.textContent = 'Copied! Ise safe jagah save kar lein.'; }
+    catch (_) { note.textContent = 'Code ko select karke copy karein.'; }
+  }
+
+  function toggleChangePassDropdown() {
+    document.getElementById('change-pass-dropdown')?.classList.toggle('open');
+  }
+  async function changeUserPassword() {
+    const uname = getCurrentHvUsername();
+    const oldPassword = document.getElementById('cp-old-pass').value;
+    const newPassword = document.getElementById('cp-new-pass').value;
+    const confirmPassword = document.getElementById('cp-confirm-pass').value;
+    const note = document.getElementById('cp-status-note');
+    if (!isRegisteredUser || !uname || uname === 'guest') { note.textContent = 'Pehle account login karein.'; note.className = 'status-note err'; return; }
+    if (!oldPassword || newPassword.length < 6) { note.textContent = 'Current password aur min 6 chars ka naya password dalein.'; note.className = 'status-note err'; return; }
+    if (newPassword !== confirmPassword) { note.textContent = 'New password aur Confirm password match nahi kar rahe.'; note.className = 'status-note err'; return; }
+    try {
+      const res = await fetch(`${API_AUTH_BASE}/change-password`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: uname, old_password: oldPassword, new_password: newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) { note.textContent = data.error || 'Password update failed.'; note.className = 'status-note err'; return; }
+      ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; });
+      note.textContent = 'Password successfully updated!'; note.className = 'status-note ok';
+    } catch (_) {
+      const users = getLocalUsers();
+      if (!users[uname] || users[uname].password !== oldPassword) { note.textContent = 'Current password galat hai.'; note.className = 'status-note err'; return; }
+      users[uname].password = newPassword; saveLocalUsers(users);
+      ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; });
+      note.textContent = 'Local password updated!'; note.className = 'status-note ok';
+    }
+  }
+
+  let activeForgotTab = 'code';
+  function openForgotPasswordModal() {
+    closeHvFriendsModals();
+    document.getElementById('hv-forgot-modal').classList.add('open');
+    switchForgotTab('code');
+  }
+  function switchForgotTab(tab) {
+    activeForgotTab = tab;
+    document.querySelectorAll('#hv-forgot-modal [data-ftab]').forEach(b => b.classList.toggle('active', b.dataset.ftab === tab));
+    const body = document.getElementById('hv-forgot-body'), status = document.getElementById('hv-forgot-status');
+    status.textContent = '';
+    if (tab === 'code') {
+      body.innerHTML =
+        `<input id="fp-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" />` +
+        `<input id="fp-code" class="hv-input" type="text" placeholder="Recovery Code (e.g. HV-XXXX-XX)" autocomplete="off" />` +
+        `<input id="fp-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" />` +
+        `<button class="hv-btn" type="button" onclick="resetPasswordWithCode()">Reset Password</button>`;
+    } else if (tab === 'secq') {
+      body.innerHTML =
+        `<input id="fp-sq-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" />` +
+        `<input id="fp-sq-ans" class="hv-input" type="text" placeholder="Security Answer" autocomplete="off" />` +
+        `<input id="fp-sq-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" />` +
+        `<button class="hv-btn blue" type="button" onclick="resetPasswordWithSecQ()">Reset Password</button>`;
+    } else {
+      body.innerHTML =
+        `<div class="status-note">Agar Recovery Code aur Security Answer dono bhool gaye hain, to Developer King/Queeny ko reset request bhejein.</div>` +
+        `<input id="fp-tk-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" />` +
+        `<input id="fp-tk-note" class="hv-input" type="text" placeholder="Proof / Note (e.g. last room, hero)" autocomplete="off" />` +
+        `<button class="hv-btn gold" type="button" onclick="submitDevResetTicket()">Send Reset Request</button>`;
+    }
+  }
+  async function resetPasswordWithCode() {
+    const uname = normalizeUsernameKey(document.getElementById('fp-user').value.trim());
+    const code = document.getElementById('fp-code').value.trim().toUpperCase();
+    const newPass = document.getElementById('fp-new-pass').value;
+    const status = document.getElementById('hv-forgot-status');
+    if (!uname || !code || newPass.length < 6) { status.textContent = 'Username, Recovery Code aur min 6 chars password dalein.'; status.className = 'status-note err'; return; }
+    try {
+      const res = await fetch(`${API_AUTH_BASE}/reset-password`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: uname, recovery_code: code, new_password: newPass })
+      });
+      const data = await res.json();
+      if (!res.ok) { status.textContent = data.error || 'Invalid code.'; status.className = 'status-note err'; return; }
+      status.textContent = 'Password reset! Ab Login karein.'; status.className = 'status-note ok';
+    } catch (_) {
+      const meta = loadRecoveryMeta(uname), users = getLocalUsers();
+      if (!meta || meta.code !== code || !users[uname]) { status.textContent = 'Invalid username ya recovery code.'; status.className = 'status-note err'; return; }
+      users[uname].password = newPass; saveLocalUsers(users);
+      status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok';
+    }
+  }
+  async function resetPasswordWithSecQ() {
+    const uname = normalizeUsernameKey(document.getElementById('fp-sq-user').value.trim());
+    const ans = document.getElementById('fp-sq-ans').value.trim().toLowerCase();
+    const newPass = document.getElementById('fp-sq-new-pass').value;
+    const status = document.getElementById('hv-forgot-status');
+    if (!uname || !ans || newPass.length < 6) { status.textContent = 'Sabhi fields aur min 6 chars password bharein.'; status.className = 'status-note err'; return; }
+    try {
+      const res = await fetch(`${API_AUTH_BASE}/reset-password`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: uname, security_answer: ans, new_password: newPass })
+      });
+      const data = await res.json();
+      if (!res.ok) { status.textContent = data.error || 'Answer match nahi hua.'; status.className = 'status-note err'; return; }
+      status.textContent = 'Password reset! Ab Login karein.'; status.className = 'status-note ok';
+    } catch (_) {
+      const meta = loadRecoveryMeta(uname), users = getLocalUsers();
+      if (!meta || !meta.secA || meta.secA.toLowerCase() !== ans || !users[uname]) { status.textContent = 'Security answer galat hai.'; status.className = 'status-note err'; return; }
+      users[uname].password = newPass; saveLocalUsers(users);
+      status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok';
+    }
+  }
+  function getResetTickets() { try { return JSON.parse(localStorage.getItem(RESET_TICKETS_STORAGE) || '[]'); } catch (_) { return []; } }
+  function saveResetTickets(list) { localStorage.setItem(RESET_TICKETS_STORAGE, JSON.stringify(list)); }
+  async function submitDevResetTicket() {
+    const uname = normalizeUsernameKey(document.getElementById('fp-tk-user').value.trim());
+    const noteText = document.getElementById('fp-tk-note').value.trim();
+    const status = document.getElementById('hv-forgot-status');
+    if (!uname) { status.textContent = 'Username likhein.'; status.className = 'status-note err'; return; }
+    const list = getResetTickets();
+    list.unshift({ id: Date.now(), username: uname, note: noteText || 'No note', at: new Date().toLocaleString() });
+    saveResetTickets(list);
+    try {
+      await fetch(DM_URL, {
+        method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ sender_username: uname, recipient_username: 'king', message: `[RESET TICKET] ${uname}: ${noteText || 'Needs password reset'}`, is_read: false })
+      });
+    } catch (_) {}
+    status.textContent = 'Reset request King ko bhej di gayi hai.'; status.className = 'status-note ok';
+  }
+  function openDevResetQueueModal() {
+    if (!isDevUser()) return;
+    closeSideDrawer(); closeHvFriendsModals();
+    const box = document.getElementById('hv-dev-resets-list'), list = getResetTickets();
+    box.innerHTML = list.length ? list.map(t => `<div class="friend-row-card" style="flex-direction:column;align-items:flex-start;"><div><b style="color:#fde047;">${t.username}</b> <span class="status-note">(${t.at})</span></div><div class="status-note">${t.note}</div></div>`).join('') : `<div class="status-note">Koi pending reset ticket nahi hai.</div>`;
+    document.getElementById('hv-dev-resets-modal').classList.add('open');
   }
 
   const PRISON_ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: `prison-${i + 1}`, name: `Prison *${i + 1}`, bg: 'Prison.png' }));
@@ -1158,7 +1358,7 @@
   }
   async function extendPrisonHours(hours) { document.getElementById('prison-extend-dropdown').classList.remove('open'); if (!isDevUser() || !isPrisonRoom(activeRoomId)) return; const target = getNearestOtherUser(); if (!target || !target.name) { showSingleBotQA({ q: 'No Inmate Nearby', a: 'Swipe near an inmate in Prison first.' }); return; } const tName = normalizeUsernameKey(target.name); if (isDevUser(tName)) return; const untilIso = new Date(Date.now() + hours * 3600000).toISOString(); await fetch(`${PRESENCE_URL}?username=ilike.${encodeURIComponent(tName)}`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, prison_until: untilIso, updated_at: new Date().toISOString() }) }); showSingleBotQA({ q: 'SENTENCE EXTENDED', a: `${tName} locked for ${hours} hour(s).` }); }
 
-  function updateActionButtonsVisibility() { const bombBtn = document.getElementById('bomb-kick-btn'), starBtn = document.getElementById('star-sup-btn'), supKickBtn = document.getElementById('sup-kick-btn'); const custom = isCustomRoomId(activeRoomId), prison = isPrisonRoom(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername(), dev = isDevUser(me); if (bombBtn) { bombBtn.classList.toggle('bottom-left', custom); const showBomb = isRegisteredUser && (custom || dev); bombBtn.classList.toggle('show', showBomb); bombBtn.classList.toggle('armed', Boolean(showBomb && (prison || getNearestOtherUser()))); } if (starBtn) starBtn.classList.toggle('show', Boolean(custom && cr && normalizeUsernameKey(cr.owner_username) === me)); if (supKickBtn) supKickBtn.classList.toggle('show', Boolean(custom && cr && isSupervisorOfRoom(cr, me))); }
+  function updateActionButtonsVisibility() { const bombBtn = document.getElementById('bomb-kick-btn'), starBtn = document.getElementById('star-sup-btn'), supKickBtn = document.getElementById('sup-kick-btn'), devResBtn = document.getElementById('drawer-dev-resets-btn'); const custom = isCustomRoomId(activeRoomId), prison = isPrisonRoom(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername(), dev = isDevUser(me); if (bombBtn) { bombBtn.classList.toggle('bottom-left', custom); const showBomb = isRegisteredUser && (custom || dev); bombBtn.classList.toggle('show', showBomb); bombBtn.classList.toggle('armed', Boolean(showBomb && (prison || getNearestOtherUser()))); } if (starBtn) starBtn.classList.toggle('show', Boolean(custom && cr && normalizeUsernameKey(cr.owner_username) === me)); if (supKickBtn) supKickBtn.classList.toggle('show', Boolean(custom && cr && isSupervisorOfRoom(cr, me))); if (devResBtn) devResBtn.style.display = dev ? 'flex' : 'none'; }
 
   function updateRoomTopBarUI() {
     const prisonBtn = document.getElementById('prison-room-toggle-btn'), robBtn = document.getElementById('rob-room-toggle-btn'), ownerBtn = document.getElementById('custom-owner-room-btn');
@@ -1176,7 +1376,7 @@
   function openShopModal(tab = 'costumes') { closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI(); document.getElementById('hv-shop-modal').classList.add('open'); switchShopTab(tab === 'auras' ? 'costumes' : tab); }
   function switchShopTab(tab) {
     activeShopTab = tab;
-    document.querySelectorAll('.shop-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('#hv-shop-modal .shop-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     const body = document.getElementById('hv-shop-body'), status = document.getElementById('hv-shop-status');
     status.textContent = '';
     if (tab === 'costumes') {
@@ -1313,10 +1513,42 @@
   function startBotCycle() { if (botTimer) clearInterval(botTimer); const run = () => { if (isPrisonRoom(activeRoomId) || isSnowRoom(activeRoomId) || isCustomRoomId(activeRoomId)) { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); renderChatOverlay(); return; } showSingleBotQA(robBotQA[botIndex % robBotQA.length]); botIndex++; }; run(); botTimer = setInterval(run, 6500); }
 
   function completeRegisteredSession(username, heroAvatar, serverRoomId) { const clean = normalizeUsernameKey(username); isRegisteredUser = true; prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); if (!isAuraUnlockedForMe(activeAuraId, clean)) activeAuraId = ''; const room = (isPrisonRoom(serverRoomId) && (isDevUser(clean) || prisonUntilMs > Date.now())) ? serverRoomId : computeAssignedRoomId(clean); document.getElementById('session-user-pill').textContent = clean; saveClaimedKey(clean); persistSessionState(); setUserRoomPresence(clean, room, heroAvatar); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); switchRobBotRoom(room, true); refreshInboxBadge(); updatePrisonCountdownUI(); }
-  async function registerWithUsernamePassword() { const rawUser = document.getElementById('reg-username').value.trim(), password = document.getElementById('reg-password').value, note = document.getElementById('reg-status-note'), check = await isUsernameTakenOrReserved(rawUser, false); if (check.blocked) { note.textContent = check.reason; note.className = 'status-note err'; return; } if (!/^[a-z0-9_]{3,16}$/.test(check.key)) { note.textContent = 'Username 3-16 English letters/digits/_ ho.'; note.className = 'status-note err'; return; } if (password.length < 6) { note.textContent = 'Password min 6 chars ho.'; note.className = 'status-note err'; return; } const hero = getActiveHeroDisplay(); try { const res = await fetch(`${API_AUTH_BASE}/register-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: check.key, password, hero_name: hero.name }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(check.key, hero.avatar, data.room_id); note.textContent = 'Account created!'; note.className = 'status-note ok'; } catch (_) { const users = getLocalUsers(); if (users[check.key]) { note.textContent = 'Username already exists.'; note.className = 'status-note err'; return; } users[check.key] = { username: check.key, password }; saveLocalUsers(users); activeSession = { username: check.key }; completeRegisteredSession(check.key, hero.avatar); note.textContent = 'Local account created!'; note.className = 'status-note ok'; } }
+  async function registerWithUsernamePassword() {
+    const rawUser = document.getElementById('reg-username').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const secQ = (document.getElementById('reg-sec-q')?.value || '').trim();
+    const secA = (document.getElementById('reg-sec-a')?.value || '').trim();
+    const note = document.getElementById('reg-status-note');
+    const check = await isUsernameTakenOrReserved(rawUser, false);
+    if (check.blocked) { note.textContent = check.reason; note.className = 'status-note err'; return; }
+    if (!/^[a-z0-9_]{3,16}$/.test(check.key)) { note.textContent = 'Username 3-16 English letters/digits/_ ho.'; note.className = 'status-note err'; return; }
+    if (password.length < 6) { note.textContent = 'Password min 6 chars ho.'; note.className = 'status-note err'; return; }
+    const recoveryCode = generateRecoveryCode();
+    const hero = getActiveHeroDisplay();
+    try {
+      const res = await fetch(`${API_AUTH_BASE}/register-user`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: check.key, password, hero_name: hero.name, recovery_code: recoveryCode, security_question: secQ, security_answer: secA })
+      });
+      const data = await res.json();
+      if (!res.ok) { note.textContent = data.error || 'Failed.'; note.className = 'status-note err'; return; }
+      saveRecoveryMeta(check.key, { code: recoveryCode, secQ, secA });
+      activeSession = data; completeRegisteredSession(check.key, hero.avatar, data.room_id);
+      note.textContent = 'Account created!'; note.className = 'status-note ok';
+      showRecoveryCodeModal(data.recovery_code || recoveryCode);
+    } catch (_) {
+      const users = getLocalUsers();
+      if (users[check.key]) { note.textContent = 'Username already exists.'; note.className = 'status-note err'; return; }
+      users[check.key] = { username: check.key, password }; saveLocalUsers(users);
+      saveRecoveryMeta(check.key, { code: recoveryCode, secQ, secA });
+      activeSession = { username: check.key }; completeRegisteredSession(check.key, hero.avatar);
+      note.textContent = 'Local account created!'; note.className = 'status-note ok';
+      showRecoveryCodeModal(recoveryCode);
+    }
+  }
   async function loginWithUsernamePassword() { const rawUser = document.getElementById('login-username').value.trim(), password = document.getElementById('login-password').value, note = document.getElementById('login-status-note'), hero = getActiveHeroDisplay(), clean = normalizeUsernameKey(rawUser); try { const res = await fetch(`${API_AUTH_BASE}/login-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: clean, password }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(normalizeUsernameKey(data.username || clean), hero.avatar, data.room_id); openScreen('chat-window-page'); } catch (_) { const u = getLocalUsers()[clean]; if (!u || u.password !== password) { note.textContent = 'Invalid login.'; note.className = 'status-note err'; return; } activeSession = { username: u.username }; completeRegisteredSession(u.username, hero.avatar); openScreen('chat-window-page'); } }
 
-  function closeHvFriendsModals() { ['hv-search-modal', 'hv-friends-modal', 'hv-requests-modal', 'hv-inbox-modal', 'hv-dm-modal', 'hv-authority-modal', 'hv-shop-modal', 'hv-topup-modal', 'hv-popular-rooms-modal', 'hv-create-room-modal', 'hv-blacklist-modal', 'hv-edit-room-modal'].forEach(id => document.getElementById(id).classList.remove('open')); activeDmPeer = ''; if (dmPollTimer) { clearInterval(dmPollTimer); dmPollTimer = null; } }
+  function closeHvFriendsModals() { ['hv-search-modal', 'hv-friends-modal', 'hv-requests-modal', 'hv-inbox-modal', 'hv-dm-modal', 'hv-authority-modal', 'hv-shop-modal', 'hv-topup-modal', 'hv-popular-rooms-modal', 'hv-create-room-modal', 'hv-blacklist-modal', 'hv-edit-room-modal', 'hv-recovery-card-modal', 'hv-forgot-modal', 'hv-dev-resets-modal'].forEach(id => document.getElementById(id)?.classList.remove('open')); activeDmPeer = ''; if (dmPollTimer) { clearInterval(dmPollTimer); dmPollTimer = null; } }
   function openUserSearchModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-search-modal').classList.add('open'); document.getElementById('hv-search-input').value = ''; document.getElementById('hv-search-results').innerHTML = `<div class="status-note">Username likh kar Search dabayein.</div>`; document.getElementById('hv-search-input').focus(); }
   function openFriendsListModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-friends-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
   function openFriendRequestsModal() { closeSideDrawer(); closeHvFriendsModals(); document.getElementById('hv-requests-modal').classList.add('open'); refreshFriendsAndRequestsUI(); }
