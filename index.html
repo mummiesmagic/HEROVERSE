@@ -127,7 +127,6 @@
     .shop-card-box { padding: 10px; border-radius: 10px; background: #1e293b; border: 1px solid rgba(148,163,184,0.28); display: flex; flex-direction: column; gap: 6px; }
     .shop-card-title { font-size: 12.5px; font-weight: 800; color: #fde047; display: flex; justify-content: space-between; }
 
-    /* Chests Shop Cards & Shake-Reveal Stage */
     .chest-tier-card { padding: 10px; border-radius: 12px; background: #1e293b; border: 1.5px solid rgba(250,204,21,0.45); display: flex; flex-direction: column; gap: 7px; }
     .chest-tier-top { display: flex; align-items: center; gap: 10px; }
     .chest-tier-img { width: 58px; height: 58px; object-fit: contain; flex-shrink: 0; }
@@ -643,9 +642,9 @@
       <div class="drawer-header"><span>EDIT CHATROOM</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
       <label class="status-note">Background</label>
       <select id="cc-edit-bg" class="hv-input">
-        <option value="Backlo1.png">Space Planet (Backlo1.png)</option>
-        <option value="lay_blue.png">Blue Cyber (lay_blue.png)</option>
-        <option value="CHRISTMAS513.gif">Christmas Animated (CHRISTMAS513.gif)</option>
+        <option value="Backlo1.png">Space Planet</option>
+        <option value="lay_blue.png">Blue Cyber</option>
+        <option value="CHRISTMAS513.gif">Christmas Animated</option>
         <option value="ProfChrist.png">Christmas</option>
         <option value="ProfHallow.png">Halloween</option>
         <option value="ProfEaster.png">Easter</option>
@@ -838,7 +837,6 @@
   function isOwnerOfCurrentRoom(uname = getCurrentHvUsername()) { const cr = getActiveCustomRoom(); return Boolean(cr && normalizeUsernameKey(cr.owner_username) === normalizeUsernameKey(uname)); }
   function isSupervisorOfRoom(room, uname) { return Boolean(room && Array.isArray(room.supervisors) && room.supervisors.map(normalizeUsernameKey).includes(normalizeUsernameKey(uname))); }
 
-  /* Inventory & Pending Costume Trials (1d auto, 7d/15d pickable) */
   function getInventoryKey(uname = getCurrentHvUsername()) { return `hv_inventory_${uname && uname !== 'guest' ? uname : 'guest'}`; }
   function ensureInventory(uname = getCurrentHvUsername()) {
     try {
@@ -974,7 +972,6 @@
   function formatDuration(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`; }
   function openAuthorityModal() { closeSideDrawer(); closeHvFriendsModals(); const uname = getCurrentHvUsername(), st = ensureAuthorityState(uname), inv = ensureInventory(uname), now = Date.now(); const currentAura = AURAS.find(a => a.id === getCurrentAchievedAuraId(uname)), nextAura = AURAS.find(a => st.totalPoints < a.reqPoints); document.getElementById('authority-summary-card').innerHTML = `<div><b>Points:</b> ${st.totalPoints.toLocaleString()} pts</div><div><b>Current Aura:</b> ${isDevUser(uname) ? 'All (Developer)' : (currentAura ? `${currentAura.name} (${currentAura.id})` : 'None')}</div><div><b>Gifts:</b> Keys ${inv.silverKeys} · Chests ${inv.goldChests}</div><div><b>Next:</b> ${isDevUser(uname) ? 'Developer Max' : (nextAura ? `${nextAura.name} @ ${nextAura.reqPoints.toLocaleString()} pts` : 'Max')}</div>`; document.getElementById('authority-overlap-modal-strip').innerHTML = renderOverlappingAuthorityHtml(st.totalPoints); const chestRem = Math.max(0, (inv.lastGoldFreeAt || 0) + (6 * 3600000) - now), lotRem = Math.max(0, st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now); document.getElementById('authority-cooldown-note').textContent = isDevUser(uname) ? 'Developer Authority: 4 BLACKGEM + 3 YELLOWGEM' : `Gold Chest free in: ${chestRem ? formatDuration(chestRem) : 'Ready (6h)'} | Lottery free spin in: ${lotRem ? formatDuration(lotRem) : 'Ready (12h)'}`; document.getElementById('hv-authority-modal').classList.add('open'); }
 
-  /* Chest Rolling & Shake-Reveal Animation */
   function rollChestReward(tierId, uname) {
     const inv = ensureInventory(uname), r = Math.random();
     if (tierId === 'gold') {
@@ -1097,7 +1094,7 @@
     document.getElementById('owner-room-dropdown').classList.remove('open');
     const cr = getActiveCustomRoom(); if (!cr || !isOwnerOfCurrentRoom()) return;
     const sel = document.getElementById('cc-edit-bg'), existingTomb = sel.querySelector('option[value="Tomb.gif"]');
-    if (isDevUser() && !existingTomb) { const opt = document.createElement('option'); opt.value = 'Tomb.gif'; opt.textContent = 'Golden Tomb GIF (Tomb.gif)'; sel.appendChild(opt); }
+    if (isDevUser() && !existingTomb) { const opt = document.createElement('option'); opt.value = 'Tomb.gif'; opt.textContent = 'Golden Tomb'; sel.appendChild(opt); }
     else if (!isDevUser() && existingTomb) existingTomb.remove();
     sel.value = (cr.bg_url === 'Tomb.gif' && !isDevUser()) ? 'Backlo1.png' : (cr.bg_url || 'Backlo1.png');
     sel.onchange = syncEditRoomGifPreview;
