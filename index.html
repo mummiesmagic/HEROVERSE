@@ -847,7 +847,7 @@
     document.getElementById('chat-tag-chip')?.classList.remove('show');
   }
 
-  /* Incoming message vibration guards */
+  /* Incoming message vibration guards (silent to Rob Bot chat) */
   let lastVibratedRoomMsgKey = '';
   let lastVibratedDmId = 0;
 
@@ -859,16 +859,13 @@
     return raw.startsWith(`${cleanMe},`) || raw.startsWith(`${cleanMe}:`) || raw.startsWith(`@${cleanMe}`) || new RegExp(`(^|[\\s,(])@?${cleanMe}(,|\\b)`, 'i').test(raw);
   }
 
-  function vibrateIncomingRoomMessage(senderName, messageText) {
+  function vibrateIncomingRoomMessage(messageText) {
     const tagged = isMessageTaggingMe(messageText);
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate(tagged ? [220, 80, 240] : [140, 60, 140]);
       }
     } catch (_) {}
-    if (tagged) {
-      showSingleBotQA({ q: `Tagged by ${senderName || 'User'}`, a: String(messageText || '').slice(0, 90) });
-    }
   }
 
   function vibrateIncomingDm() {
@@ -1210,7 +1207,7 @@
           document.getElementById('chat-window-page')?.classList.contains('active')
         ) {
           lastVibratedRoomMsgKey = msgKey;
-          vibrateIncomingRoomMessage(senderClean, msg);
+          vibrateIncomingRoomMessage(msg);
         }
       }
       const botMsg = chatHistoryItems.find(m => m.sender === 'bot');
