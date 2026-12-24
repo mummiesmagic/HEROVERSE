@@ -549,7 +549,6 @@
     </div>
   </div>
 
-  <!-- Recovery Code One-Time Card Modal -->
   <div id="hv-recovery-card-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
     <div class="modal-card gold-border" onclick="event.stopPropagation()">
       <div class="drawer-header"><span>SAVE RECOVERY CODE</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
@@ -560,7 +559,6 @@
     </div>
   </div>
 
-  <!-- Forgot Password Modal -->
   <div id="hv-forgot-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
     <div class="modal-card gold-border" onclick="event.stopPropagation()">
       <div class="drawer-header"><span>FORGOT PASSWORD</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
@@ -574,7 +572,6 @@
     </div>
   </div>
 
-  <!-- Dev Reset Tickets Queue Modal -->
   <div id="hv-dev-resets-modal" class="modal-backdrop" onclick="closeHvFriendsModals()">
     <div class="modal-card gold-border" onclick="event.stopPropagation()">
       <div class="drawer-header"><span>RESET TICKETS (DEV)</span><button class="drawer-close-btn" type="button" onclick="closeHvFriendsModals()">✕</button></div>
@@ -738,9 +735,9 @@
   const SNOW_GIFT_IMAGES = ['GIFTGREEN.png', 'GIFTPINK.png', 'GIFTYELLOW.png', 'GIFTPURPLE.png', 'GIFTRED.png'];
 
   const CHEST_TIERS = [
-    { id: 'gold',    name: 'Gold Chest',    img: 'Goldchest.png',    priceGb: 1.99, freeCooldownMs: 6 * 3600000, desc: 'Rare BIGGOLD/SILVER, 2x SMALLGOLD, PrisonKey ↔ 1d Costume' },
-    { id: 'doom',    name: 'Doom Chest',    img: 'Doomchest.png',    priceGb: 2.99, freeCooldownMs: 0,             desc: 'Rare BIGGOLD, 2x SILVER, 7d ↔ 1d Free Costume' },
-    { id: 'diamond', name: 'Diamond Chest', img: 'Diamondchest.png', priceGb: 4.99, freeCooldownMs: 0,             desc: 'Rare BLUEGEM/REDGEM, 2x BIGGOLD ↔ 15d Free Costume' }
+    { id: 'gold',    name: 'Gold Chest',    img: 'Goldchest.png',    priceGb: 1.99, freeCooldownMs: 6 * 3600000, desc: 'Rare Big Gold/Silver Star, 2x Small Gold Star, Prison Key ↔ 1d Costume' },
+    { id: 'doom',    name: 'Doom Chest',    img: 'Doomchest.png',    priceGb: 2.99, freeCooldownMs: 0,             desc: 'Rare Big Gold Star, 2x Silver Star, 7d ↔ 1d Free Costume' },
+    { id: 'diamond', name: 'Diamond Chest', img: 'Diamondchest.png', priceGb: 4.99, freeCooldownMs: 0,             desc: 'Rare Blue/Red Gem, 2x Big Gold Star ↔ 15d Free Costume' }
   ];
 
   const AUTHORITY_TIERS = [
@@ -817,7 +814,6 @@
     return { blocked: false, key };
   }
 
-  /* Password Recovery Code & Security Helpers */
   function generateRecoveryCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const pick = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
@@ -839,9 +835,7 @@
     catch (_) { note.textContent = 'Code ko select karke copy karein.'; }
   }
 
-  function toggleChangePassDropdown() {
-    document.getElementById('change-pass-dropdown')?.classList.toggle('open');
-  }
+  function toggleChangePassDropdown() { document.getElementById('change-pass-dropdown')?.classList.toggle('open'); }
   async function changeUserPassword() {
     const uname = getCurrentHvUsername();
     const oldPassword = document.getElementById('cp-old-pass').value;
@@ -870,94 +864,55 @@
   }
 
   let activeForgotTab = 'code';
-  function openForgotPasswordModal() {
-    closeHvFriendsModals();
-    document.getElementById('hv-forgot-modal').classList.add('open');
-    switchForgotTab('code');
-  }
+  function openForgotPasswordModal() { closeHvFriendsModals(); document.getElementById('hv-forgot-modal').classList.add('open'); switchForgotTab('code'); }
   function switchForgotTab(tab) {
     activeForgotTab = tab;
     document.querySelectorAll('#hv-forgot-modal [data-ftab]').forEach(b => b.classList.toggle('active', b.dataset.ftab === tab));
     const body = document.getElementById('hv-forgot-body'), status = document.getElementById('hv-forgot-status');
     status.textContent = '';
     if (tab === 'code') {
-      body.innerHTML =
-        `<input id="fp-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" />` +
-        `<input id="fp-code" class="hv-input" type="text" placeholder="Recovery Code (e.g. HV-XXXX-XX)" autocomplete="off" />` +
-        `<input id="fp-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" />` +
-        `<button class="hv-btn" type="button" onclick="resetPasswordWithCode()">Reset Password</button>`;
+      body.innerHTML = `<input id="fp-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-code" class="hv-input" type="text" placeholder="Recovery Code (e.g. HV-XXXX-XX)" autocomplete="off" /><input id="fp-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn" type="button" onclick="resetPasswordWithCode()">Reset Password</button>`;
     } else if (tab === 'secq') {
-      body.innerHTML =
-        `<input id="fp-sq-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" />` +
-        `<input id="fp-sq-ans" class="hv-input" type="text" placeholder="Security Answer" autocomplete="off" />` +
-        `<input id="fp-sq-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" />` +
-        `<button class="hv-btn blue" type="button" onclick="resetPasswordWithSecQ()">Reset Password</button>`;
+      body.innerHTML = `<input id="fp-sq-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-sq-ans" class="hv-input" type="text" placeholder="Security Answer" autocomplete="off" /><input id="fp-sq-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn blue" type="button" onclick="resetPasswordWithSecQ()">Reset Password</button>`;
     } else {
-      body.innerHTML =
-        `<div class="status-note">Agar Recovery Code aur Security Answer dono bhool gaye hain, to Developer King/Queeny ko reset request bhejein.</div>` +
-        `<input id="fp-tk-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" />` +
-        `<input id="fp-tk-note" class="hv-input" type="text" placeholder="Proof / Note (e.g. last room, hero)" autocomplete="off" />` +
-        `<button class="hv-btn gold" type="button" onclick="submitDevResetTicket()">Send Reset Request</button>`;
+      body.innerHTML = `<div class="status-note">Agar Recovery Code aur Security Answer dono bhool gaye hain, to Developer King/Queeny ko reset request bhejein.</div><input id="fp-tk-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-tk-note" class="hv-input" type="text" placeholder="Proof / Note (e.g. last room, hero)" autocomplete="off" /><button class="hv-btn gold" type="button" onclick="submitDevResetTicket()">Send Reset Request</button>`;
     }
   }
   async function resetPasswordWithCode() {
-    const uname = normalizeUsernameKey(document.getElementById('fp-user').value.trim());
-    const code = document.getElementById('fp-code').value.trim().toUpperCase();
-    const newPass = document.getElementById('fp-new-pass').value;
-    const status = document.getElementById('hv-forgot-status');
+    const uname = normalizeUsernameKey(document.getElementById('fp-user').value.trim()), code = document.getElementById('fp-code').value.trim().toUpperCase(), newPass = document.getElementById('fp-new-pass').value, status = document.getElementById('hv-forgot-status');
     if (!uname || !code || newPass.length < 6) { status.textContent = 'Username, Recovery Code aur min 6 chars password dalein.'; status.className = 'status-note err'; return; }
     try {
-      const res = await fetch(`${API_AUTH_BASE}/reset-password`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: uname, recovery_code: code, new_password: newPass })
-      });
+      const res = await fetch(`${API_AUTH_BASE}/reset-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, recovery_code: code, new_password: newPass }) });
       const data = await res.json();
       if (!res.ok) { status.textContent = data.error || 'Invalid code.'; status.className = 'status-note err'; return; }
       status.textContent = 'Password reset! Ab Login karein.'; status.className = 'status-note ok';
     } catch (_) {
       const meta = loadRecoveryMeta(uname), users = getLocalUsers();
       if (!meta || meta.code !== code || !users[uname]) { status.textContent = 'Invalid username ya recovery code.'; status.className = 'status-note err'; return; }
-      users[uname].password = newPass; saveLocalUsers(users);
-      status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok';
+      users[uname].password = newPass; saveLocalUsers(users); status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok';
     }
   }
   async function resetPasswordWithSecQ() {
-    const uname = normalizeUsernameKey(document.getElementById('fp-sq-user').value.trim());
-    const ans = document.getElementById('fp-sq-ans').value.trim().toLowerCase();
-    const newPass = document.getElementById('fp-sq-new-pass').value;
-    const status = document.getElementById('hv-forgot-status');
+    const uname = normalizeUsernameKey(document.getElementById('fp-sq-user').value.trim()), ans = document.getElementById('fp-sq-ans').value.trim().toLowerCase(), newPass = document.getElementById('fp-sq-new-pass').value, status = document.getElementById('hv-forgot-status');
     if (!uname || !ans || newPass.length < 6) { status.textContent = 'Sabhi fields aur min 6 chars password bharein.'; status.className = 'status-note err'; return; }
     try {
-      const res = await fetch(`${API_AUTH_BASE}/reset-password`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: uname, security_answer: ans, new_password: newPass })
-      });
+      const res = await fetch(`${API_AUTH_BASE}/reset-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, security_answer: ans, new_password: newPass }) });
       const data = await res.json();
       if (!res.ok) { status.textContent = data.error || 'Answer match nahi hua.'; status.className = 'status-note err'; return; }
       status.textContent = 'Password reset! Ab Login karein.'; status.className = 'status-note ok';
     } catch (_) {
       const meta = loadRecoveryMeta(uname), users = getLocalUsers();
       if (!meta || !meta.secA || meta.secA.toLowerCase() !== ans || !users[uname]) { status.textContent = 'Security answer galat hai.'; status.className = 'status-note err'; return; }
-      users[uname].password = newPass; saveLocalUsers(users);
-      status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok';
+      users[uname].password = newPass; saveLocalUsers(users); status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok';
     }
   }
   function getResetTickets() { try { return JSON.parse(localStorage.getItem(RESET_TICKETS_STORAGE) || '[]'); } catch (_) { return []; } }
   function saveResetTickets(list) { localStorage.setItem(RESET_TICKETS_STORAGE, JSON.stringify(list)); }
   async function submitDevResetTicket() {
-    const uname = normalizeUsernameKey(document.getElementById('fp-tk-user').value.trim());
-    const noteText = document.getElementById('fp-tk-note').value.trim();
-    const status = document.getElementById('hv-forgot-status');
+    const uname = normalizeUsernameKey(document.getElementById('fp-tk-user').value.trim()), noteText = document.getElementById('fp-tk-note').value.trim(), status = document.getElementById('hv-forgot-status');
     if (!uname) { status.textContent = 'Username likhein.'; status.className = 'status-note err'; return; }
-    const list = getResetTickets();
-    list.unshift({ id: Date.now(), username: uname, note: noteText || 'No note', at: new Date().toLocaleString() });
-    saveResetTickets(list);
-    try {
-      await fetch(DM_URL, {
-        method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ sender_username: uname, recipient_username: 'king', message: `[RESET TICKET] ${uname}: ${noteText || 'Needs password reset'}`, is_read: false })
-      });
-    } catch (_) {}
+    const list = getResetTickets(); list.unshift({ id: Date.now(), username: uname, note: noteText || 'No note', at: new Date().toLocaleString() }); saveResetTickets(list);
+    try { await fetch(DM_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ sender_username: uname, recipient_username: 'king', message: `[RESET TICKET] ${uname}: ${noteText || 'Needs password reset'}`, is_read: false }) }); } catch (_) {}
     status.textContent = 'Reset request King ko bhej di gayi hai.'; status.className = 'status-note ok';
   }
   function openDevResetQueueModal() {
@@ -1106,10 +1061,10 @@
   }
   function pickFloatingGiftReward() {
     const r = Math.random();
-    if (r < 0.06) return { type: 'BIGGOLD', img: 'BIGGOLD.png', pts: 625, label: 'BIGGOLD' };
-    if (r < 0.56) return { type: 'SILVER', img: 'SILVER.png', pts: 125, label: 'SILVER' };
-    if (r < 0.88) return { type: 'SMALLGOLD', img: 'SMALLGOLD.png', pts: 25, label: 'SMALLGOLD' };
-    return { type: 'EMPTY', img: '', pts: 0, label: 'EMPTY' };
+    if (r < 0.06) return { type: 'BIGGOLD', img: 'BIGGOLD.png', pts: 625, label: '1 Big Gold Star' };
+    if (r < 0.56) return { type: 'SILVER', img: 'SILVER.png', pts: 125, label: '1 Silver Star' };
+    if (r < 0.88) return { type: 'SMALLGOLD', img: 'SMALLGOLD.png', pts: 25, label: '1 Small Gold Star' };
+    return { type: 'EMPTY', img: '', pts: 0, label: 'Empty box' };
   }
   function spawnFiveGiftBoxes() {
     const layer = document.getElementById('snow-shoot-layer');
@@ -1161,31 +1116,31 @@
   }
   function computeAuthorityBreakdown(totalPoints) { let rem = Math.max(0, Math.floor(Number(totalPoints || 0))), out = []; for (let i = AUTHORITY_TIERS.length - 1; i >= 0; i--) { const t = AUTHORITY_TIERS[i], count = Math.floor(rem / t.points); rem = rem % t.points; out.push({ key: t.key, img: t.img, points: t.points, count }); } return out; }
   function renderOverlappingAuthorityHtml(totalPoints, popKey = '') { const breakdown = computeAuthorityBreakdown(totalPoints).filter(t => t.count > 0); if (!breakdown.length) return `<span class="auth-box-sub" style="color:#0f172a;">No stars or gems earned yet.</span>`; let html = '', firstTier = true; for (const tier of breakdown) { const cap = Math.min(tier.count, 8); for (let i = 0; i < cap; i++) { const gapCls = (!firstTier && i === 0) ? ' tier-gap' : '', popCls = (popKey && popKey === tier.key && i === 0) ? ' merged-pop' : ''; html += `<span class="auth-overlap-token${gapCls}${popCls}" title="${tier.key}"><img src="${tier.img}" alt="${tier.key}" onerror="this.style.display='none'" /></span>`; firstTier = false; } } return html; }
-  function syncAuthorityBoxes(uname = getCurrentHvUsername(), popKey = '') { const st = ensureAuthorityState(uname), ptsEl = document.getElementById('profile-auth-pts'), stripEl = document.getElementById('profile-auth-strip'), subEl = document.getElementById('profile-auth-sub'); if (ptsEl) ptsEl.textContent = isDevUser(uname) ? 'DEV AUTHORITY' : `${st.totalPoints.toLocaleString()} pts`; if (stripEl) stripEl.innerHTML = renderOverlappingAuthorityHtml(st.totalPoints, popKey); if (subEl) { if (isDevUser(uname)) subEl.textContent = 'Developer Authority: 4 BLACKGEM + 3 YELLOWGEM'; else { const nextAura = AURAS.find(a => st.totalPoints < a.reqPoints); subEl.textContent = nextAura ? `Next aura: ${nextAura.name} (${nextAura.reqPoints.toLocaleString()} pts)` : 'Max aura milestone reached.'; } } }
+  function syncAuthorityBoxes(uname = getCurrentHvUsername(), popKey = '') { const st = ensureAuthorityState(uname), ptsEl = document.getElementById('profile-auth-pts'), stripEl = document.getElementById('profile-auth-strip'), subEl = document.getElementById('profile-auth-sub'); if (ptsEl) ptsEl.textContent = isDevUser(uname) ? 'DEV AUTHORITY' : `${st.totalPoints.toLocaleString()} pts`; if (stripEl) stripEl.innerHTML = renderOverlappingAuthorityHtml(st.totalPoints, popKey); if (subEl) { if (isDevUser(uname)) subEl.textContent = 'Developer Authority: 4 Black Gems + 3 Yellow Gems'; else { const nextAura = AURAS.find(a => st.totalPoints < a.reqPoints); subEl.textContent = nextAura ? `Next aura: ${nextAura.name} (${nextAura.reqPoints.toLocaleString()} pts)` : 'Max aura milestone reached.'; } } }
   function getCurrentAchievedAuraId(uname = getCurrentHvUsername()) { if (isDevUser(uname)) return 'RA10'; const pts = ensureAuthorityState(uname).totalPoints; let achieved = ''; for (const a of AURAS) if (pts >= a.reqPoints) achieved = a.id; return achieved; }
   function isAuraUnlockedForMe(auraId, uname = getCurrentHvUsername()) { if (isDevUser(uname)) return true; const currentId = getCurrentAchievedAuraId(uname); return Boolean(currentId && String(auraId || '').toUpperCase() === currentId); }
   function formatDuration(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`; }
-  function openAuthorityModal() { closeSideDrawer(); closeHvFriendsModals(); const uname = getCurrentHvUsername(), st = ensureAuthorityState(uname), inv = ensureInventory(uname), now = Date.now(); const currentAura = AURAS.find(a => a.id === getCurrentAchievedAuraId(uname)), nextAura = AURAS.find(a => st.totalPoints < a.reqPoints); document.getElementById('authority-summary-card').innerHTML = `<div><b>Points:</b> ${st.totalPoints.toLocaleString()} pts</div><div><b>Current Aura:</b> ${isDevUser(uname) ? 'All (Developer)' : (currentAura ? `${currentAura.name} (${currentAura.id})` : 'None')}</div><div><b>Gifts:</b> Keys ${inv.silverKeys} · Chests ${inv.goldChests}</div><div><b>Next:</b> ${isDevUser(uname) ? 'Developer Max' : (nextAura ? `${nextAura.name} @ ${nextAura.reqPoints.toLocaleString()} pts` : 'Max')}</div>`; document.getElementById('authority-overlap-modal-strip').innerHTML = renderOverlappingAuthorityHtml(st.totalPoints); const chestRem = Math.max(0, (inv.lastGoldFreeAt || 0) + (6 * 3600000) - now), lotRem = Math.max(0, st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now); document.getElementById('authority-cooldown-note').textContent = isDevUser(uname) ? 'Developer Authority: 4 BLACKGEM + 3 YELLOWGEM' : `Gold Chest free in: ${chestRem ? formatDuration(chestRem) : 'Ready (6h)'} | Lottery free spin in: ${lotRem ? formatDuration(lotRem) : 'Ready (12h)'}`; document.getElementById('hv-authority-modal').classList.add('open'); }
+  function openAuthorityModal() { closeSideDrawer(); closeHvFriendsModals(); const uname = getCurrentHvUsername(), st = ensureAuthorityState(uname), inv = ensureInventory(uname), now = Date.now(); const currentAura = AURAS.find(a => a.id === getCurrentAchievedAuraId(uname)), nextAura = AURAS.find(a => st.totalPoints < a.reqPoints); document.getElementById('authority-summary-card').innerHTML = `<div><b>Points:</b> ${st.totalPoints.toLocaleString()} pts</div><div><b>Current Aura:</b> ${isDevUser(uname) ? 'All (Developer)' : (currentAura ? `${currentAura.name} (${currentAura.id})` : 'None')}</div><div><b>Gifts:</b> Keys ${inv.silverKeys} · Chests ${inv.goldChests}</div><div><b>Next:</b> ${isDevUser(uname) ? 'Developer Max' : (nextAura ? `${nextAura.name} @ ${nextAura.reqPoints.toLocaleString()} pts` : 'Max')}</div>`; document.getElementById('authority-overlap-modal-strip').innerHTML = renderOverlappingAuthorityHtml(st.totalPoints); const chestRem = Math.max(0, (inv.lastGoldFreeAt || 0) + (6 * 3600000) - now), lotRem = Math.max(0, st.lastLotteryAt + LOTTERY_COOLDOWN_MS - now); document.getElementById('authority-cooldown-note').textContent = isDevUser(uname) ? 'Developer Authority: 4 Black Gems + 3 Yellow Gems' : `Gold Chest free in: ${chestRem ? formatDuration(chestRem) : 'Ready (6h)'} | Lottery free spin in: ${lotRem ? formatDuration(lotRem) : 'Ready (12h)'}`; document.getElementById('hv-authority-modal').classList.add('open'); }
 
   function rollChestReward(tierId, uname) {
     const inv = ensureInventory(uname), r = Math.random();
     if (tierId === 'gold') {
-      if (r < 0.08) return { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 625, label: '1 BIGGOLD.png' };
-      if (r < 0.22) return { kind: 'pts', key: 'SILVER', img: 'SILVER.png', pts: 125, label: '1 SILVER.png' };
-      if (r < 0.56) return { kind: 'pts', key: 'SMALLGOLD', img: 'SMALLGOLD.png', pts: 50, label: '2 SMALLGOLD.png' };
+      if (r < 0.08) return { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 625, label: '1 Big Gold Star' };
+      if (r < 0.22) return { kind: 'pts', key: 'SILVER', img: 'SILVER.png', pts: 125, label: '1 Silver Star' };
+      if (r < 0.56) return { kind: 'pts', key: 'SMALLGOLD', img: 'SMALLGOLD.png', pts: 50, label: '2 Small Gold Stars' };
       const useKey = (inv.altGoldToggle % 2) === 0; inv.altGoldToggle += 1; saveInventory(inv, uname);
       return useKey ? { kind: 'key', img: 'Prisonkey.png', label: '1 Prison Key' } : { kind: 'trial', days: 1, img: 'Costume.png', label: '1 Day Free Costume' };
     }
     if (tierId === 'doom') {
-      if (r < 0.10) return { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 625, label: '1 BIGGOLD.png' };
-      if (r < 0.45) return { kind: 'pts', key: 'SILVER', img: 'SILVER.png', pts: 250, label: '2 SILVER.png' };
+      if (r < 0.10) return { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 625, label: '1 Big Gold Star' };
+      if (r < 0.45) return { kind: 'pts', key: 'SILVER', img: 'SILVER.png', pts: 250, label: '2 Silver Stars' };
       const use7d = (inv.altDoomToggle % 2) === 0; inv.altDoomToggle += 1; saveInventory(inv, uname);
       return use7d ? { kind: 'pick_trial', days: 7, img: 'Costume.png', label: '7 Days Free Costume' } : { kind: 'trial', days: 1, img: 'Costume.png', label: '1 Day Free Costume' };
     }
-    if (r < 0.10) return { kind: 'pts', key: 'BLUEGEM', img: 'BLUEGEM.png', pts: 15625, label: '1 BLUEGEM.png' };
-    if (r < 0.20) return { kind: 'pts', key: 'REDGEM', img: 'REDGEM.png', pts: 3125, label: '1 REDGEM.png' };
+    if (r < 0.10) return { kind: 'pts', key: 'BLUEGEM', img: 'BLUEGEM.png', pts: 15625, label: '1 Blue Gem' };
+    if (r < 0.20) return { kind: 'pts', key: 'REDGEM', img: 'REDGEM.png', pts: 3125, label: '1 Red Gem' };
     const useBig = (inv.altDiamondToggle % 2) === 0; inv.altDiamondToggle += 1; saveInventory(inv, uname);
-    return useBig ? { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 1250, label: '2 BIGGOLD.png' } : { kind: 'pick_trial', days: 15, img: 'Costume.png', label: '15 Days Free Costume' };
+    return useBig ? { kind: 'pts', key: 'BIGGOLD', img: 'BIGGOLD.png', pts: 1250, label: '2 Big Gold Stars' } : { kind: 'pick_trial', days: 15, img: 'Costume.png', label: '15 Days Free Costume' };
   }
   function openChestTier(tierId, useFree = false) {
     if (chestOpening) return;
@@ -1218,7 +1173,7 @@
         const pick = COSTUMES[Math.floor(Math.random() * COSTUMES.length)];
         curInv.trialCostumeId = pick.id; curInv.trialExpiresAt = Date.now() + 86400000; saveInventory(curInv, uname);
         activeCostumeAvatar = pick.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, pick.avatar);
-        reward.label = `1d Trial: ${pick.name}`;
+        reward.label = `1 Day Free Costume: ${pick.name}`;
       } else if (reward.kind === 'pick_trial') {
         curInv.pendingTrialDays = reward.days; saveInventory(curInv, uname);
         extraBtnHtml = `<button class="hv-btn" type="button" onclick="switchShopTab('costumes')">Choose ${reward.days}d Costume</button>`;
@@ -1233,7 +1188,7 @@
   function updateLotteryCooldownTick() { const chip = document.getElementById('hv-free-timer-chip'), freeBtn = document.getElementById('hv-free-spin-btn'); if (!chip || !freeBtn) return; const uname = getCurrentHvUsername(); if (isDevUser(uname)) { chip.textContent = 'FREE (DEV)'; freeBtn.disabled = hvWheelSpinning; return; } const st = ensureAuthorityState(uname), rem = (st.lastLotteryAt || 0) + LOTTERY_COOLDOWN_MS - Date.now(); if (rem > 0) { chip.textContent = formatDuration(rem); freeBtn.disabled = true; } else { chip.textContent = 'FREE READY'; freeBtn.disabled = hvWheelSpinning; } }
   function startLotteryTicker() { if (lotteryTickerId) clearInterval(lotteryTickerId); updateLotteryCooldownTick(); lotteryTickerId = setInterval(() => { if (activeShopTab !== 'lottery' || !document.getElementById('hv-shop-modal')?.classList.contains('open')) return; updateLotteryCooldownTick(); }, 1000); }
   function spinHeroLotteryWheel(mode = 'free') { if (hvWheelSpinning) return; const uname = getCurrentHvUsername(), box = document.getElementById('hv-wheel-result-box'); if (!isRegisteredUser || !uname || uname === 'guest') { if (box) box.innerHTML = `<span>Login Required</span><span class="status-note err">Account login karke spin karein.</span>`; return; } if (mode === 'free') { if (!isDevUser(uname)) { const st = ensureAuthorityState(uname), rem = (st.lastLotteryAt || 0) + LOTTERY_COOLDOWN_MS - Date.now(); if (rem > 0) { if (box) box.innerHTML = `<span>Cooldown Active</span><span class="status-note err">Next free spin in ${formatDuration(rem)}</span>`; return; } st.lastLotteryAt = Date.now(); localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); } } else { const spend = spendGbCoins(PAID_SPIN_COST_GB, ''); if (!spend.ok) { if (box) box.innerHTML = `<span>Insufficient GB</span><span class="status-note err">0.25 GB coin chahiye.</span>`; return; } } hvWheelSpinning = true; const freeBtn = document.getElementById('hv-free-spin-btn'), paidBtn = document.getElementById('hv-paid-spin-btn'); if (freeBtn) freeBtn.disabled = true; if (paidBtn) paidBtn.disabled = true; const pickIdx = pickWeightedLotterySliceIndex(), sliceDeg = 360 / LOTTERY_SLICES.length, targetMod = (((-(pickIdx * sliceDeg) + SPIN_OFFSET_DEG) % 360) + 360) % 360, currentMod = ((hvWheelDeg % 360) + 360) % 360, delta = (((targetMod - currentMod) % 360) + 360) % 360 + (360 * 6), startDeg = hvWheelDeg, startTime = performance.now(), duration = 4300; const frame = (now) => { const t = Math.min(1, (now - startTime) / duration), eased = 1 - Math.pow(1 - t, 3.2); hvWheelDeg = startDeg + delta * eased; applySpinWheelTransform(hvWheelDeg); if (t < 1) return requestAnimationFrame(frame); hvWheelSpinning = false; if (paidBtn) paidBtn.disabled = false; updateLotteryCooldownTick(); applyLotteryReward(LOTTERY_SLICES[pickIdx], uname, mode); }; requestAnimationFrame(frame); }
-  function applyLotteryReward(slice, uname, mode) { const box = document.getElementById('hv-wheel-result-box'), inv = ensureInventory(uname); let label = slice.label, sub = `${mode === 'paid' ? '0.25 GB Spin' : '12h Free Spin'} reward saved`; if (slice.reward === 'gb' && !isDevUser(uname)) { const w = ensureGbWallet(uname); w.balance = Number((Number(w.balance || 0) + 0.10).toFixed(2)); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); sub = '+0.10 GB added to wallet'; } else if (slice.reward === 'star') { const st = ensureAuthorityState(uname); st.totalPoints = Number(st.totalPoints || 0) + 25; localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); syncAuthorityBoxes(uname, 'SMALLGOLD'); sub = 'SMALLGOLD.png added to Authority'; } else if (slice.reward === 'costume') { const pick = COSTUMES[Math.floor(Math.random() * COSTUMES.length)]; inv.trialCostumeId = pick.id; inv.trialExpiresAt = Date.now() + TRIAL_COSTUME_MS; saveInventory(inv, uname); activeCostumeAvatar = pick.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, pick.avatar); label = `1 Free Costume: ${pick.name} (1d)`; sub = 'Free for 24h, then expires'; } else if (slice.reward === 'key') { inv.silverKeys += 1; saveInventory(inv, uname); sub = `Gift Prison Keys: ${inv.silverKeys}`; } else if (slice.reward === 'chest') { inv.goldChests += 1; saveInventory(inv, uname); sub = `Gold Chests: ${inv.goldChests}`; } else sub = 'No reward this time'; if (box) box.innerHTML = `<span>Won: ${label}</span><span class="status-note ok">${sub}</span>`; syncPrisonKeyButtonUI(); }
+  function applyLotteryReward(slice, uname, mode) { const box = document.getElementById('hv-wheel-result-box'), inv = ensureInventory(uname); let label = slice.label, sub = `${mode === 'paid' ? '0.25 GB Spin' : '12h Free Spin'} reward saved`; if (slice.reward === 'gb' && !isDevUser(uname)) { const w = ensureGbWallet(uname); w.balance = Number((Number(w.balance || 0) + 0.10).toFixed(2)); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); sub = '+0.10 GB added to wallet'; } else if (slice.reward === 'star') { const st = ensureAuthorityState(uname); st.totalPoints = Number(st.totalPoints || 0) + 25; localStorage.setItem(getAuthorityKey(uname), JSON.stringify(st)); syncAuthorityBoxes(uname, 'SMALLGOLD'); sub = 'Small Gold Star added to Authority'; } else if (slice.reward === 'costume') { const pick = COSTUMES[Math.floor(Math.random() * COSTUMES.length)]; inv.trialCostumeId = pick.id; inv.trialExpiresAt = Date.now() + TRIAL_COSTUME_MS; saveInventory(inv, uname); activeCostumeAvatar = pick.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, pick.avatar); label = `1 Free Costume: ${pick.name} (1d)`; sub = 'Free for 24h, then expires'; } else if (slice.reward === 'key') { inv.silverKeys += 1; saveInventory(inv, uname); sub = `Gift Prison Keys: ${inv.silverKeys}`; } else if (slice.reward === 'chest') { inv.goldChests += 1; saveInventory(inv, uname); sub = `Gold Chests: ${inv.goldChests}`; } else sub = 'No reward this time'; if (box) box.innerHTML = `<span>Won: ${label}</span><span class="status-note ok">${sub}</span>`; syncPrisonKeyButtonUI(); }
 
   async function usePrisonKeyToEscape() {
     const uname = getCurrentHvUsername();
@@ -1260,8 +1215,8 @@
   function renderGbPacksList() { const box = document.getElementById('gb-pack-list'); if (!box) return; box.innerHTML = GB_COIN_PACKS.map(pack => `<button class="gb-pack-btn" type="button" onclick="selectGbCoinPack(${pack.coins}, ${pack.priceRs})"><span class="gb-pack-left"><img class="gb-coin-icon" src="GB.png" alt="GB" onerror="this.style.display='none'" /><span>${pack.label}</span></span><span class="gb-pack-price">${pack.priceRs} Rs</span></button>`).join(''); }
   function showTopUpMainView() { document.getElementById('topup-modal-title').textContent = 'TOP UP ACCOUNT'; document.getElementById('topup-main-actions').style.display = 'flex'; document.getElementById('gb-packs-page').style.display = 'none'; }
   function openGbPacksPage() { renderGbPacksList(); document.getElementById('topup-modal-title').textContent = 'BUY GB COINS'; document.getElementById('topup-main-actions').style.display = 'none'; document.getElementById('gb-packs-page').style.display = 'flex'; document.getElementById('topup-status-note').textContent = 'Pack chunein (payment checkout baad me connect karein).'; }
-  function openTopUpModal() { closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI(); showTopUpMainView(); const uname = getCurrentHvUsername(); document.getElementById('topup-status-note').textContent = ''; document.getElementById('topup-dev-note').textContent = isDevUser(uname) ? 'King & Queeny ke paas pehle se Unlimited GB coins hain.' : 'GB coins add ya purchase karein.'; document.getElementById('hv-topup-modal').classList.add('open'); }
-  function selectGbCoinPack(coins, priceRs) { const uname = getCurrentHvUsername(), status = document.getElementById('topup-status-note'); if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Pehle account login karein.'; status.className = 'status-note err'; return; } if (isDevUser(uname)) { status.textContent = `Selected ${priceRs} Rs - ${coins.toFixed(2)} GB pack (King & Queeny Unlimited).`; status.className = 'status-note ok'; return; } const w = ensureGbWallet(uname); w.balance = Number((Number(w.balance || 0) + Number(coins || 0)).toFixed(2)); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); status.textContent = `Pack ${priceRs} Rs selected: +${Number(coins).toFixed(2)} GB added.`; status.className = 'status-note ok'; }
+  function openTopUpModal() { closeSideDrawer(); closeHvFriendsModals(); updateGbBalanceUI(); showTopUpMainView(); document.getElementById('topup-status-note').textContent = ''; document.getElementById('topup-dev-note').textContent = 'GB coins add ya purchase karein.'; document.getElementById('hv-topup-modal').classList.add('open'); }
+  function selectGbCoinPack(coins, priceRs) { const uname = getCurrentHvUsername(), status = document.getElementById('topup-status-note'); if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Pehle account login karein.'; status.className = 'status-note err'; return; } if (isDevUser(uname)) { status.textContent = `Selected ${priceRs} Rs - ${coins.toFixed(2)} GB pack.`; status.className = 'status-note ok'; return; } const w = ensureGbWallet(uname); w.balance = Number((Number(w.balance || 0) + Number(coins || 0)).toFixed(2)); localStorage.setItem(getGbWalletKey(uname), JSON.stringify(w)); updateGbBalanceUI(); status.textContent = `Pack ${priceRs} Rs selected: +${Number(coins).toFixed(2)} GB added.`; status.className = 'status-note ok'; }
 
   function playFallbackEagleTone() { try { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) return; const ctx = new AudioCtx(), osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = 'triangle'; gain.gain.value = 0.06; osc.connect(gain); gain.connect(ctx.destination); const now = ctx.currentTime; osc.frequency.setValueAtTime(1950, now); osc.frequency.exponentialRampToValueAtTime(1250, now + 0.45); osc.start(now); osc.stop(now + 0.5); } catch (_) {} }
   function playDevArrivalAlert(devName) { const label = devName === 'queeny' ? 'Developer Queeny' : 'Developer King', text = `Warning warning ${label} arrived`, banner = document.getElementById('siren-banner'); if (banner) { banner.textContent = `🦅 ${text}`; banner.classList.add('show'); setTimeout(() => banner.classList.remove('show'), 4500); } let voicePlayed = false; const speakArrival = () => { if (voicePlayed) return; voicePlayed = true; try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(text); const voices = speechSynthesis.getVoices() || []; const female = voices.find(v => /female|zira|samantha|google uk english female|aria|veena/i.test(v.name)); if (female) u.voice = female; u.pitch = 1.25; u.rate = 0.98; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (_) {} }; const sources = ['Eagle.m4a', 'eagle.m4a', 'eagle.mp3']; let idx = 0; const tryNextAudio = () => { if (idx >= sources.length) { playFallbackEagleTone(); speakArrival(); return; } try { const eagle = new Audio(sources[idx++]); eagle.volume = 0.9; eagle.onended = speakArrival; eagle.onerror = tryNextAudio; const p = eagle.play(); if (p && typeof p.catch === 'function') p.catch(tryNextAudio); setTimeout(speakArrival, 2400); } catch (_) { tryNextAudio(); } }; tryNextAudio(); }
@@ -1514,36 +1469,20 @@
 
   function completeRegisteredSession(username, heroAvatar, serverRoomId) { const clean = normalizeUsernameKey(username); isRegisteredUser = true; prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); if (!isAuraUnlockedForMe(activeAuraId, clean)) activeAuraId = ''; const room = (isPrisonRoom(serverRoomId) && (isDevUser(clean) || prisonUntilMs > Date.now())) ? serverRoomId : computeAssignedRoomId(clean); document.getElementById('session-user-pill').textContent = clean; saveClaimedKey(clean); persistSessionState(); setUserRoomPresence(clean, room, heroAvatar); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); switchRobBotRoom(room, true); refreshInboxBadge(); updatePrisonCountdownUI(); }
   async function registerWithUsernamePassword() {
-    const rawUser = document.getElementById('reg-username').value.trim();
-    const password = document.getElementById('reg-password').value;
-    const secQ = (document.getElementById('reg-sec-q')?.value || '').trim();
-    const secA = (document.getElementById('reg-sec-a')?.value || '').trim();
-    const note = document.getElementById('reg-status-note');
-    const check = await isUsernameTakenOrReserved(rawUser, false);
+    const rawUser = document.getElementById('reg-username').value.trim(), password = document.getElementById('reg-password').value, secQ = (document.getElementById('reg-sec-q')?.value || '').trim(), secA = (document.getElementById('reg-sec-a')?.value || '').trim(), note = document.getElementById('reg-status-note'), check = await isUsernameTakenOrReserved(rawUser, false);
     if (check.blocked) { note.textContent = check.reason; note.className = 'status-note err'; return; }
     if (!/^[a-z0-9_]{3,16}$/.test(check.key)) { note.textContent = 'Username 3-16 English letters/digits/_ ho.'; note.className = 'status-note err'; return; }
     if (password.length < 6) { note.textContent = 'Password min 6 chars ho.'; note.className = 'status-note err'; return; }
-    const recoveryCode = generateRecoveryCode();
-    const hero = getActiveHeroDisplay();
+    const recoveryCode = generateRecoveryCode(), hero = getActiveHeroDisplay();
     try {
-      const res = await fetch(`${API_AUTH_BASE}/register-user`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: check.key, password, hero_name: hero.name, recovery_code: recoveryCode, security_question: secQ, security_answer: secA })
-      });
+      const res = await fetch(`${API_AUTH_BASE}/register-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: check.key, password, hero_name: hero.name, recovery_code: recoveryCode, security_question: secQ, security_answer: secA }) });
       const data = await res.json();
       if (!res.ok) { note.textContent = data.error || 'Failed.'; note.className = 'status-note err'; return; }
-      saveRecoveryMeta(check.key, { code: recoveryCode, secQ, secA });
-      activeSession = data; completeRegisteredSession(check.key, hero.avatar, data.room_id);
-      note.textContent = 'Account created!'; note.className = 'status-note ok';
-      showRecoveryCodeModal(data.recovery_code || recoveryCode);
+      saveRecoveryMeta(check.key, { code: recoveryCode, secQ, secA }); activeSession = data; completeRegisteredSession(check.key, hero.avatar, data.room_id); note.textContent = 'Account created!'; note.className = 'status-note ok'; showRecoveryCodeModal(data.recovery_code || recoveryCode);
     } catch (_) {
       const users = getLocalUsers();
       if (users[check.key]) { note.textContent = 'Username already exists.'; note.className = 'status-note err'; return; }
-      users[check.key] = { username: check.key, password }; saveLocalUsers(users);
-      saveRecoveryMeta(check.key, { code: recoveryCode, secQ, secA });
-      activeSession = { username: check.key }; completeRegisteredSession(check.key, hero.avatar);
-      note.textContent = 'Local account created!'; note.className = 'status-note ok';
-      showRecoveryCodeModal(recoveryCode);
+      users[check.key] = { username: check.key, password }; saveLocalUsers(users); saveRecoveryMeta(check.key, { code: recoveryCode, secQ, secA }); activeSession = { username: check.key }; completeRegisteredSession(check.key, hero.avatar); note.textContent = 'Local account created!'; note.className = 'status-note ok'; showRecoveryCodeModal(recoveryCode);
     }
   }
   async function loginWithUsernamePassword() { const rawUser = document.getElementById('login-username').value.trim(), password = document.getElementById('login-password').value, note = document.getElementById('login-status-note'), hero = getActiveHeroDisplay(), clean = normalizeUsernameKey(rawUser); try { const res = await fetch(`${API_AUTH_BASE}/login-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: clean, password }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(normalizeUsernameKey(data.username || clean), hero.avatar, data.room_id); openScreen('chat-window-page'); } catch (_) { const u = getLocalUsers()[clean]; if (!u || u.password !== password) { note.textContent = 'Invalid login.'; note.className = 'status-note err'; return; } activeSession = { username: u.username }; completeRegisteredSession(u.username, hero.avatar); openScreen('chat-window-page'); } }
