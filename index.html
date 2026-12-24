@@ -193,6 +193,12 @@
     .planet-hero-slot.rob-bot-slot { left: 42%; bottom: 6px; --char-boost: var(--bot-scale); }
     .planet-hero-slot.user-hero-slot, .planet-hero-slot.other-user-slot { left: 56%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
 
+    /* Grounded new characters anchored directly on the purple chat-bar baseline */
+    .planet-hero-slot.grounded-hero { bottom: 0px; }
+    .planet-hero-slot.grounded-hero .user-hero-body,
+    .planet-hero-slot.grounded-hero .aura-wrap { animation: none !important; }
+    .planet-hero-slot.grounded-hero .slot-hero-img { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) !important; }
+
     .hero-head-badge { position: absolute; top: -46px; left: 50%; transform: translateX(-50%); font-size: 20px; filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95)); z-index: 15; pointer-events: none; }
     .other-user-tag { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.96); border: 1.5px solid #fde047; color: #fde047; font-size: 10px; font-weight: 800; white-space: nowrap; cursor: pointer; z-index: 12; pointer-events: auto; }
     .user-tag-popup { display: none; position: absolute; top: -64px; left: 50%; transform: translateX(-50%); z-index: 30; pointer-events: auto; background: rgba(24, 2, 2, 0.97); border: 1.5px solid #ff4d4d; border-radius: 10px; padding: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75); }
@@ -764,16 +770,18 @@
   ];
 
   const COSTUMES = [
-    { id: 'HOR', name: 'HOR', avatar: 'HOR.png', price: 10.00 },
-    { id: 'HORU', name: 'HORU', avatar: 'HORU.png', price: 10.00 },
-    { id: 'ADAM', name: 'ADAM', avatar: 'ADAM.png', price: 10.00 },
-    { id: 'EVE', name: 'EVE', avatar: 'EVE.png', price: 10.00 },
-    { id: 'SAANTA', name: 'SAANTA', avatar: 'SAANTA.png', price: 10.00 },
-    { id: 'MRSSAANTA', name: 'MRSSAANTA', avatar: 'MRSSAANTA.png', price: 10.00 },
-    { id: 'METALICA', name: 'METALICA', avatar: 'METALICA.png', price: 10.00 },
-    { id: 'METALIC', name: 'METALIC', avatar: 'METALIC.png', price: 10.00 },
-    { id: 'ZEUS', name: 'ZEUS', avatar: 'ZEUS.png', price: 10.00 },
-    { id: 'ZEUSCIKA', name: 'ZEUSCIKA', avatar: 'ZEUSCIKA.png', price: 10.00 }
+    { id: 'HOR', name: 'HOR', avatar: 'HOR.png', price: 10.00, grounded: false },
+    { id: 'HORU', name: 'HORU', avatar: 'HORU.png', price: 10.00, grounded: false },
+    { id: 'ADAM', name: 'ADAM', avatar: 'ADAM.png', price: 10.00, grounded: false },
+    { id: 'EVE', name: 'EVE', avatar: 'EVE.png', price: 10.00, grounded: false },
+    { id: 'SAANTA', name: 'SAANTA', avatar: 'SAANTA.png', price: 10.00, grounded: false },
+    { id: 'MRSSAANTA', name: 'MRSSAANTA', avatar: 'MRSSAANTA.png', price: 10.00, grounded: false },
+    { id: 'METALICA', name: 'METALICA', avatar: 'METALICA.png', price: 10.00, grounded: false },
+    { id: 'METALIC', name: 'METALIC', avatar: 'METALIC.png', price: 10.00, grounded: false },
+    { id: 'ZEUS', name: 'ZEUS', avatar: 'ZEUS.png', price: 10.00, grounded: false },
+    { id: 'ZEUSCIKA', name: 'ZEUSCIKA', avatar: 'ZEUSCIKA.png', price: 10.00, grounded: false },
+    { id: 'PHANTOM', name: 'Phantom', avatar: 'Phantom.png', price: 10.00, grounded: true },
+    { id: 'LADYPHANTOM', name: 'Lady Phantom', avatar: 'Ladyphantom.png', price: 10.00, grounded: true }
   ];
   const GB_COIN_PACKS = [
     { id: 'gb-1', coins: 1.00, label: '1.00 GB coin', priceRs: 30 },
@@ -986,6 +994,7 @@
   function getActiveCustomRoom() { return isCustomRoomId(activeRoomId) ? (customRoomsCache.find(r => r.id === activeRoomId) || activeCustomRoom) : null; }
   function isOwnerOfCurrentRoom(uname = getCurrentHvUsername()) { const cr = getActiveCustomRoom(); return Boolean(cr && normalizeUsernameKey(cr.owner_username) === normalizeUsernameKey(uname)); }
   function isSupervisorOfRoom(room, uname) { return Boolean(room && Array.isArray(room.supervisors) && room.supervisors.map(normalizeUsernameKey).includes(normalizeUsernameKey(uname))); }
+  function isGroundedAvatar(avatar) { const cos = COSTUMES.find(c => c.avatar === avatar); return Boolean(cos && cos.grounded); }
 
   function getInventoryKey(uname = getCurrentHvUsername()) { return `hv_inventory_${uname && uname !== 'guest' ? uname : 'guest'}`; }
   function ensureInventory(uname = getCurrentHvUsername()) {
@@ -1380,7 +1389,21 @@
   function setDotState(el, isOnline) { if (!el) return; el.classList.toggle('online', Boolean(isOnline)); el.classList.toggle('offline', !isOnline); el.title = isOnline ? 'Online' : 'Offline'; }
   async function refreshVisitorOnlineStatus() { if (!activeVisitorUsername) return; const onlineSet = await fetchOnlineStatusMap([activeVisitorUsername]); setDotState(document.getElementById('visitor-online-dot'), onlineSet.has(activeVisitorUsername)); }
 
-  function renderLineup() { const c = getActiveHeroDisplay(), aura = AURAS.find(a => a.id === activeAuraId) || null, hideRobBot = isPrisonRoom(activeRoomId) || isSnowRoom(activeRoomId) || isCustomRoomId(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername(); const myHeadBadge = cr ? (normalizeUsernameKey(cr.owner_username) === me ? `<span class="hero-head-badge">👑</span>` : (isSupervisorOfRoom(cr, me) ? `<span class="hero-head-badge">⭐</span>` : '')) : ''; const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map(u => { const otherAura = AURAS.find(a => a.id === u.auraId) || null, otherAuraHtml = otherAura ? `<div class="aura-wrap" style="--aura-core:${otherAura.core};--aura-glow:${otherAura.glow};--aura-arc:${otherAura.arc};"><img class="aura-img" src="${otherAura.img}" alt="" /></div>` : ''; const headBadge = cr ? (normalizeUsernameKey(cr.owner_username) === u.name ? `<span class="hero-head-badge">👑</span>` : (isSupervisorOfRoom(cr, u.name) ? `<span class="hero-head-badge">⭐</span>` : '')) : ''; return `<div class="planet-hero-slot other-user-slot" style="left:56%; --slot-x:${u.posX || 0}px;">${otherAuraHtml}<div class="user-hero-body">${headBadge}<div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()"><button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button></div><span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div></div>`; }).join(''); const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : ''; const robBotHtml = hideRobBot ? '' : `<div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>`; document.getElementById('planet-heroes-lineup').innerHTML = `${robBotHtml}<div class="planet-hero-slot user-hero-slot">${auraHtml}<div class="user-hero-body">${myHeadBadge}<img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div><canvas id="hero-fx-canvas"></canvas></div>${othersHtml}`; applyHeroOffset(); updateActionButtonsVisibility(); if (aura) startAuraCurrentAnimation(aura); if (fxActive || fxParticles.length > 0) runHeroFxLoop(); }
+  function renderLineup() {
+    const c = getActiveHeroDisplay(), aura = AURAS.find(a => a.id === activeAuraId) || null, hideRobBot = isPrisonRoom(activeRoomId) || isSnowRoom(activeRoomId) || isCustomRoomId(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername();
+    const myHeadBadge = cr ? (normalizeUsernameKey(cr.owner_username) === me ? `<span class="hero-head-badge">👑</span>` : (isSupervisorOfRoom(cr, me) ? `<span class="hero-head-badge">⭐</span>` : '')) : '';
+    const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map(u => {
+      const otherAura = AURAS.find(a => a.id === u.auraId) || null, otherAuraHtml = otherAura ? `<div class="aura-wrap" style="--aura-core:${otherAura.core};--aura-glow:${otherAura.glow};--aura-arc:${otherAura.arc};"><img class="aura-img" src="${otherAura.img}" alt="" /></div>` : '';
+      const headBadge = cr ? (normalizeUsernameKey(cr.owner_username) === u.name ? `<span class="hero-head-badge">👑</span>` : (isSupervisorOfRoom(cr, u.name) ? `<span class="hero-head-badge">⭐</span>` : '')) : '';
+      const otherGroundCls = isGroundedAvatar(u.avatar) ? ' grounded-hero' : '';
+      return `<div class="planet-hero-slot other-user-slot${otherGroundCls}" style="left:56%; --slot-x:${u.posX || 0}px;">${otherAuraHtml}<div class="user-hero-body">${headBadge}<div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()"><button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button></div><span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div></div>`;
+    }).join('');
+    const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
+    const robBotHtml = hideRobBot ? '' : `<div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>`;
+    const myGroundCls = isGroundedAvatar(c.avatar) ? ' grounded-hero' : '';
+    document.getElementById('planet-heroes-lineup').innerHTML = `${robBotHtml}<div class="planet-hero-slot user-hero-slot${myGroundCls}">${auraHtml}<div class="user-hero-body">${myHeadBadge}<img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div><canvas id="hero-fx-canvas"></canvas></div>${othersHtml}`;
+    applyHeroOffset(); updateActionButtonsVisibility(); if (aura) startAuraCurrentAnimation(aura); if (fxActive || fxParticles.length > 0) runHeroFxLoop();
+  }
   function startAuraCurrentAnimation(aura) { if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf); const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188; const tick = () => { ctx.clearRect(0, 0, 172, 188); for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2; ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke(); } auraCurrentRaf = requestAnimationFrame(tick); }; auraCurrentRaf = requestAnimationFrame(tick); }
   function applyPlanetTransform(smooth = false) { const w = document.getElementById('planet-world'); w.style.transition = smooth ? 'transform 0.32s ease-out' : 'none'; w.style.transform = `translate3d(${planetPanX}px,0px,0) scale(${planetScale})`; }
   function applyHeroOffset() { const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`); }
