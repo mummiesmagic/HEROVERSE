@@ -188,7 +188,11 @@
     .tag-active #bomb-kick-btn.bottom-left,
     .tag-active #prison-key-btn { bottom: calc(114px + env(safe-area-inset-bottom)); }
 
-    #chat-bg-img { position: absolute; inset: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; }
+    /* Seamless 3-panel mirror backdrop inside #planet-world */
+    #planet-bg-strip { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 33.3333%); pointer-events: none; z-index: 0; }
+    #planet-bg-strip .bg-panel { width: 100%; height: 100%; background-position: center center; background-repeat: no-repeat; background-size: cover; }
+    #planet-bg-strip .bg-panel.mirror { transform: scaleX(-1); opacity: 0.92; }
+    #chat-bg-img { display: none !important; }
     #sky-stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: transparent !important; mix-blend-mode: screen; }
     #weather-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
@@ -435,6 +439,11 @@
 
       <div id="chat-messages"></div>
       <div id="planet-world">
+        <div id="planet-bg-strip">
+          <div class="bg-panel mirror"></div>
+          <div class="bg-panel main"></div>
+          <div class="bg-panel mirror"></div>
+        </div>
         <img id="chat-bg-img" src="Backlo1.png" alt="" onerror="this.onerror=null; this.style.display='block'; this.src=(window.__hvFallbackBg||'Backlo1.png');" />
         <canvas id="sky-stars-canvas"></canvas>
         <canvas id="weather-canvas"></canvas>
@@ -1115,7 +1124,44 @@
   function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); const savedCos = String(raw.costumeAvatar || ''); const cosMeta = COSTUMES.find(c => c.avatar === savedCos); activeCostumeAvatar = (cosMeta && (DEV_USERS.has(clean) || isCostumeOwned(cosMeta.id, clean) || hasActiveCostumeTrial(cosMeta.id, clean))) ? savedCos : ''; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); const candAura = String(raw.auraId || ''); activeAuraId = isAuraUnlockedForMe(candAura, clean) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, getActiveHeroDisplay().avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
   function logoutCurrentSession() { try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {} activeSession = null; isRegisteredUser = false; prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; activeCostumeAvatar = ''; activeCustomRoom = null; activeWeather = 'none'; clearTaggedUser(); chatHistoryItems = []; renderChatOverlay(); document.getElementById('session-user-pill').textContent = 'Guest'; updateRoomTopBarUI(); updateGbBalanceUI(); updatePrisonCountdownUI(); closeSideDrawer(); openScreen('login-screen'); }
 
-  function applyRoomBackgroundMode(roomId) { const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg || !room) return; const isPrison = isPrisonRoom(roomId), isSnow = isSnowRoom(roomId); const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png')), fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png'; window.__hvFallbackBg = fallbackBg; bg.style.display = 'block'; bg.onerror = function () { bg.onerror = null; bg.style.display = 'block'; bg.src = fallbackBg; }; bg.src = targetBg; }
+  function ensurePlanetBgStrip() {
+    const world = document.getElementById('planet-world');
+    if (!world) return null;
+    let strip = document.getElementById('planet-bg-strip');
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'planet-bg-strip';
+      strip.innerHTML =
+        '<div class="bg-panel mirror"></div>' +
+        '<div class="bg-panel main"></div>' +
+        '<div class="bg-panel mirror"></div>';
+      world.prepend(strip);
+    }
+    return strip;
+  }
+
+  function applyRoomBackgroundMode(roomId) {
+    const room = findRoomMeta(roomId);
+    if (!room) return;
+    const isPrison = isPrisonRoom(roomId);
+    const isSnow = isSnowRoom(roomId);
+    const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png'));
+    const fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png';
+    window.__hvFallbackBg = fallbackBg;
+
+    const strip = ensurePlanetBgStrip();
+    if (!strip) return;
+    const panels = strip.querySelectorAll('.bg-panel');
+    const applyUrl = (url) => {
+      panels.forEach(p => { p.style.backgroundImage = `url("${url}")`; });
+    };
+    applyUrl(targetBg);
+
+    const probe = new Image();
+    probe.onerror = () => applyUrl(fallbackBg);
+    probe.src = targetBg;
+  }
+
   function getLocalUsers() { try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); } catch (_) { return {}; } }
   function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
   function computeAssignedRoomId(u) { const clean = normalizeUsernameKey(u); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
