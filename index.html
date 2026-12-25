@@ -182,7 +182,7 @@
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
 
-    /* Bounded full-bleed background + elastic hero/camera snap-back */
+    /* Locked background & screen (no swipe panning) */
     #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: 0; width: 100%; z-index: 1; touch-action: none; background: #090318; overflow: hidden; transition: bottom 0.2s ease; }
     .tag-active #planet-world { bottom: calc(108px + env(safe-area-inset-bottom)); }
     .tag-active #hand-anim-control { bottom: calc(114px + env(safe-area-inset-bottom)); }
@@ -190,12 +190,12 @@
     .tag-active #prison-key-btn { bottom: calc(114px + env(safe-area-inset-bottom)); }
 
     #planet-bg-strip { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    #planet-bg-strip .bg-panel { position: absolute; inset: 0; width: 100%; height: 100%; background-position: center center; background-repeat: no-repeat; background-size: cover; transform: translate3d(0, 0, 0); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    #planet-bg-strip .bg-panel { position: absolute; inset: 0; width: 100%; height: 100%; background-position: center center; background-repeat: no-repeat; background-size: cover; transform: translate3d(0, 0, 0); }
     #planet-bg-strip .bg-panel.mirror { display: none; }
     #chat-bg-img { display: none !important; }
     #sky-stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: transparent !important; mix-blend-mode: screen; }
     #weather-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
-    #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; will-change: transform; transform: translate3d(0, 0, 0); }
+    #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; transform: translate3d(0, 0, 0); }
 
     .planet-hero-slot { position: absolute; bottom: 26px; width: 128px; height: 152px; pointer-events: auto; background: transparent; --slot-x: 0px; --char-boost: 1; transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost))); transform-origin: bottom center; }
     .planet-hero-slot.rob-bot-slot { left: 42%; bottom: 6px; --char-boost: var(--bot-scale); }
@@ -1057,7 +1057,7 @@
 
   function getNearestOtherUser() { if (!roomOtherUsers.length) return null; const myX = Number(heroOffsetX || 0); let best = null, bestDist = Infinity; roomOtherUsers.forEach(u => { const dist = Math.abs(Number(u.posX || 0) - myX); if (dist < bestDist) { bestDist = dist; best = u; } }); return bestDist <= 220 ? best : roomOtherUsers[0]; }
   function getStackedUsersAtMySpot() { const myX = Number(heroOffsetX || 0); return roomOtherUsers.filter(u => Math.abs(Number(u.posX || 0) - myX) <= 78); }
-  function getMaxPanRange() { const stage = document.getElementById('planet-stage'); const w = stage?.clientWidth || 390; return Math.round(w * 0.22); }
+  function getMaxPanRange() { return 0; }
   function updatePrisonCountdownUI() { const box = document.getElementById('prison-timer-box'); if (!box) return; const uname = getCurrentHvUsername(), remMs = prisonUntilMs - Date.now(); if (!isRegisteredUser || isDevUser(uname) || !isPrisonRoom(activeRoomId) || prisonUntilMs <= 0 || remMs <= 0) { box.classList.remove('show'); if (prisonUntilMs > 0 && remMs <= 0 && isRegisteredUser && !isDevUser(uname)) { prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0); switchRobBotRoom(ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)].id, true); } return; } box.classList.add('show'); box.textContent = `PRISON LOCK: ${Math.max(1, Math.ceil(remMs / 60000))} min ${String(Math.floor((remMs % 60000) / 1000)).padStart(2, '0')}s`; }
   async function fetchOnlineStatusMap(usernames = []) { const onlineSet = new Set(), cleanList = Array.from(new Set(usernames.map(u => normalizeUsernameKey(u)).filter(Boolean))); if (!cleanList.length) return onlineSet; try { const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString(), inList = cleanList.map(u => encodeURIComponent(u)).join(','); const res = await fetch(`${PRESENCE_URL}?username=in.(${inList})&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,updated_at`, { headers: hvHeaders() }); if (res.ok) (await res.json()).forEach(r => { const ts = Date.parse(r.updated_at || ''); if (r.username && Number.isFinite(ts) && (Date.now() - ts) <= ONLINE_WINDOW_MS) onlineSet.add(normalizeUsernameKey(r.username)); }); } catch (_) {} return onlineSet; }
   function setDotState(el, isOnline) { if (!el) return; el.classList.toggle('online', Boolean(isOnline)); el.classList.toggle('offline', !isOnline); el.title = isOnline ? 'Online' : 'Offline'; }
@@ -1086,23 +1086,23 @@
   }
   function startAuraCurrentAnimation(aura) { if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf); const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188; const tick = () => { ctx.clearRect(0, 0, 172, 188); for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2; ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke(); } auraCurrentRaf = requestAnimationFrame(tick); }; auraCurrentRaf = requestAnimationFrame(tick); }
 
-  function applyPlanetTransform(smooth = false) {
+  function applyPlanetTransform() {
+    planetPanX = 0;
+    lockedPanX = null;
     const lineup = document.getElementById('planet-heroes-lineup');
     const panel = document.querySelector('#planet-bg-strip .bg-panel.main');
-    const maxPan = getMaxPanRange();
-    const bgShift = Math.max(-maxPan * 0.25, Math.min(maxPan * 0.25, planetPanX * 0.25));
     if (panel) {
-      panel.style.transition = smooth ? 'transform 0.42s cubic-bezier(0.2, 1.25, 0.3, 1)' : 'none';
-      panel.style.transform = `translate3d(${bgShift}px, 0px, 0)`;
+      panel.style.transition = 'none';
+      panel.style.transform = 'translate3d(0px, 0px, 0)';
     }
     if (lineup) {
-      lineup.style.transition = smooth ? 'transform 0.48s cubic-bezier(0.18, 1.32, 0.28, 1)' : 'none';
-      lineup.style.transform = `translate3d(${planetPanX}px, 0px, 0) scale(${planetScale})`;
+      lineup.style.transition = 'none';
+      lineup.style.transform = `translate3d(0px, 0px, 0) scale(${planetScale})`;
     }
   }
 
   function applyHeroOffset() { const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`); }
-  function setPlanetWorldSize(pct) { planetScale = (Number(pct) || 100) / 100; document.documentElement.style.setProperty('--hero-scale', String(planetScale)); document.getElementById('planet-size-label').textContent = `${pct}%`; applyPlanetTransform(false); }
+  function setPlanetWorldSize(pct) { planetScale = (Number(pct) || 100) / 100; document.documentElement.style.setProperty('--hero-scale', String(planetScale)); document.getElementById('planet-size-label').textContent = `${pct}%`; applyPlanetTransform(); }
   function spawnFxBurst(type) { const count = 16, cx = 170, cy = 170; for (let i = 0; i < count; i++) { const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2, speed = 1.65 + Math.random() * 1.15; fxParticles.push({ type, x: cx + Math.cos(angle) * 26, y: cy + Math.sin(angle) * 28, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.45, rot: angle, spin: (Math.random() > 0.5 ? 1 : -1) * 0.16, size: 11 + Math.random() * 4, life: 1, decay: 0.011 + Math.random() * 0.003 }); } }
   function drawFxShape(ctx, p) { const s = p.size; ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life)); ctx.translate(p.x, p.y); if (p.type === 0) { ctx.rotate(p.rot); ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12; ctx.strokeStyle = '#ff2a2a'; ctx.fillStyle = '#ff2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-s * 1.3, 0); ctx.lineTo(s * 0.65, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(s * 1.3, 0); ctx.lineTo(s * 0.45, -s * 0.48); ctx.lineTo(s * 0.45, s * 0.48); ctx.closePath(); ctx.fill(); } else if (p.type === 1) { ctx.rotate(p.rot); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12; ctx.fillStyle = '#fde047'; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = (Math.PI / 2) * i, tx = Math.cos(a) * s * 1.25, ty = Math.sin(a) * s * 1.25, mx = Math.cos(a + 0.55) * s * 0.35, my = Math.sin(a + 0.55) * s * 0.35; if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty); ctx.lineTo(mx, my); } ctx.closePath(); ctx.fill(); } else if (p.type === 2) { ctx.rotate(p.rot); ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 12; ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.moveTo(s * 1.45, 0); ctx.lineTo(-s * 0.55, -s * 0.42); ctx.lineTo(-s * 0.25, 0); ctx.lineTo(-s * 0.55, s * 0.42); ctx.closePath(); ctx.fill(); } else if (p.type === 3) { ctx.shadowColor = '#ec4899'; ctx.shadowBlur = 12; ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(0, s * 0.4); ctx.bezierCurveTo(-s * 1.0, -s * 0.25, -s * 0.9, -s * 1.1, 0, -s * 0.45); ctx.bezierCurveTo(s * 0.9, -s * 1.1, s * 1.0, -s * 0.25, 0, s * 0.4); ctx.closePath(); ctx.fill(); } else { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 0, s * 0.55, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }
   function runHeroFxLoop() { if (fxRaf) cancelAnimationFrame(fxRaf); const tick = () => { const canvas = document.getElementById('hero-fx-canvas'); if (canvas) { canvas.width = 340; canvas.height = 340; const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 340, 340); for (let i = fxParticles.length - 1; i >= 0; i--) { const p = fxParticles[i]; p.x += p.vx; p.y += p.vy; if (p.type === 1) p.rot += p.spin; p.life -= p.decay; if (p.life <= 0) { fxParticles.splice(i, 1); continue; } drawFxShape(ctx, p); } } if (fxActive || fxParticles.length > 0) fxRaf = requestAnimationFrame(tick); else fxRaf = null; }; fxRaf = requestAnimationFrame(tick); }
@@ -1185,10 +1185,7 @@
 
   (function initTouch() {
     const stage = document.getElementById('planet-stage'), world = document.getElementById('planet-world');
-    let mode = null, startX = 0, basePan = 0, lastTap = 0, peelTriggered = false, movedDist = 0;
-
-    function getUserAnchorPan(posX) { const maxPan = getMaxPanRange(); return Math.max(-maxPan, Math.min(maxPan, -Number(posX || 0))); }
-    function findNearestUserPanIfNear(candidatePan) { let bestPan = null, bestDiff = 95; for (const u of roomOtherUsers) { const targetPan = getUserAnchorPan(u.posX || 0), diff = Math.abs(candidatePan - targetPan); if (diff <= bestDiff) { bestDiff = diff; bestPan = targetPan; } } return bestPan; }
+    let lastTap = 0;
 
     stage.addEventListener('pointerdown', e => {
       if (!e.target.closest('.user-tag-popup')) document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
@@ -1208,45 +1205,11 @@
         if (slot) { slot.classList.remove('jumping'); void slot.offsetWidth; slot.classList.add('jumping'); }
         const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay();
         if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar);
-        lastTap = 0; return;
+        lastTap = 0;
+        return;
       }
-
-      lastTap = now; peelTriggered = false; movedDist = 0; startX = e.clientX;
-      basePan = (lockedPanX !== null) ? lockedPanX : planetPanX;
-      const onMyHero = Boolean(e.target.closest('.user-hero-slot')), stacked = getStackedUsersAtMySpot();
-      mode = (onMyHero && stacked.length > 0) ? 'peel' : 'world';
-    });
-
-    stage.addEventListener('pointermove', e => {
-      if (!mode) return;
-      const dx = e.clientX - startX; movedDist = Math.max(movedDist, Math.abs(dx)); const maxPan = getMaxPanRange();
-      if (mode === 'peel') {
-        if (!peelTriggered && Math.abs(dx) > 28) {
-          peelTriggered = true;
-          const stacked = getStackedUsersAtMySpot(), me = getCurrentHvUsername();
-          const pool = [{ name: me || 'you', isMe: true }, ...stacked.map(u => ({ name: u.name, isMe: false }))];
-          stackPeelIndex = (stackPeelIndex + (dx > 0 ? 1 : pool.length - 1)) % pool.length;
-          const front = pool[stackPeelIndex];
-          if (front && !front.isMe) { setTaggedUser(front.name); lockedPanX = getUserAnchorPan(roomOtherUsers.find(u => u.name === front.name)?.posX || 0); }
-          else { clearTaggedUser(); lockedPanX = null; }
-          renderLineup();
-        }
-        planetPanX = Math.max(-maxPan * 1.25, Math.min(maxPan * 1.25, basePan + dx * 0.75));
-        applyPlanetTransform(false); return;
-      }
-      const raw = basePan + dx;
-      if (raw > maxPan) planetPanX = maxPan + (raw - maxPan) * 0.2;
-      else if (raw < -maxPan) planetPanX = -maxPan + (raw + maxPan) * 0.2;
-      else planetPanX = raw;
-      applyPlanetTransform(false);
-    });
-
-    stage.addEventListener('pointerup', () => {
-      if (!mode) return;
-      const currentMode = mode; mode = null; peelTriggered = false;
-      if (currentMode === 'peel') { lockedPanX = null; planetPanX = 0; applyPlanetTransform(true); return; }
-      if (movedDist < 8) return;
-      lockedPanX = null; planetPanX = 0; applyPlanetTransform(true);
+      lastTap = now;
+      applyPlanetTransform();
     });
   })();
 
