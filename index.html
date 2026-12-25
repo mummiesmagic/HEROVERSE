@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HERO VERSE - Chat and Play</title>
   <style>
-    :root { --locked-vh: 100dvh; --hero-scale: 1; --bot-scale: 1.24; --zoom-lift: 0px; }
+    :root { --locked-vh: 100dvh; --hero-scale: 1; --bot-scale: 1.24; }
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html { width: 100%; height: var(--locked-vh); background-color: #0b0214; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; }
     #app-container { position: fixed; inset: 0 auto 0 50%; transform: translateX(-50%); width: 100%; max-width: 500px; height: var(--locked-vh); padding-bottom: env(safe-area-inset-bottom); overflow: hidden; background: #070314; box-shadow: 0 0 30px rgba(0, 0, 0, 0.85); display: block; }
@@ -90,7 +90,7 @@
     .recovery-code-box { padding: 10px; border-radius: 10px; background: #020617; border: 1.5px dashed #facc15; color: #fde047; font-family: 'Courier New', Consolas, monospace; font-size: 16px; font-weight: 900; text-align: center; letter-spacing: 1.5px; user-select: all; }
     .link-btn { background: none; border: none; color: #38bdf8; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; align-self: center; padding: 4px; }
 
-    #prison-key-btn { position: fixed; left: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 86; padding: 8px 13px; border-radius: 999px; border: 2px solid #fef08a; background: linear-gradient(135deg, #facc15, #eab308); color: #09090b; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; font-weight: 900; display: none; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 0 18px rgba(250, 204, 21, 0.8); transition: bottom 0.2s ease; }
+    #prison-key-btn { position: fixed; left: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 86; padding: 8px 13px; border-radius: 999px; border: 2px solid #fef08a; background: linear-gradient(135deg, #facc15, #eab308); color: #09090b; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; font-weight: 900; display: none; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 0 18px rgba(250, 204, 21, 0.8); }
     #prison-key-btn.show { display: inline-flex; }
     #prison-key-btn.disabled-key { opacity: 0.55; filter: grayscale(0.4); }
 
@@ -181,153 +181,6 @@
     .msg-mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #0f172a; border: 1px solid #38bdf8; flex-shrink: 0; }
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
-
-    #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: 0; width: 100%; z-index: 1; touch-action: none; background: #090318; overflow: hidden; transition: bottom 0.2s ease; }
-    .tag-active #planet-world { bottom: calc(108px + env(safe-area-inset-bottom)); }
-    .tag-active #hand-anim-control { bottom: calc(114px + env(safe-area-inset-bottom)); }
-    .tag-active #bomb-kick-btn.bottom-left,
-    .tag-active #prison-key-btn { bottom: calc(114px + env(safe-area-inset-bottom)); }
-
-    #planet-bg-strip { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    #planet-bg-strip .bg-panel { position: absolute; inset: 0; width: 100%; height: 100%; background-position: center center; background-repeat: no-repeat; background-size: cover; transform: translate3d(0, 0, 0); }
-    #planet-bg-strip .bg-panel.mirror { display: none; }
-    #chat-bg-img { display: none !important; }
-    #sky-stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: transparent !important; mix-blend-mode: screen; }
-    #weather-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
-    #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; transform: translate3d(0, 0, 0); }
-
-    .planet-hero-slot { position: absolute; bottom: 26px; width: 128px; height: 152px; max-height: 165px; pointer-events: auto; background: transparent; --slot-x: 0px; --char-boost: 1; transform: translate3d(calc(-50% + var(--slot-x)), calc(-1 * var(--zoom-lift)), 0) scale(calc(var(--hero-scale) * var(--char-boost))); transform-origin: bottom center; }
-    .planet-hero-slot.rob-bot-slot { left: 42%; bottom: 10px; --char-boost: var(--bot-scale); }
-    .planet-hero-slot.user-hero-slot, .planet-hero-slot.other-user-slot { left: 56%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
-
-    .planet-hero-slot.grounded-hero { bottom: 12px; }
-    .planet-hero-slot.grounded-hero .user-hero-body,
-    .planet-hero-slot.grounded-hero .aura-wrap { animation: none !important; }
-    .planet-hero-slot.grounded-hero .slot-hero-img { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) !important; }
-
-    .hero-head-badge { position: absolute; top: -46px; left: 50%; transform: translateX(-50%); font-size: 20px; filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95)); z-index: 15; pointer-events: none; }
-    .other-user-tag { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.96); border: 1.5px solid #fde047; color: #fde047; font-size: 10px; font-weight: 800; white-space: nowrap; cursor: pointer; z-index: 12; pointer-events: auto; }
-    .user-tag-popup { display: none; position: absolute; top: -64px; left: 50%; transform: translateX(-50%); z-index: 30; pointer-events: auto; background: rgba(24, 2, 2, 0.97); border: 1.5px solid #ff4d4d; border-radius: 10px; padding: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75); }
-    .user-tag-popup.open { display: block; }
-    .user-tag-popup button { padding: 6px 14px; border-radius: 7px; border: none; background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-
-    .user-hero-body { position: relative; width: 100%; height: 100%; z-index: 3; animation: hvHeroFloat 2.6s ease-in-out infinite; }
-    .aura-wrap { position: absolute; inset: -24px -22px -10px -22px; z-index: 1; pointer-events: none; display: flex; align-items: center; justify-content: center; animation: hvHeroFloat 2.6s ease-in-out infinite; --aura-core: #ef4444; --aura-glow: rgba(239, 68, 68, 0.85); --aura-arc: rgba(254, 202, 202, 0.95); }
-    .aura-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 14px var(--aura-glow)) drop-shadow(0 0 28px var(--aura-core)); animation: hvAuraPulse 1.1s ease-in-out infinite alternate; }
-    .aura-current-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; mix-blend-mode: screen; }
-    #hero-fx-canvas { position: absolute; left: 50%; top: 50%; width: 340px; height: 340px; transform: translate(-50%, -56%); pointer-events: none; z-index: 5; }
-    .slot-hero-img { position: relative; z-index: 3; width: 100%; height: 100%; object-fit: contain; object-position: bottom center; background: transparent !important; display: block; opacity: 1 !important; mix-blend-mode: normal !important; filter: none !important; }
-    .user-hero-slot .slot-hero-img { filter: drop-shadow(0 12px 16px rgba(56, 189, 248, 0.35)) !important; }
-    .rob-bot-slot .slot-hero-img { animation: hvIdleBreath 2.8s ease-in-out infinite 0.4s; }
-
-    #hand-anim-control { position: fixed; right: max(12px, calc(50% - 238px)); bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 82; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; transition: bottom 0.2s ease; }
-    .action-circle-btn { width: 44px; height: 44px; border-radius: 50%; color: #fff; font-size: 20px; display: none; align-items: center; justify-content: center; cursor: pointer; }
-    .action-circle-btn.show { display: flex; }
-    #star-sup-btn { border: 2px solid #fde047; background: rgba(120, 53, 15, 0.94); box-shadow: 0 0 14px rgba(250, 204, 21, 0.7); }
-    #sup-kick-btn { border: 2px solid #fb7185; background: rgba(159, 18, 57, 0.94); box-shadow: 0 0 14px rgba(244, 63, 94, 0.7); }
-    #bomb-kick-btn { position: relative; border: 2px solid #fb7185; background: rgba(127, 29, 29, 0.94); box-shadow: 0 0 14px rgba(251, 113, 133, 0.65); }
-    #bomb-kick-btn.bottom-left { position: fixed; left: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); right: auto; z-index: 85; transition: bottom 0.2s ease; }
-    #bomb-kick-btn.armed { border-color: #fde047; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); transform: scale(1.06); }
-    #hand-anim-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #facc15; background: rgba(15, 23, 42, 0.92); color: #fde047; font-size: 21px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    #hand-anim-btn.running { border-color: #4ade80; box-shadow: 0 0 14px rgba(74, 222, 128, 0.65); }
-    #hand-anim-dropdown, #sup-kick-dropdown, #prison-extend-dropdown { display: none; flex-direction: column; gap: 5px; padding: 6px; border-radius: 12px; background: rgba(15, 23, 42, 0.96); border: 1.5px solid #38bdf8; min-width: 124px; }
-    #sup-kick-dropdown { border-color: #fb7185; }
-    #prison-extend-dropdown { position: fixed; left: 14px; bottom: calc(122px + env(safe-area-inset-bottom)); border-color: #facc15; z-index: 92; }
-    #hand-anim-dropdown.open, #sup-kick-dropdown.open, #prison-extend-dropdown.open { display: flex; }
-    .hand-opt-btn { width: 100%; padding: 8px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .hand-opt-btn.animate { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
-    .hand-opt-btn.stop { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
-    .hand-opt-btn.warn { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
-
-    #prison-timer-box { display: none; position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 86; padding: 7px 14px; border-radius: 999px; background: rgba(69, 10, 10, 0.96); border: 1.5px solid #fb7185; color: #fde047; font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; box-shadow: 0 0 18px rgba(244, 63, 94, 0.6); white-space: nowrap; }
-    #prison-timer-box.show { display: block; }
-    #siren-banner { display: none; position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 94; padding: 8px 14px; border-radius: 999px; background: rgba(153, 27, 27, 0.97); border: 1.5px solid #fde047; color: #fef08a; font-size: 12px; font-weight: 900; box-shadow: 0 0 22px rgba(239, 68, 68, 0.9); white-space: nowrap; }
-    #siren-banner.show { display: block; }
-    #tomb-preview-box { display: none; width: 100%; height: 150px; border-radius: 12px; overflow: hidden; border: 1.5px solid #facc15; background: #05020c; }
-    #tomb-preview-box.show { display: block; }
-    #tomb-preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    @keyframes hvAuraPulse { 0% { transform: scale(0.97); opacity: 0.85; } 100% { transform: scale(1.06); opacity: 1; } }
-    @keyframes hvHeroFloat { 0%, 100% { transform: translateY(-8px); } 50% { transform: translateY(-28px); } }
-    @keyframes hvIdleBreath { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
-    @keyframes hvHeroJump { 0% { transform: translate3d(calc(-50% + var(--slot-x)), calc(-1 * var(--zoom-lift)), 0) scale(calc(var(--hero-scale) * var(--char-boost))); } 35% { transform: translate3d(calc(-50% + var(--slot-x)), calc(-78px - var(--zoom-lift)), 0) scale(calc(var(--hero-scale) * var(--char-boost) * 1.07)); } 65% { transform: translate3d(calc(-50% + var(--slot-x)), calc(-18px - var(--zoom-lift)), 0) scale(calc(var(--hero-scale) * var(--char-boost) * 0.98)); } 100% { transform: translate3d(calc(-50% + var(--slot-x)), calc(-1 * var(--zoom-lift)), 0) scale(calc(var(--hero-scale) * var(--char-boost))); } }
-    .planet-hero-slot.jumping { animation: hvHeroJump 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important; }
-    @keyframes hvWarpLaunchUp { 0% { transform: translate3d(calc(-50% + var(--slot-x)), calc(-1 * var(--zoom-lift)), 0) scale(calc(var(--hero-scale) * var(--char-boost))); opacity: 1; } 100% { transform: translate3d(calc(-50% + var(--slot-x)), -540px, 0) scale(calc(var(--hero-scale) * var(--char-boost) * 0.72)); opacity: 0; } }
-    @keyframes hvWarpArriveFromTop { 0% { transform: translate3d(calc(-50% + var(--slot-x)), -520px, 0) scale(calc(var(--hero-scale) * var(--char-boost) * 0.75)); opacity: 0; } 65% { transform: translate3d(calc(-50% + var(--slot-x)), calc(18px - var(--zoom-lift)), 0) scale(calc(var(--hero-scale) * var(--char-boost) * 1.04)); opacity: 1; } 100% { transform: translate3d(calc(-50% + var(--slot-x)), calc(-1 * var(--zoom-lift)), 0) scale(calc(var(--hero-scale) * var(--char-boost))); opacity: 1; } }
-    .planet-hero-slot.user-hero-slot.warping-out { animation: hvWarpLaunchUp 0.55s cubic-bezier(0.32, 0, 0.67, 0) forwards !important; pointer-events: none; }
-    .planet-hero-slot.user-hero-slot.warping-in { animation: hvWarpArriveFromTop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important; }
-
-    .status-circle-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid rgba(255, 255, 255, 0.75); }
-    .status-circle-dot.online { background: #22c55e; box-shadow: 0 0 10px #22c55e, 0 0 18px rgba(34, 197, 94, 0.9); animation: hvStatusPulse 1.6s ease-in-out infinite; }
-    .status-circle-dot.offline { background: #ef4444; box-shadow: 0 0 10px #ef4444, 0 0 18px rgba(239, 68, 68, 0.85); }
-    @keyframes hvStatusPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: 0.82; } }
-    .visitor-badge-row { display: inline-flex; align-items: center; gap: 8px; }
-    .friend-row-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; background: #1e293b; }
-    .friend-name-link { background: none; border: none; color: #4ade80; font-weight: 800; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-    .pm-open-btn { padding: 6px 10px; border-radius: 8px; border: none; background: linear-gradient(135deg,#0284c7,#0369a1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .inbox-thread-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.45); background: #1e293b; color: #fff; cursor: pointer; }
-    .inbox-count-chip { padding: 3px 9px; border-radius: 999px; background: #22c55e; color: #052e16; font-size: 11.5px; font-weight: 900; }
-    .dm-thread-box { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; padding: 8px; border-radius: 12px; background: #020617; border: 1px solid rgba(148,163,184,0.28); }
-    .dm-bubble { max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 12.5px; line-height: 1.38; word-break: break-word; }
-    .dm-bubble.mine { align-self: flex-end; background: #14532d; color: #dcfce7; border: 1px solid #4ade80; }
-    .dm-bubble.theirs { align-self: flex-start; background: #1e293b; color: #e0f2fe; border: 1px solid #38bdf8; }
-
-    #profile-page, #visitor-profile-page { position: relative; overflow-y: auto; padding: max(12px, env(safe-area-inset-top)) 12px 28px; color: #fff; }
-    .layout-bg-img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; display: none; }
-    .layout-bg-img.show { display: block; }
-    .layout-default { background: radial-gradient(circle at top, #991b1b 0%, #450a0a 60%, #180202 100%) !important; }
-    .layout-christmas { background: repeating-linear-gradient(45deg, #0f5132 0px, #0f5132 22px, #842029 22px, #842029 44px) !important; }
-    .layout-halloween { background: radial-gradient(circle at 50% 20%, #fb923c 0%, #7c2d12 45%, #1c1917 100%) !important; }
-    .layout-easter { background: linear-gradient(135deg, #f9a8d4 0%, #ddd6fe 50%, #6ee7b7 100%) !important; color: #1e1b4b !important; }
-    .layout-diwali { background: radial-gradient(circle at top, #facc15 0%, #ea580c 52%, #7c2d12 100%) !important; }
-    .layout-newyear { background: linear-gradient(135deg, #2563eb 0%, #9333ea 52%, #0f172a 100%) !important; }
-    .festive-deco-layer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; display: none; }
-    .festive-deco-layer.active { display: block; }
-    .festive-garland-top { position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 13; pointer-events: none; display: flex; justify-content: space-around; align-items: center; font-size: 20px; background: rgba(0, 0, 0, 0.25); }
-    .deco-item { position: absolute; font-size: 26px; animation: decoFloat 3.6s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255,255,255,0.75)); }
-    @keyframes decoFloat { 0%, 100% { transform: translateY(0px) rotate(-8deg) scale(1); } 50% { transform: translateY(-18px) rotate(10deg) scale(1.16); } }
-    .cyber-red-shell { position: relative; z-index: 5; border: 2px solid rgba(255,255,255,0.45); border-radius: 16px; padding: 12px; background: transparent; display: flex; flex-direction: column; gap: 11px; }
-    .profile-top-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .profile-mode-badge { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; color: #fde047; padding: 5px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.65); border: 1px solid #facc15; }
-    .profile-action-row { display: flex; gap: 6px; align-items: center; }
-    .cyber-save-btn { padding: 6px 12px; border-radius: 8px; border: 1.5px solid #fca5a5; background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 11.5px; font-weight: 900; cursor: pointer; }
-    .cyber-save-btn.saved { border-color: #4ade80; background: linear-gradient(135deg, #15803d, #166534); color: #dcfce7; }
-    .profile-side-stack { display: flex; flex-direction: column; gap: 5px; align-items: center; }
-    .cyber-edit-pencil { width: 36px; height: 32px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(0, 0, 0, 0.85); color: #fde047; font-size: 15px; cursor: pointer; }
-    .cyber-layout-black-btn { padding: 5px 10px; border-radius: 8px; border: 1.5px solid #fde047; background: #050505; color: #fde047; font-family: 'Courier New', Consolas, monospace; font-size: 10.5px; font-weight: 900; cursor: pointer; }
-    .layout-picker-sheet { display: none; flex-direction: column; gap: 7px; padding: 10px; border-radius: 12px; background: rgba(9, 9, 11, 0.96); border: 1.5px solid #facc15; }
-    .layout-picker-sheet.open { display: flex; }
-    .layout-picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .layout-choice-btn { padding: 8px 10px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.22); background: #18181b; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: left; }
-    .layout-choice-btn.active { border-color: #4ade80; background: #14532d; color: #dcfce7; }
-    .profile-pic-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .profile-pic-frame { width: 108px; height: 108px; border-radius: 18px; border: 2px solid #fde047; background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 18px rgba(0, 0, 0, 0.55); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .profile-pic-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .profile-pic-caption { font-family: 'Courier New', Consolas, monospace; font-size: 11px; color: #fff; text-shadow: 0 1px 4px #000; }
-    .profile-field-row { display: grid; grid-template-columns: 146px 1fr; align-items: center; gap: 8px; }
-    .profile-field-label { font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 5px #000; }
-    .profile-field-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #fde047; background: rgba(0, 0, 0, 0.72); color: #fff; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; outline: none; }
-    .profile-field-box:disabled { background: rgba(0, 0, 0, 0.55); color: #fef08a; }
-    .matrix-crt-card { position: relative; display: none; margin-top: 4px; padding: 14px; border-radius: 12px; background: rgba(4, 19, 9, 0.92); border: 1.5px solid #22c55e; box-shadow: 0 0 20px rgba(34, 197, 94, 0.4); font-family: 'Courier New', Consolas, monospace; color: #4ade80; overflow: hidden; }
-    .matrix-crt-card.show { display: block; }
-    .matrix-crt-card::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(74, 222, 128, 0.09) 0px, rgba(74, 222, 128, 0.09) 1px, transparent 2px, transparent 4px); pointer-events: none; }
-    .matrix-crt-title { font-size: 10.5px; font-weight: 900; letter-spacing: 1px; color: #86efac; margin-bottom: 8px; }
-    #matrix-crt-output, #visitor-crt-output { font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; min-height: 76px; }
-
-    .chat-input-bar { position: fixed; bottom: env(safe-area-inset-bottom); left: 50%; transform: translateX(-50%); z-index: 80; width: 100%; max-width: 500px; height: 54px; padding: 8px 10px; background: rgba(15,23,42,0.97); border-top: 1.5px solid #a78bfa; display: flex; gap: 8px; align-items: center; }
-    #chat-tag-chip { display: none; position: fixed; left: max(12px, calc(50% - 238px)); bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 88; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.96); border: 1.5px solid #facc15; color: #fde047; font-size: 12px; font-weight: 900; box-shadow: 0 4px 14px rgba(0,0,0,0.65); }
-    #chat-tag-chip.show { display: inline-flex; }
-    #chat-tag-untag-btn { background: none; border: none; color: #fca5a5; font-size: 13px; font-weight: 900; cursor: pointer; line-height: 1; padding: 0 2px; }
-    .chat-input-row { display: flex; gap: 8px; align-items: center; width: 100%; }
-    #chat-input { flex: 1; height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid #94a3b8; background: #1e293b; color: #fff; outline: none; }
-    #send-btn { height: 36px; padding: 0 16px; border-radius: 999px; border: none; background: #16a34a; color: #fff; font-weight: 700; cursor: pointer; }
-
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 95; background: rgba(2,6,23,0.85); align-items: center; justify-content: center; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 360px; background: #0f172a; border: 1.5px solid #38bdf8; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .modal-card.gold-border { border-color: #fde047; }
-    .sub-card { width: 100%; max-width: 360px; margin: 40px auto 0; background: rgba(255,255,255,0.06); border: 1.5px solid #38bdf8; border-radius: 20px; padding: 24px 20px; display: flex; flex-direction: column; gap: 10px; }
-    .back-btn { padding: 8px 16px; border-radius: 999px; border: 1.5px solid #38bdf8; background: #0f172a; color: #fff; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -438,7 +291,6 @@
 
       <div id="chat-messages"></div>
       <div id="planet-world">
-        <div id="planet-bg-strip"><div class="bg-panel main"></div></div>
         <img id="chat-bg-img" src="Backlo1.png" alt="" onerror="this.onerror=null; this.style.display='block'; this.src=(window.__hvFallbackBg||'Backlo1.png');" />
         <canvas id="sky-stars-canvas"></canvas>
         <canvas id="weather-canvas"></canvas>
@@ -485,12 +337,11 @@
         <button id="hand-anim-btn" type="button" onclick="toggleHandAnimDropdown(event)">&#9995;</button>
       </div>
 
-      <div id="chat-tag-chip">
-        <button id="chat-tag-untag-btn" type="button" title="Untag" onclick="clearTaggedUser()">❌</button>
-        <span id="chat-tag-label">Queeny,</span>
-      </div>
-
       <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
+        <div id="chat-tag-chip">
+          <button id="chat-tag-untag-btn" type="button" title="Untag" onclick="clearTaggedUser()">❌</button>
+          <span id="chat-tag-label">Queeny,</span>
+        </div>
         <div class="chat-input-row">
           <input id="chat-input" type="text" placeholder="Ask Rob Bot in English..." autocomplete="off" />
           <button id="send-btn" type="submit">Send</button>
@@ -746,15 +597,16 @@
   const CLAIMED_KEYS_STORAGE = 'hv_claimed_username_keys_v1';
   const RESET_TICKETS_STORAGE = 'hv_reset_tickets_v1';
   const ONLINE_WINDOW_MS = 120000;
+  const PRISON_DURATION_MS = 60 * 60 * 1000;
   const KICK_NA_DURATION_MS = 15 * 24 * 60 * 60 * 1000;
+  const CHEST_COOLDOWN_MS = 6 * 60 * 60 * 1000;
   const LOTTERY_COOLDOWN_MS = 12 * 60 * 60 * 1000;
   const TRIAL_COSTUME_MS = 24 * 60 * 60 * 1000;
   const PAID_SPIN_COST_GB = 0.25;
   const DEV_USERS = new Set(['king', 'queeny']);
   const DEV_AUTHORITY_POINTS = (4 * 48828125) + (3 * 9765625);
+  const COSTUME_PRICE_GB = 10.00;
   const SPIN_OFFSET_DEG = 0;
-  // Max 5 characters on screen (1 user hero + up to 4 other users)
-  const MAX_VISIBLE_ROOM_USERS = 4;
 
   const SNOW_SHOOT_ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: `snow-shoot-${i + 1}`, name: `Snow Shoot * ${i + 1}`, bg: 'SNOWGAME.gif' }));
   const SNOW_GIFT_IMAGES = ['GIFTGREEN.png', 'GIFTPINK.png', 'GIFTYELLOW.png', 'GIFTPURPLE.png', 'GIFTRED.png'];
@@ -842,30 +694,78 @@
   }
 
   let activeTaggedUser = '';
-  function syncTagActiveLayout() { const stage = document.getElementById('planet-stage'); if (stage) stage.classList.toggle('tag-active', Boolean(activeTaggedUser)); }
-  function setTaggedUser(username) { const clean = normalizeUsernameKey(username), me = getCurrentHvUsername(); if (!clean || clean === me) return; activeTaggedUser = clean; const chip = document.getElementById('chat-tag-chip'), label = document.getElementById('chat-tag-label'); if (label) label.textContent = `${clean.charAt(0).toUpperCase() + clean.slice(1)},`; if (chip) chip.classList.add('show'); syncTagActiveLayout(); }
-  function clearTaggedUser() { activeTaggedUser = ''; const chip = document.getElementById('chat-tag-chip'); if (chip) chip.classList.remove('show'); syncTagActiveLayout(); }
+  function setTaggedUser(username) {
+    const clean = normalizeUsernameKey(username);
+    const me = getCurrentHvUsername();
+    if (!clean || clean === me) return;
+    activeTaggedUser = clean;
+    const chip = document.getElementById('chat-tag-chip'), label = document.getElementById('chat-tag-label');
+    if (label) label.textContent = `${clean.charAt(0).toUpperCase() + clean.slice(1)},`;
+    if (chip) chip.classList.add('show');
+  }
+  function clearTaggedUser() {
+    activeTaggedUser = '';
+    const chip = document.getElementById('chat-tag-chip');
+    if (chip) chip.classList.remove('show');
+  }
 
-  let lastVibratedRoomMsgKey = '', lastVibratedDmId = 0, lastVibrateAtMs = 0;
-  const seenRoomMsgKeys = new Set(), seenDmIds = new Set();
-  function markSeenKey(setObj, key, cap = 300) { if (!key) return false; if (setObj.has(key)) return true; setObj.add(key); if (setObj.size > cap) setObj.delete(setObj.values().next().value); return false; }
-  function isMessageTaggingMe(messageText, meUsername = getCurrentHvUsername()) { if (!meUsername || meUsername === 'guest') return false; const raw = String(messageText || '').trim().toLowerCase(), cleanMe = normalizeUsernameKey(meUsername); if (!cleanMe) return false; return raw.startsWith(`${cleanMe},`) || raw.startsWith(`${cleanMe}:`) || raw.startsWith(`@${cleanMe}`) || new RegExp(`(^|[\\s,(])@?${cleanMe}(,|\\b)`, 'i').test(raw); }
-  function vibrateIncomingRoomMessage(messageText) { const now = Date.now(); if (now - lastVibrateAtMs < 1500) return; lastVibrateAtMs = now; const tagged = isMessageTaggingMe(messageText); try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(tagged ? 260 : 140); } catch (_) {} }
-  function vibrateIncomingDm() { const now = Date.now(); if (now - lastVibrateAtMs < 1500) return; lastVibrateAtMs = now; try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(140); } catch (_) {} }
-
-  function generateRecoveryCode() { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const pick = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join(''); return `HV-${pick(4)}-${pick(2)}`; }
+  function generateRecoveryCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const pick = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `HV-${pick(4)}-${pick(2)}`;
+  }
   function getRecoveryMetaKey(uname) { return `hv_recovery_meta_${normalizeUsernameKey(uname)}`; }
   function saveRecoveryMeta(uname, meta) { localStorage.setItem(getRecoveryMetaKey(uname), JSON.stringify(meta)); }
   function loadRecoveryMeta(uname) { try { return JSON.parse(localStorage.getItem(getRecoveryMetaKey(uname)) || 'null'); } catch (_) { return null; } }
-  function showRecoveryCodeModal(code) { closeHvFriendsModals(); document.getElementById('hv-new-recovery-code').textContent = code; document.getElementById('hv-copy-rc-note').textContent = ''; document.getElementById('hv-recovery-card-modal').classList.add('open'); }
-  async function copyRecoveryCode() { const code = document.getElementById('hv-new-recovery-code').textContent.trim(), note = document.getElementById('hv-copy-rc-note'); try { await navigator.clipboard.writeText(code); note.textContent = 'Copied! Ise safe jagah save kar lein.'; } catch (_) { note.textContent = 'Code ko select karke copy karein.'; } }
+  function showRecoveryCodeModal(code) {
+    closeHvFriendsModals();
+    document.getElementById('hv-new-recovery-code').textContent = code;
+    document.getElementById('hv-copy-rc-note').textContent = '';
+    document.getElementById('hv-recovery-card-modal').classList.add('open');
+  }
+  async function copyRecoveryCode() {
+    const code = document.getElementById('hv-new-recovery-code').textContent.trim();
+    const note = document.getElementById('hv-copy-rc-note');
+    try { await navigator.clipboard.writeText(code); note.textContent = 'Copied! Ise safe jagah save kar lein.'; }
+    catch (_) { note.textContent = 'Code ko select karke copy karein.'; }
+  }
 
   function toggleChangePassDropdown() { document.getElementById('change-pass-dropdown')?.classList.toggle('open'); }
-  async function changeUserPassword() { const uname = getCurrentHvUsername(), oldPassword = document.getElementById('cp-old-pass').value, newPassword = document.getElementById('cp-new-pass').value, confirmPassword = document.getElementById('cp-confirm-pass').value, note = document.getElementById('cp-status-note'); if (!isRegisteredUser || !uname || uname === 'guest') { note.textContent = 'Pehle account login karein.'; note.className = 'status-note err'; return; } if (!oldPassword || newPassword.length < 6) { note.textContent = 'Current password aur min 6 chars ka naya password dalein.'; note.className = 'status-note err'; return; } if (newPassword !== confirmPassword) { note.textContent = 'New password aur Confirm password match nahi kar rahe.'; note.className = 'status-note err'; return; } try { const res = await fetch(`${API_AUTH_BASE}/change-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, old_password: oldPassword, new_password: newPassword }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Password update failed.'; note.className = 'status-note err'; return; } ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; }); note.textContent = 'Password successfully updated!'; note.className = 'status-note ok'; } catch (_) { const users = getLocalUsers(); if (!users[uname] || users[uname].password !== oldPassword) { note.textContent = 'Current password galat hai.'; note.className = 'status-note err'; return; } users[uname].password = newPassword; saveLocalUsers(users); ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; }); note.textContent = 'Local password updated!'; note.className = 'status-note ok'; } }
+  async function changeUserPassword() {
+    const uname = getCurrentHvUsername();
+    const oldPassword = document.getElementById('cp-old-pass').value;
+    const newPassword = document.getElementById('cp-new-pass').value;
+    const confirmPassword = document.getElementById('cp-confirm-pass').value;
+    const note = document.getElementById('cp-status-note');
+    if (!isRegisteredUser || !uname || uname === 'guest') { note.textContent = 'Pehle account login karein.'; note.className = 'status-note err'; return; }
+    if (!oldPassword || newPassword.length < 6) { note.textContent = 'Current password aur min 6 chars ka naya password dalein.'; note.className = 'status-note err'; return; }
+    if (newPassword !== confirmPassword) { note.textContent = 'New password aur Confirm password match nahi kar rahe.'; note.className = 'status-note err'; return; }
+    try {
+      const res = await fetch(`${API_AUTH_BASE}/change-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, old_password: oldPassword, new_password: newPassword }) });
+      const data = await res.json();
+      if (!res.ok) { note.textContent = data.error || 'Password update failed.'; note.className = 'status-note err'; return; }
+      ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; });
+      note.textContent = 'Password successfully updated!'; note.className = 'status-note ok';
+    } catch (_) {
+      const users = getLocalUsers();
+      if (!users[uname] || users[uname].password !== oldPassword) { note.textContent = 'Current password galat hai.'; note.className = 'status-note err'; return; }
+      users[uname].password = newPassword; saveLocalUsers(users);
+      ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; });
+      note.textContent = 'Local password updated!'; note.className = 'status-note ok';
+    }
+  }
 
   let activeForgotTab = 'code';
   function openForgotPasswordModal() { closeHvFriendsModals(); document.getElementById('hv-forgot-modal').classList.add('open'); switchForgotTab('code'); }
-  function switchForgotTab(tab) { activeForgotTab = tab; document.querySelectorAll('#hv-forgot-modal [data-ftab]').forEach(b => b.classList.toggle('active', b.dataset.ftab === tab)); const body = document.getElementById('hv-forgot-body'), status = document.getElementById('hv-forgot-status'); status.textContent = ''; if (tab === 'code') body.innerHTML = `<input id="fp-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-code" class="hv-input" type="text" placeholder="Recovery Code (e.g. HV-XXXX-XX)" autocomplete="off" /><input id="fp-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn" type="button" onclick="resetPasswordWithCode()">Reset Password</button>`; else if (tab === 'secq') body.innerHTML = `<input id="fp-sq-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-sq-ans" class="hv-input" type="text" placeholder="Security Answer" autocomplete="off" /><input id="fp-sq-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn blue" type="button" onclick="resetPasswordWithSecQ()">Reset Password</button>`; else body.innerHTML = `<div class="status-note">Agar Recovery Code aur Security Answer dono bhool gaye hain, to Developer King/Queeny ko reset request bhejein.</div><input id="fp-tk-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-tk-note" class="hv-input" type="text" placeholder="Proof / Note (e.g. last room, hero)" autocomplete="off" /><button class="hv-btn gold" type="button" onclick="submitDevResetTicket()">Send Reset Request</button>`; }
+  function switchForgotTab(tab) {
+    activeForgotTab = tab;
+    document.querySelectorAll('#hv-forgot-modal [data-ftab]').forEach(b => b.classList.toggle('active', b.dataset.ftab === tab));
+    const body = document.getElementById('hv-forgot-body'), status = document.getElementById('hv-forgot-status');
+    status.textContent = '';
+    if (tab === 'code') body.innerHTML = `<input id="fp-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-code" class="hv-input" type="text" placeholder="Recovery Code (e.g. HV-XXXX-XX)" autocomplete="off" /><input id="fp-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn" type="button" onclick="resetPasswordWithCode()">Reset Password</button>`;
+    else if (tab === 'secq') body.innerHTML = `<input id="fp-sq-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-sq-ans" class="hv-input" type="text" placeholder="Security Answer" autocomplete="off" /><input id="fp-sq-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn blue" type="button" onclick="resetPasswordWithSecQ()">Reset Password</button>`;
+    else body.innerHTML = `<div class="status-note">Agar Recovery Code aur Security Answer dono bhool gaye hain, to Developer King/Queeny ko reset request bhejein.</div><input id="fp-tk-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-tk-note" class="hv-input" type="text" placeholder="Proof / Note (e.g. last room, hero)" autocomplete="off" /><button class="hv-btn gold" type="button" onclick="submitDevResetTicket()">Send Reset Request</button>`;
+  }
   async function resetPasswordWithCode() { const uname = normalizeUsernameKey(document.getElementById('fp-user').value.trim()), code = document.getElementById('fp-code').value.trim().toUpperCase(), newPass = document.getElementById('fp-new-pass').value, status = document.getElementById('hv-forgot-status'); if (!uname || !code || newPass.length < 6) { status.textContent = 'Username, Recovery Code aur min 6 chars password dalein.'; status.className = 'status-note err'; return; } try { const res = await fetch(`${API_AUTH_BASE}/reset-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, recovery_code: code, new_password: newPass }) }); const data = await res.json(); if (!res.ok) { status.textContent = data.error || 'Invalid code.'; status.className = 'status-note err'; return; } status.textContent = 'Password reset! Ab Login karein.'; status.className = 'status-note ok'; } catch (_) { const meta = loadRecoveryMeta(uname), users = getLocalUsers(); if (!meta || meta.code !== code || !users[uname]) { status.textContent = 'Invalid username ya recovery code.'; status.className = 'status-note err'; return; } users[uname].password = newPass; saveLocalUsers(users); status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok'; } }
   async function resetPasswordWithSecQ() { const uname = normalizeUsernameKey(document.getElementById('fp-sq-user').value.trim()), ans = document.getElementById('fp-sq-ans').value.trim().toLowerCase(), newPass = document.getElementById('fp-sq-new-pass').value, status = document.getElementById('hv-forgot-status'); if (!uname || !ans || newPass.length < 6) { status.textContent = 'Sabhi fields aur min 6 chars password bharein.'; status.className = 'status-note err'; return; } try { const res = await fetch(`${API_AUTH_BASE}/reset-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, security_answer: ans, new_password: newPass }) }); const data = await res.json(); if (!res.ok) { status.textContent = data.error || 'Answer match nahi hua.'; status.className = 'status-note err'; return; } status.textContent = 'Password reset! Ab Login karein.'; status.className = 'status-note ok'; } catch (_) { const meta = loadRecoveryMeta(uname), users = getLocalUsers(); if (!meta || !meta.secA || meta.secA.toLowerCase() !== ans || !users[uname]) { status.textContent = 'Security answer galat hai.'; status.className = 'status-note err'; return; } users[uname].password = newPass; saveLocalUsers(users); status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok'; } }
   function getResetTickets() { try { return JSON.parse(localStorage.getItem(RESET_TICKETS_STORAGE) || '[]'); } catch (_) { return []; } }
@@ -920,11 +820,10 @@
   let prisonUntilMs = 0, prisonSentByDev = false, prisonGraceUntilMs = 0, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'costumes';
   let hvWheelDeg = 0, hvWheelSpinning = false, lotteryTickerId = null, chestOpening = false;
   let snowControlsOpen = false, snowHitsLeft = 0, snowBatchOpened = 0, snowInitialSpawned = false;
-  let roomEnteredAtIso = new Date().toISOString(), roomEpochMs = Date.now();
-  let customRoomsCache = [], activeCustomRoom = null;
+  let roomEnteredAtIso = new Date().toISOString(), customRoomsCache = [], activeCustomRoom = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
   let activeSession = null, isRegisteredUser = false, activeRoomId = 'rob-bot-guest', isRoomWarping = false;
-  let planetPanX = 0, planetScale = 1, heroOffsetX = 0, stackPeelIndex = 0, lockedPanX = null, showAllCrowdUsers = false;
+  let planetPanX = 0, planetScale = 1, heroOffsetX = 0, stackPeelIndex = 0;
   let fxActive = false, fxInterval = null, fxSequenceTimer = null, fxSequenceStep = 0, fxRaf = null, fxParticles = [];
 
   function hvHeaders(extra = {}) { return Object.assign({ 'apikey': PRESENCE_KEY, 'Authorization': `Bearer ${PRESENCE_KEY}` }, extra); }
@@ -1035,108 +934,34 @@
   function selectOrBuyCostume(costumeId) { const cos = COSTUMES.find(c => c.id === costumeId), status = document.getElementById('hv-shop-status'), uname = getCurrentHvUsername(); if (!cos) return; if (!isRegisteredUser || !uname || uname === 'guest') { status.textContent = 'Login karein.'; status.className = 'status-note err'; return; } const dev = isDevUser(uname), hasAccess = dev || isCostumeOwned(cos.id, uname) || hasActiveCostumeTrial(cos.id, uname); if (!hasAccess) { const spend = spendGbCoins(cos.price, `costume:${cos.id}`); if (!spend.ok) { status.textContent = spend.msg; status.className = 'status-note err'; return; } } activeCostumeAvatar = cos.avatar; persistSessionState(); renderLineup(); setUserRoomPresence(uname, activeRoomId, cos.avatar); switchShopTab('costumes'); status.textContent = `${cos.name} equipped!`; status.className = 'status-note ok'; }
 
   function persistSessionState() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest') return; try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ username: uname, roomId: activeRoomId, charIndex: currentCharIndex, costumeAvatar: activeCostumeAvatar, auraId: activeAuraId, layout: selectedProfileLayout, posX: Math.round(heroOffsetX || 0), session: activeSession || { username: uname } })); } catch (_) {} }
-  function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); const savedCos = String(raw.costumeAvatar || ''); const cosMeta = COSTUMES.find(c => c.avatar === savedCos); activeCostumeAvatar = (cosMeta && (DEV_USERS.has(clean) || isCostumeOwned(cosMeta.id, clean) || hasActiveCostumeTrial(cosMeta.id, clean))) ? savedCos : ''; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); const candAura = String(raw.auraId || ''); activeAuraId = isAuraUnlockedForMe(candAura, clean) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, getActiveHeroDisplay().avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
+  function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); const savedCos = String(raw.costumeAvatar || ''); const cosMeta = COSTUMES.find(c => c.avatar === savedCos); activeCostumeAvatar = (cosMeta && (DEV_USERS.has(clean) || isCostumeOwned(cosMeta.id, clean) || hasActiveCostumeTrial(cosMeta.id, clean))) ? savedCos : ''; roomEnteredAtIso = new Date().toISOString(); const candAura = String(raw.auraId || ''); activeAuraId = isAuraUnlockedForMe(candAura, clean) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, getActiveHeroDisplay().avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
   function logoutCurrentSession() { try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {} activeSession = null; isRegisteredUser = false; prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; activeCostumeAvatar = ''; activeCustomRoom = null; activeWeather = 'none'; clearTaggedUser(); chatHistoryItems = []; renderChatOverlay(); document.getElementById('session-user-pill').textContent = 'Guest'; updateRoomTopBarUI(); updateGbBalanceUI(); updatePrisonCountdownUI(); closeSideDrawer(); openScreen('login-screen'); }
-
-  function ensurePlanetBgStrip() { const world = document.getElementById('planet-world'); if (!world) return null; let strip = document.getElementById('planet-bg-strip'); if (!strip) { strip = document.createElement('div'); strip.id = 'planet-bg-strip'; strip.innerHTML = '<div class="bg-panel main"></div>'; world.prepend(strip); } return strip; }
-  function applyRoomBackgroundMode(roomId) { const room = findRoomMeta(roomId); if (!room) return; const isPrison = isPrisonRoom(roomId), isSnow = isSnowRoom(roomId); const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png')), fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png'; window.__hvFallbackBg = fallbackBg; const strip = ensurePlanetBgStrip(); const panel = strip?.querySelector('.bg-panel.main'); if (!panel) return; const applyUrl = (url) => { panel.style.backgroundImage = `url("${url}")`; }; applyUrl(targetBg); const probe = new Image(); probe.onerror = () => applyUrl(fallbackBg); probe.src = targetBg; }
-
-  function getLocalUsers() { try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); } catch (_) { return {}; } }
-  function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
-  function computeAssignedRoomId(u) { const clean = normalizeUsernameKey(u); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
-  function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-  function findRoomMeta(roomId) { const sn = SNOW_SHOOT_ROOMS.find(r => r.id === roomId); if (sn) return sn; const cr = customRoomsCache.find(r => r.id === roomId); if (cr) return { id: cr.id, name: cr.name, bg: cr.bg_url || 'Backlo1.png', isCustom: true }; return PRISON_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS.find(r => r.id === roomId) || ROB_BOT_ROOMS[0]; }
-  function getUserPrisonLockKey(uname = getCurrentHvUsername()) { return `hv_prison_lock_${uname && uname !== 'guest' ? uname : 'default'}`; }
-  function loadUserPrisonLock(uname = getCurrentHvUsername()) { if (!uname || uname === 'guest' || isDevUser(uname)) { prisonUntilMs = 0; prisonSentByDev = false; return 0; } try { const raw = JSON.parse(localStorage.getItem(getUserPrisonLockKey(uname)) || 'null'); const until = Number(raw?.until || 0); prisonSentByDev = Boolean(raw?.byDev); prisonUntilMs = (Number.isFinite(until) && until > Date.now()) ? until : 0; } catch (_) { prisonUntilMs = 0; prisonSentByDev = false; } return prisonUntilMs; }
-  function saveUserPrisonLock(uname, untilMs) { if (!uname || uname === 'guest') return; if (!isDevUser(uname) && untilMs > Date.now()) localStorage.setItem(getUserPrisonLockKey(uname), JSON.stringify({ until: untilMs, byDev: prisonSentByDev })); else localStorage.removeItem(getUserPrisonLockKey(uname)); }
-  function isInActivePrisonLock() { const uname = getCurrentHvUsername(); if (!isRegisteredUser || !uname || uname === 'guest' || isDevUser(uname)) return false; return isPrisonRoom(activeRoomId) && prisonUntilMs > Date.now(); }
-
-  function togglePrisonRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closeRobRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('prison-rooms-dropdown'); if (isDevUser()) dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Dev)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}', true)"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Enter'}</span></button>`).join(''); else { const lockedByTimer = isInActivePrisonLock(), inv = ensureInventory(); const keyBtn = (lockedByTimer && !prisonSentByDev && !hasUsedPrisonKeyToday() && inv.silverKeys > 0) ? `<button type="button" class="rob-room-item" style="border-color:#4ade80;color:#bbf7d0;" onclick="usePrisonKeyToEscape()"><span>Use Prison Key</span><span class="rob-room-meta">${inv.silverKeys} left</span></button>` : ''; dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Locked)</div>` + keyBtn + PRISON_ROOMS.map(r => `<button type="button" class="${(r.id === activeRoomId && lockedByTimer) ? 'rob-room-item active' : 'rob-room-item locked'}" onclick="handleLockedPrisonClick()"><span>${r.name}</span><span class="rob-room-meta">${(r.id === activeRoomId && lockedByTimer) ? 'Locked' : '🔒 Locked'}</span></button>`).join(''); } dd.classList.toggle('open'); }
-  function handleLockedPrisonClick() { showSingleBotQA({ q: 'Prison Locked', a: 'Only King & Queeny can enter Prison freely. Others enter only via Bomb kick.' }); closePrisonRoomsDropdown(); }
-  function toggleRobRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('rob-rooms-dropdown'); dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join(''); dd.classList.toggle('open'); }
-  async function switchRobBotRoom(roomId, allowOverride = false) { const dev = isDevUser(); if (!dev && !allowOverride && isPrisonRoom(roomId)) { handleLockedPrisonClick(); return; } if (!dev && !allowOverride && isInActivePrisonLock()) { showSingleBotQA({ q: 'Prison Timer Active', a: 'You cannot leave Prison until the 60-minute timer finishes.' }); return; } if (isRoomWarping || roomId === activeRoomId) { closeRobRoomsDropdown(); closePrisonRoomsDropdown(); return; } isRoomWarping = true; closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); chatHistoryItems = []; renderChatOverlay(); const heroSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (heroSlot) { heroSlot.classList.remove('warping-in', 'jumping'); heroSlot.classList.add('warping-out'); spawnFxBurst(4); runHeroFxLoop(); await waitMs(520); } activeRoomId = roomId; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); heroOffsetX = 0; planetPanX = 0; lockedPanX = null; stackPeelIndex = 0; showAllCrowdUsers = false; clearTaggedUser(); applyPlanetTransform(); persistSessionState(); const cr = isCustomRoomId(roomId) ? customRoomsCache.find(r => r.id === roomId) : null; activeCustomRoom = cr || null; activeWeather = cr ? (cr.weather || 'none') : 'none'; applyRoomBackgroundMode(roomId); const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') { await setUserRoomPresence(uname, roomId, hero.avatar); if (isDevUser(uname)) { announcedDevKey = `${roomId}:${uname}`; playDevArrivalAlert(uname); } } updateRoomTopBarUI(); renderLineup(); updatePrisonCountdownUI(); const arrivedSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (arrivedSlot) { arrivedSlot.classList.remove('warping-out'); arrivedSlot.classList.add('warping-in'); } await Promise.all([syncRoomPresenceFromServer(), syncRoomMessages()]); await waitMs(660); const finalSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (finalSlot) finalSlot.classList.remove('warping-in'); isRoomWarping = false; }
-
-  function getNearestOtherUser() { if (!roomOtherUsers.length) return null; const myX = Number(heroOffsetX || 0); let best = null, bestDist = Infinity; roomOtherUsers.forEach(u => { const dist = Math.abs(Number(u.posX || 0) - myX); if (dist < bestDist) { bestDist = dist; best = u; } }); return bestDist <= 220 ? best : roomOtherUsers[0]; }
-  function getStackedUsersAtMySpot() { const myX = Number(heroOffsetX || 0); return roomOtherUsers.filter(u => Math.abs(Number(u.posX || 0) - myX) <= 78); }
-  function getMaxPanRange() { return 0; }
-  function updatePrisonCountdownUI() { const box = document.getElementById('prison-timer-box'); if (!box) return; const uname = getCurrentHvUsername(), remMs = prisonUntilMs - Date.now(); if (!isRegisteredUser || isDevUser(uname) || !isPrisonRoom(activeRoomId) || prisonUntilMs <= 0 || remMs <= 0) { box.classList.remove('show'); if (prisonUntilMs > 0 && remMs <= 0 && isRegisteredUser && !isDevUser(uname)) { prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0); switchRobBotRoom(ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)].id, true); } return; } box.classList.add('show'); box.textContent = `PRISON LOCK: ${Math.max(1, Math.ceil(remMs / 60000))} min ${String(Math.floor((remMs % 60000) / 1000)).padStart(2, '0')}s`; }
-  async function fetchOnlineStatusMap(usernames = []) { const onlineSet = new Set(), cleanList = Array.from(new Set(usernames.map(u => normalizeUsernameKey(u)).filter(Boolean))); if (!cleanList.length) return onlineSet; try { const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString(), inList = cleanList.map(u => encodeURIComponent(u)).join(','); const res = await fetch(`${PRESENCE_URL}?username=in.(${inList})&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,updated_at`, { headers: hvHeaders() }); if (res.ok) (await res.json()).forEach(r => { const ts = Date.parse(r.updated_at || ''); if (r.username && Number.isFinite(ts) && (Date.now() - ts) <= ONLINE_WINDOW_MS) onlineSet.add(normalizeUsernameKey(r.username)); }); } catch (_) {} return onlineSet; }
-  function setDotState(el, isOnline) { if (!el) return; el.classList.toggle('online', Boolean(isOnline)); el.classList.toggle('offline', !isOnline); el.title = isOnline ? 'Online' : 'Offline'; }
-  async function refreshVisitorOnlineStatus() { if (!activeVisitorUsername) return; const onlineSet = await fetchOnlineStatusMap([activeVisitorUsername]); setDotState(document.getElementById('visitor-online-dot'), onlineSet.has(activeVisitorUsername)); }
-
-  function computeCrowdSlotStyle(index, total) {
-    const slots = [
-      { leftPct: 24, bottomPx: 14, scaleFactor: 0.92, zIndex: 12 },
-      { leftPct: 76, bottomPx: 14, scaleFactor: 0.92, zIndex: 12 },
-      { leftPct: 38, bottomPx: 44, scaleFactor: 0.80, zIndex: 10 },
-      { leftPct: 72, bottomPx: 44, scaleFactor: 0.80, zIndex: 10 }
-    ];
-    return slots[index % slots.length];
-  }
-
-  function toggleCrowdExpand() { showAllCrowdUsers = !showAllCrowdUsers; renderLineup(); }
 
   function renderLineup() {
     const c = getActiveHeroDisplay(), aura = AURAS.find(a => a.id === activeAuraId) || null, hideRobBot = isPrisonRoom(activeRoomId) || isSnowRoom(activeRoomId) || isCustomRoomId(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername();
     const myHeadBadge = cr ? (normalizeUsernameKey(cr.owner_username) === me ? `<span class="hero-head-badge">👑</span>` : (isSupervisorOfRoom(cr, me) ? `<span class="hero-head-badge">⭐</span>` : '')) : '';
+    const stacked = getStackedUsersAtMySpot();
+    const cyclePool = stacked.length ? [{ name: me || 'you', isMe: true }, ...stacked.map(u => ({ name: u.name, isMe: false }))] : [];
+    const frontEntry = cyclePool.length ? cyclePool[stackPeelIndex % cyclePool.length] : null;
+    const myZ = (!frontEntry || frontEntry.isMe) ? 14 : 9;
 
-    const validOthers = roomOtherUsers.filter(u => u && u.avatar);
-    const priorityUsers = [], normalUsers = [];
-    for (const u of validOthers) {
-      const uname = normalizeUsernameKey(u.name);
-      const isPrio = DEV_USERS.has(uname) || (cr && (normalizeUsernameKey(cr.owner_username) === uname || isSupervisorOfRoom(cr, uname)));
-      if (isPrio) priorityUsers.push(u);
-      else normalUsers.push(u);
-    }
-    const orderedOthers = [...priorityUsers, ...normalUsers];
-    const visibleOthers = showAllCrowdUsers ? orderedOthers : orderedOthers.slice(0, MAX_VISIBLE_ROOM_USERS);
-    const hiddenCount = Math.max(0, orderedOthers.length - visibleOthers.length);
-
-    const othersHtml = visibleOthers.map((u, idx) => {
-      const slot = computeCrowdSlotStyle(idx, visibleOthers.length + 1);
+    const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map(u => {
       const otherAura = AURAS.find(a => a.id === u.auraId) || null, otherAuraHtml = otherAura ? `<div class="aura-wrap" style="--aura-core:${otherAura.core};--aura-glow:${otherAura.glow};--aura-arc:${otherAura.arc};"><img class="aura-img" src="${otherAura.img}" alt="" /></div>` : '';
       const headBadge = cr ? (normalizeUsernameKey(cr.owner_username) === u.name ? `<span class="hero-head-badge">👑</span>` : (isSupervisorOfRoom(cr, u.name) ? `<span class="hero-head-badge">⭐</span>` : '')) : '';
       const otherGroundCls = isGroundedAvatar(u.avatar) ? ' grounded-hero' : '';
-      return `<div class="planet-hero-slot other-user-slot${otherGroundCls}" style="left:${slot.leftPct}%; bottom:${slot.bottomPx}px; --slot-x:0px; --char-boost:${slot.scaleFactor}; z-index:${slot.zIndex};">${otherAuraHtml}<div class="user-hero-body">${headBadge}<div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()"><button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button></div><span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div></div>`;
+      const isFront = frontEntry && !frontEntry.isMe && frontEntry.name === u.name;
+      return `<div class="planet-hero-slot other-user-slot${otherGroundCls}" style="left:56%; --slot-x:${u.posX || 0}px; z-index:${isFront ? 15 : 8};">${otherAuraHtml}<div class="user-hero-body">${headBadge}<div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()"><button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button></div><span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div></div>`;
     }).join('');
-
-    const crowdChipHtml = hiddenCount > 0
-      ? `<button type="button" class="mini-pill-btn" style="position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:45;" onclick="toggleCrowdExpand()">+${hiddenCount} in room</button>`
-      : (showAllCrowdUsers && orderedOthers.length > MAX_VISIBLE_ROOM_USERS
-          ? `<button type="button" class="mini-pill-btn" style="position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:45;" onclick="toggleCrowdExpand()">Top 5</button>`
-          : '');
-
     const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
-    const robBotHtml = hideRobBot ? '' : `<div class="planet-hero-slot rob-bot-slot" style="left:16%;bottom:10px;--char-boost:1.05;"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>`;
+    const robBotHtml = hideRobBot ? '' : `<div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>`;
     const myGroundCls = isGroundedAvatar(c.avatar) ? ' grounded-hero' : '';
-
-    document.getElementById('planet-heroes-lineup').innerHTML = `${crowdChipHtml}${robBotHtml}<div class="planet-hero-slot user-hero-slot${myGroundCls}" style="left:56%;bottom:14px;--char-boost:0.96;z-index:15;">${auraHtml}<div class="user-hero-body">${myHeadBadge}<img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div><canvas id="hero-fx-canvas"></canvas></div>${othersHtml}`;
+    document.getElementById('planet-heroes-lineup').innerHTML = `${robBotHtml}<div class="planet-hero-slot user-hero-slot${myGroundCls}" style="z-index:${myZ};">${auraHtml}<div class="user-hero-body">${myHeadBadge}<img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div><canvas id="hero-fx-canvas"></canvas></div>${othersHtml}`;
     applyHeroOffset(); updateActionButtonsVisibility(); if (aura) startAuraCurrentAnimation(aura); if (fxActive || fxParticles.length > 0) runHeroFxLoop();
   }
-
   function startAuraCurrentAnimation(aura) { if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf); const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188; const tick = () => { ctx.clearRect(0, 0, 172, 188); for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2; ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke(); } auraCurrentRaf = requestAnimationFrame(tick); }; auraCurrentRaf = requestAnimationFrame(tick); }
-
-  function applyPlanetTransform() {
-    planetPanX = 0;
-    lockedPanX = null;
-    const lineup = document.getElementById('planet-heroes-lineup');
-    const panel = document.querySelector('#planet-bg-strip .bg-panel.main');
-    if (panel) { panel.style.transition = 'none'; panel.style.transform = 'translate3d(0px, 0px, 0)'; }
-    if (lineup) { lineup.style.transition = 'none'; lineup.style.transform = `translate3d(0px, 0px, 0) scale(${planetScale})`; }
-  }
-
+  function applyPlanetTransform(smooth = false) { const w = document.getElementById('planet-world'); w.style.transition = smooth ? 'transform 0.32s ease-out' : 'none'; w.style.transform = `translate3d(${planetPanX}px,0px,0) scale(${planetScale})`; }
   function applyHeroOffset() { const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`); }
-  function setPlanetWorldSize(pct) {
-    const rawPct = Number(pct) || 100;
-    const effectiveScale = rawPct > 120 ? (1 + (rawPct - 100) * 0.0045) : (rawPct / 100);
-    const liftPx = rawPct > 100 ? Math.min(48, Math.round((rawPct - 100) * 1.15)) : 0;
-    planetScale = Number(effectiveScale.toFixed(3));
-    document.documentElement.style.setProperty('--hero-scale', String(planetScale));
-    document.documentElement.style.setProperty('--zoom-lift', `${liftPx}px`);
-    const lbl = document.getElementById('planet-size-label');
-    if (lbl) lbl.textContent = `${rawPct}%`;
-    applyPlanetTransform();
-  }
+  function setPlanetWorldSize(pct) { planetScale = (Number(pct) || 100) / 100; document.documentElement.style.setProperty('--hero-scale', String(planetScale)); document.getElementById('planet-size-label').textContent = `${pct}%`; applyPlanetTransform(false); }
   function spawnFxBurst(type) { const count = 16, cx = 170, cy = 170; for (let i = 0; i < count; i++) { const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2, speed = 1.65 + Math.random() * 1.15; fxParticles.push({ type, x: cx + Math.cos(angle) * 26, y: cy + Math.sin(angle) * 28, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.45, rot: angle, spin: (Math.random() > 0.5 ? 1 : -1) * 0.16, size: 11 + Math.random() * 4, life: 1, decay: 0.011 + Math.random() * 0.003 }); } }
   function drawFxShape(ctx, p) { const s = p.size; ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life)); ctx.translate(p.x, p.y); if (p.type === 0) { ctx.rotate(p.rot); ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12; ctx.strokeStyle = '#ff2a2a'; ctx.fillStyle = '#ff2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-s * 1.3, 0); ctx.lineTo(s * 0.65, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(s * 1.3, 0); ctx.lineTo(s * 0.45, -s * 0.48); ctx.lineTo(s * 0.45, s * 0.48); ctx.closePath(); ctx.fill(); } else if (p.type === 1) { ctx.rotate(p.rot); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12; ctx.fillStyle = '#fde047'; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = (Math.PI / 2) * i, tx = Math.cos(a) * s * 1.25, ty = Math.sin(a) * s * 1.25, mx = Math.cos(a + 0.55) * s * 0.35, my = Math.sin(a + 0.55) * s * 0.35; if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty); ctx.lineTo(mx, my); } ctx.closePath(); ctx.fill(); } else if (p.type === 2) { ctx.rotate(p.rot); ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 12; ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.moveTo(s * 1.45, 0); ctx.lineTo(-s * 0.55, -s * 0.42); ctx.lineTo(-s * 0.25, 0); ctx.lineTo(-s * 0.55, s * 0.42); ctx.closePath(); ctx.fill(); } else if (p.type === 3) { ctx.shadowColor = '#ec4899'; ctx.shadowBlur = 12; ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(0, s * 0.4); ctx.bezierCurveTo(-s * 1.0, -s * 0.25, -s * 0.9, -s * 1.1, 0, -s * 0.45); ctx.bezierCurveTo(s * 0.9, -s * 1.1, s * 1.0, -s * 0.25, 0, s * 0.4); ctx.closePath(); ctx.fill(); } else { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 0, s * 0.55, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }
   function runHeroFxLoop() { if (fxRaf) cancelAnimationFrame(fxRaf); const tick = () => { const canvas = document.getElementById('hero-fx-canvas'); if (canvas) { canvas.width = 340; canvas.height = 340; const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 340, 340); for (let i = fxParticles.length - 1; i >= 0; i--) { const p = fxParticles[i]; p.x += p.vx; p.y += p.vy; if (p.type === 1) p.rot += p.spin; p.life -= p.decay; if (p.life <= 0) { fxParticles.splice(i, 1); continue; } drawFxShape(ctx, p); } } if (fxActive || fxParticles.length > 0) fxRaf = requestAnimationFrame(tick); else fxRaf = null; }; fxRaf = requestAnimationFrame(tick); }
@@ -1148,13 +973,30 @@
 
   async function syncRoomPresenceFromServer() { const uname = getCurrentHvUsername(); try { const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString(); const res = await fetch(`${PRESENCE_URL}?username=not.is.null&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,aura_id,pos_x,prison_until`, { headers: hvHeaders() }); if (!res.ok) return; const rows = await res.json(), meRow = rows.find(r => normalizeUsernameKey(r.username) === uname); if (isRegisteredUser && meRow && !isDevUser(uname)) { const until = meRow.prison_until ? Date.parse(meRow.prison_until) : 0; const serverLocked = isPrisonRoom(meRow.room_id) && Number.isFinite(until) && until > Date.now(); if (serverLocked) { prisonUntilMs = until; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, until); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id, true); return; } } else { if (isPrisonRoom(activeRoomId) && prisonUntilMs > Date.now() && prisonGraceUntilMs > Date.now()) { await setUserRoomPresence(uname, activeRoomId, getActiveHeroDisplay().avatar); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); } else { prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (isPrisonRoom(activeRoomId) && !isRoomWarping) { await switchRobBotRoom(computeAssignedRoomId(uname), true); return; } if (meRow.room_id && meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id, true); return; } } } } const inRoomRows = rows.filter(r => r.username && r.room_id === activeRoomId); checkAndAnnounceDevArrival(inRoomRows); roomOtherUsers = inRoomRows.filter(r => normalizeUsernameKey(r.username) !== uname).map(r => ({ name: normalizeUsernameKey(r.username), roomId: r.room_id, avatar: r.avatar, auraId: r.aura_id || '', posX: Number(r.pos_x || 0) })); renderLineup(); } catch (_) {} }
 
-  async function sendChatMessage(e) { e.preventDefault(); const input = document.getElementById('chat-input'); let q = input.value.trim(); if (!q) return; if (activeTaggedUser && !q.toLowerCase().startsWith(`${activeTaggedUser},`)) q = `${activeTaggedUser.charAt(0).toUpperCase() + activeTaggedUser.slice(1)}, ${q}`; input.value = ''; const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') { await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q }) }); syncRoomMessages(); } else { chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar, isMe: true }); renderChatOverlay(); } }
-  async function syncRoomMessages() { if (!activeRoomId || !isRegisteredUser) { chatHistoryItems = []; renderChatOverlay(); return; } const uname = getCurrentHvUsername(); try { const sinceIso = encodeURIComponent(roomEnteredAtIso); const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&created_at=gte.${sinceIso}&order=created_at.desc&limit=8`, { headers: hvHeaders() }); if (!res.ok) return; const rows = (await res.json()).reverse(); let shouldVibrateMsg = ''; for (const r of rows) { const msg = String(r.message || ''); if (msg.startsWith('[PRISON_CMD:') && msg.endsWith(']')) { const parts = msg.slice(12, -1).split(':'); const tUser = normalizeUsernameKey(parts[0] || ''), pRoom = parts[1] || '', untilIso = parts.slice(2, -1).join(':'), byDev = parts[parts.length - 1] === '1'; if (tUser === uname && !isDevUser(uname) && Date.parse(untilIso) > Date.now() && !isRoomWarping) { prisonSentByDev = byDev; prisonUntilMs = Date.parse(untilIso); prisonGraceUntilMs = Date.now() + 20000; saveUserPrisonLock(uname, prisonUntilMs); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (activeRoomId !== pRoom) { await switchRobBotRoom(pRoom, true); return; } } } if (msg.startsWith('[RELEASE_CMD:') && msg.endsWith(']')) { const parts = msg.slice(13, -1).split(':'); const tUser = normalizeUsernameKey(parts[0] || ''), destRoom = parts[1] || ''; if (tUser === uname && !isDevUser(uname) && destRoom && activeRoomId !== destRoom && !isRoomWarping) { prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); await switchRobBotRoom(destRoom, true); return; } } const senderClean = normalizeUsernameKey(r.username || ''), createdMs = Date.parse(r.created_at || ''), msgKey = r.id != null ? `id:${r.id}` : `ts:${senderClean}:${r.created_at || ''}:${msg}`, alreadySeen = markSeenKey(seenRoomMsgKeys, msgKey); if (senderClean && senderClean !== uname && !alreadySeen && msgKey !== lastVibratedRoomMsgKey && (!Number.isFinite(createdMs) || createdMs >= roomEpochMs - 5000) && document.getElementById('chat-window-page')?.classList.contains('active')) { lastVibratedRoomMsgKey = msgKey; shouldVibrateMsg = msg; } } if (shouldVibrateMsg) vibrateIncomingRoomMessage(shouldVibrateMsg); const botMsg = chatHistoryItems.find(m => m.sender === 'bot'); chatHistoryItems = rows.filter(r => !String(r.message || '').startsWith('[PRISON_CMD:') && !String(r.message || '').startsWith('[RELEASE_CMD:')).slice(-4).map(r => ({ sender: 'user', name: normalizeUsernameKey(r.username) === uname ? 'You' : normalizeUsernameKey(r.username), text: r.message, avatar: r.avatar, isMe: normalizeUsernameKey(r.username) === uname })); if (botMsg && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) chatHistoryItems.push(botMsg); renderChatOverlay(); } catch (_) {} }
+  async function sendChatMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById('chat-input');
+    let q = input.value.trim();
+    if (!q) return;
+    if (activeTaggedUser && !q.toLowerCase().startsWith(`${activeTaggedUser},`)) {
+      q = `${activeTaggedUser.charAt(0).toUpperCase() + activeTaggedUser.slice(1)}, ${q}`;
+    }
+    input.value = '';
+    const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay();
+    if (isRegisteredUser && uname && uname !== 'guest') {
+      await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q }) });
+      syncRoomMessages();
+    } else {
+      chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar, isMe: true });
+      renderChatOverlay();
+    }
+  }
+  async function syncRoomMessages() { if (!activeRoomId || !isRegisteredUser) { chatHistoryItems = []; renderChatOverlay(); return; } const uname = getCurrentHvUsername(); try { const sinceIso = encodeURIComponent(roomEnteredAtIso); const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&created_at=gte.${sinceIso}&order=created_at.desc&limit=8`, { headers: hvHeaders() }); if (!res.ok) return; const rows = (await res.json()).reverse(); for (const r of rows) { const msg = String(r.message || ''); if (msg.startsWith('[PRISON_CMD:') && msg.endsWith(']')) { const parts = msg.slice(12, -1).split(':'); const tUser = normalizeUsernameKey(parts[0] || ''), pRoom = parts[1] || '', untilIso = parts.slice(2, -1).join(':'), byDev = parts[parts.length - 1] === '1'; if (tUser === uname && !isDevUser(uname) && Date.parse(untilIso) > Date.now() && !isRoomWarping) { prisonSentByDev = byDev; prisonUntilMs = Date.parse(untilIso); prisonGraceUntilMs = Date.now() + 20000; saveUserPrisonLock(uname, prisonUntilMs); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (activeRoomId !== pRoom) { await switchRobBotRoom(pRoom, true); return; } } } if (msg.startsWith('[RELEASE_CMD:') && msg.endsWith(']')) { const parts = msg.slice(13, -1).split(':'); const tUser = normalizeUsernameKey(parts[0] || ''), destRoom = parts[1] || ''; if (tUser === uname && !isDevUser(uname) && destRoom && activeRoomId !== destRoom && !isRoomWarping) { prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); await switchRobBotRoom(destRoom, true); return; } } } const botMsg = chatHistoryItems.find(m => m.sender === 'bot'); chatHistoryItems = rows.filter(r => !String(r.message || '').startsWith('[PRISON_CMD:') && !String(r.message || '').startsWith('[RELEASE_CMD:')).slice(-4).map(r => ({ sender: 'user', name: normalizeUsernameKey(r.username) === uname ? 'You' : normalizeUsernameKey(r.username), text: r.message, avatar: r.avatar, isMe: normalizeUsernameKey(r.username) === uname })); if (botMsg && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) chatHistoryItems.push(botMsg); renderChatOverlay(); } catch (_) {} }
   function renderChatOverlay() { const box = document.getElementById('chat-messages'); box.innerHTML = chatHistoryItems.slice(-4).map(item => item.sender === 'user' ? `<div class="msg-row" style="align-self:${item.isMe ? 'flex-end' : 'flex-start'};"><div class="msg-bubble" style="border-color:${item.isMe ? '#facc15' : '#4ade80'};color:#fef9c3;"><span class="bot-qa-q">${item.name}:</span>${item.text}</div><img class="msg-mini-avatar" src="${item.avatar}" alt="" onerror="this.style.display='none'" /></div>` : `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${item.q}</span>A: ${item.a}</div></div>`).join(''); }
   function showSingleBotQA(pair) { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); if (!isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) chatHistoryItems.push({ sender: 'bot', q: pair.q, a: pair.a }); renderChatOverlay(); if (botHideTimer) clearTimeout(botHideTimer); botHideTimer = setTimeout(() => { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); renderChatOverlay(); }, 5500); }
   function startBotCycle() { if (botTimer) clearInterval(botTimer); const run = () => { if (isPrisonRoom(activeRoomId) || isSnowRoom(activeRoomId) || isCustomRoomId(activeRoomId)) { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); renderChatOverlay(); return; } showSingleBotQA(robBotQA[botIndex % robBotQA.length]); botIndex++; }; run(); botTimer = setInterval(run, 6500); }
 
-  function completeRegisteredSession(username, heroAvatar, serverRoomId) { const clean = normalizeUsernameKey(username); isRegisteredUser = true; prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); if (!isAuraUnlockedForMe(activeAuraId, clean)) activeAuraId = ''; const room = (isPrisonRoom(serverRoomId) && (isDevUser(clean) || prisonUntilMs > Date.now())) ? serverRoomId : computeAssignedRoomId(clean); document.getElementById('session-user-pill').textContent = clean; saveClaimedKey(clean); persistSessionState(); setUserRoomPresence(clean, room, heroAvatar); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); switchRobBotRoom(room, true); refreshInboxBadge(); updatePrisonCountdownUI(); }
+  function completeRegisteredSession(username, heroAvatar, serverRoomId) { const clean = normalizeUsernameKey(username); isRegisteredUser = true; prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); if (!isAuraUnlockedForMe(activeAuraId, clean)) activeAuraId = ''; const room = (isPrisonRoom(serverRoomId) && (isDevUser(clean) || prisonUntilMs > Date.now())) ? serverRoomId : computeAssignedRoomId(clean); document.getElementById('session-user-pill').textContent = clean; saveClaimedKey(clean); persistSessionState(); setUserRoomPresence(clean, room, heroAvatar); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); switchRobBotRoom(room, true); refreshInboxBadge(); updatePrisonCountdownUI(); }
   async function registerWithUsernamePassword() { const rawUser = document.getElementById('reg-username').value.trim(), password = document.getElementById('reg-password').value, secQ = (document.getElementById('reg-sec-q')?.value || '').trim(), secA = (document.getElementById('reg-sec-a')?.value || '').trim(), note = document.getElementById('reg-status-note'), check = await isUsernameTakenOrReserved(rawUser, false); if (check.blocked) { note.textContent = check.reason; note.className = 'status-note err'; return; } if (!/^[a-z0-9_]{3,16}$/.test(check.key)) { note.textContent = 'Username 3-16 English letters/digits/_ ho.'; note.className = 'status-note err'; return; } if (password.length < 6) { note.textContent = 'Password min 6 chars ho.'; note.className = 'status-note err'; return; } const recoveryCode = generateRecoveryCode(), hero = getActiveHeroDisplay(); try { const res = await fetch(`${API_AUTH_BASE}/register-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: check.key, password, hero_name: hero.name, recovery_code: recoveryCode, security_question: secQ, security_answer: secA }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Failed.'; note.className = 'status-note err'; return; } saveRecoveryMeta(check.key, { code: recoveryCode, secQ, secA }); activeSession = data; completeRegisteredSession(check.key, hero.avatar, data.room_id); note.textContent = 'Account created!'; note.className = 'status-note ok'; showRecoveryCodeModal(data.recovery_code || recoveryCode); } catch (_) { const users = getLocalUsers(); if (users[check.key]) { note.textContent = 'Username already exists.'; note.className = 'status-note err'; return; } users[check.key] = { username: check.key, password }; saveLocalUsers(users); saveRecoveryMeta(check.key, { code: recoveryCode, secQ, secA }); activeSession = { username: check.key }; completeRegisteredSession(check.key, hero.avatar); note.textContent = 'Local account created!'; note.className = 'status-note ok'; showRecoveryCodeModal(recoveryCode); } }
   async function loginWithUsernamePassword() { const rawUser = document.getElementById('login-username').value.trim(), password = document.getElementById('login-password').value, note = document.getElementById('login-status-note'), hero = getActiveHeroDisplay(), clean = normalizeUsernameKey(rawUser); try { const res = await fetch(`${API_AUTH_BASE}/login-user`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: clean, password }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Login failed.'; note.className = 'status-note err'; return; } activeSession = data; completeRegisteredSession(normalizeUsernameKey(data.username || clean), hero.avatar, data.room_id); openScreen('chat-window-page'); } catch (_) { const u = getLocalUsers()[clean]; if (!u || u.password !== password) { note.textContent = 'Invalid login.'; note.className = 'status-note err'; return; } activeSession = { username: u.username }; completeRegisteredSession(u.username, hero.avatar); openScreen('chat-window-page'); } }
 
@@ -1171,7 +1013,7 @@
   async function refreshInboxBadge() { const me = getCurrentHvUsername(), badge = document.getElementById('drawer-inbox-badge'); if (!me || me === 'guest') { badge.style.display = 'none'; return; } try { const res = await fetch(`${DM_URL}?recipient_username=eq.${encodeURIComponent(me)}&is_read=eq.false&select=sender_username`, { headers: hvHeaders() }); if (!res.ok) return; const rows = await res.json(); badge.style.display = rows.length ? 'inline-block' : 'none'; badge.textContent = String(rows.length); } catch (_) {} }
   async function openInboxModal() { closeSideDrawer(); closeHvFriendsModals(); const modal = document.getElementById('hv-inbox-modal'), box = document.getElementById('hv-inbox-threads'); modal.classList.add('open'); const me = getCurrentHvUsername(); if (!me || me === 'guest') { box.innerHTML = `<div class="status-note err">Login karke Inbox dekhein.</div>`; return; } try { const res = await fetch(`${DM_URL}?recipient_username=eq.${encodeURIComponent(me)}&order=id.desc&limit=100`, { headers: hvHeaders() }); const rows = res.ok ? await res.json() : []; const counts = new Map(); rows.forEach(r => { if (!r.is_read) { const k = normalizeUsernameKey(r.sender_username); counts.set(k, (counts.get(k) || 0) + 1); } }); const entries = Array.from(counts.entries()); box.innerHTML = entries.length ? entries.map(([sender, count]) => `<button class="inbox-thread-btn" type="button" onclick="openPrivateChatModal('${sender}')"><span>✉️ ${sender}</span><span class="inbox-count-chip">${count}</span></button>`).join('') : `<div class="status-note">Koi naya unread message nahi hai.</div>`; } catch (_) { box.innerHTML = `<div class="status-note err">Inbox load nahi ho saka.</div>`; } }
   async function openPrivateChatModal(peerUsername) { const peer = normalizeUsernameKey(peerUsername), me = getCurrentHvUsername(); if (!peer || !me || me === 'guest') return; activeDmPeer = peer; closeHvFriendsModals(); document.getElementById('hv-dm-title').textContent = `CHAT // ${peer.toUpperCase()}`; document.getElementById('hv-dm-modal').classList.add('open'); await loadDirectMessages(); if (dmPollTimer) clearInterval(dmPollTimer); dmPollTimer = setInterval(() => { if (activeDmPeer) loadDirectMessages(); }, 3000); }
-  async function loadDirectMessages() { const me = getCurrentHvUsername(), peer = activeDmPeer, box = document.getElementById('hv-dm-messages'); if (!me || !peer || !box) return; try { const q = `or=(and(sender_username.eq.${encodeURIComponent(me)},recipient_username.eq.${encodeURIComponent(peer)}),and(sender_username.eq.${encodeURIComponent(peer)},recipient_username.eq.${encodeURIComponent(me)}))`; const res = await fetch(`${DM_URL}?${q}&order=id.asc&limit=60`, { headers: hvHeaders() }); const rows = res.ok ? await res.json() : []; const incoming = rows.filter(r => { if (normalizeUsernameKey(r.recipient_username) !== me) return false; const idNum = Number(r.id || 0); if (idNum > 0) { if (idNum <= lastVibratedDmId || markSeenKey(seenDmIds, `dm:${idNum}`)) return false; lastVibratedDmId = Math.max(lastVibratedDmId, idNum); return true; } return !markSeenKey(seenDmIds, `dm:${r.sender_username}:${r.created_at || ''}:${r.message}`); }); if (incoming.length) vibrateIncomingDm(); box.innerHTML = rows.length ? rows.map(r => `<div class="dm-bubble ${normalizeUsernameKey(r.sender_username) === me ? 'mine' : 'theirs'}">${r.message}</div>`).join('') : `<div class="status-note">No messages yet. Say hi!</div>`; box.scrollTop = box.scrollHeight; if (rows.some(r => normalizeUsernameKey(r.recipient_username) === me && !r.is_read)) { await fetch(`${DM_URL}?sender_username=eq.${encodeURIComponent(peer)}&recipient_username=eq.${encodeURIComponent(me)}&is_read=eq.false`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ is_read: true }) }); refreshInboxBadge(); } } catch (_) {} }
+  async function loadDirectMessages() { const me = getCurrentHvUsername(), peer = activeDmPeer, box = document.getElementById('hv-dm-messages'); if (!me || !peer || !box) return; try { const q = `or=(and(sender_username.eq.${encodeURIComponent(me)},recipient_username.eq.${encodeURIComponent(peer)}),and(sender_username.eq.${encodeURIComponent(peer)},recipient_username.eq.${encodeURIComponent(me)}))`; const res = await fetch(`${DM_URL}?${q}&order=id.asc&limit=60`, { headers: hvHeaders() }); const rows = res.ok ? await res.json() : []; box.innerHTML = rows.length ? rows.map(r => `<div class="dm-bubble ${normalizeUsernameKey(r.sender_username) === me ? 'mine' : 'theirs'}">${r.message}</div>`).join('') : `<div class="status-note">No messages yet. Say hi!</div>`; box.scrollTop = box.scrollHeight; if (rows.some(r => normalizeUsernameKey(r.recipient_username) === me && !r.is_read)) { await fetch(`${DM_URL}?sender_username=eq.${encodeURIComponent(peer)}&recipient_username=eq.${encodeURIComponent(me)}&is_read=eq.false`, { method: 'PATCH', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ is_read: true }) }); refreshInboxBadge(); } } catch (_) {} }
   async function sendDirectMessage(e) { e.preventDefault(); const input = document.getElementById('hv-dm-input'), txt = input.value.trim(), me = getCurrentHvUsername(), peer = activeDmPeer; if (!txt || !me || !peer) return; input.value = ''; await fetch(DM_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ sender_username: me, recipient_username: peer, message: txt, is_read: false }) }); await loadDirectMessages(); }
 
   function applyFestiveLayoutToPage(pageId, decoId, bgImgId, layoutKey) { const key = FESTIVE_LAYOUTS[layoutKey] ? layoutKey : 'default', meta = FESTIVE_LAYOUTS[key], page = document.getElementById(pageId), deco = document.getElementById(decoId), bgImg = document.getElementById(bgImgId); Object.values(FESTIVE_LAYOUTS).forEach(m => page.classList.remove(m.cls)); page.classList.add(meta.cls); if (bgImg) { bgImg.classList.remove('show'); if (meta.img) bgImg.src = meta.img; else bgImg.removeAttribute('src'); } if (!meta.icons.length) { deco.classList.remove('active'); deco.innerHTML = ''; return; } const spots = [['4%', '14%'], ['82%', '15%'], ['5%', '35%'], ['84%', '38%'], ['4%', '58%'], ['83%', '61%'], ['10%', '80%'], ['78%', '82%'], ['45%', '12%'], ['48%', '88%']]; deco.innerHTML = `<div class="festive-garland-top">${meta.garland.map(g => `<span>${g}</span>`).join('')}</div>` + meta.icons.map((icon, i) => `<span class="deco-item" style="left:${spots[i % spots.length][0]};top:${spots[i % spots.length][1]};animation-delay:${i * 0.35}s;">${icon}</span>`).join(''); deco.classList.add('active'); }
@@ -1207,7 +1049,7 @@
   function renderCharacterCarousel() { const c = characters[currentCharIndex] || characters[0]; document.getElementById('char-counter-badge').textContent = `${c.name.toUpperCase()} (${currentCharIndex + 1} / ${characters.length})`; document.getElementById('matrix-slot-code').textContent = c.code; document.getElementById('char-layout-img').src = c.layout; document.getElementById('tc-hero-img').src = c.avatar; document.getElementById('tc-frame-img').src = c.capsule; typeMatrixBio(c.bio); }
   function nextCharacter() { currentCharIndex = (currentCharIndex + 1) % characters.length; renderCharacterCarousel(); }
   function prevCharacter() { currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length; renderCharacterCarousel(); }
-  function confirmCharacterSelection() { activeCostumeAvatar = ''; heroOffsetX = 0; planetPanX = 0; lockedPanX = null; persistSessionState(); const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); openScreen('chat-window-page'); }
+  function confirmCharacterSelection() { activeCostumeAvatar = ''; heroOffsetX = 0; planetPanX = 0; persistSessionState(); const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); openScreen('chat-window-page'); }
 
   function syncAuraPresenceNow() { persistSessionState(); const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar); }
   function renderAurasDrawer() { const panel = document.getElementById('drawer-auras-panel'), activeMeta = AURAS.find(a => a.id === activeAuraId); document.getElementById('aura-drawer-label').textContent = activeMeta ? activeMeta.name : '▾'; panel.innerHTML = AURAS.map(a => { const unlocked = isAuraUnlockedForMe(a.id); return `<button class="drawer-item-btn ${a.id === activeAuraId ? 'active-aura' : ''} ${unlocked ? '' : 'locked-item'}" type="button" onclick="selectAura('${a.id}')"><span>${a.name}</span><span>${unlocked ? '✦' : '🔒'}</span></button>`; }).join('') + `<button class="aura-remove-btn" type="button" onclick="removeActiveAura()">Remove</button>`; }
@@ -1219,38 +1061,71 @@
 
   (function initTouch() {
     const stage = document.getElementById('planet-stage'), world = document.getElementById('planet-world');
-    let lastTap = 0;
-
+    let mode = null, startX = 0, lastTap = 0, peelTriggered = false;
     stage.addEventListener('pointerdown', e => {
       if (!e.target.closest('.user-tag-popup')) document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
-      if (e.target.closest('button, input, select, aside, #hand-anim-control, #rob-rooms-dropdown, #prison-rooms-dropdown, #owner-room-dropdown, #prison-extend-dropdown, #prison-key-btn, #snow-hud-panel, #snow-controls-toggle-btn, .snow-gift-box, .chat-input-bar, #chat-tag-chip, .modal-backdrop, #chat-messages, .other-user-tag, .user-tag-popup')) return;
+      if (e.target.closest('button, input, select, aside, #hand-anim-control, #rob-rooms-dropdown, #prison-rooms-dropdown, #owner-room-dropdown, #prison-extend-dropdown, #prison-key-btn, #snow-hud-panel, #snow-controls-toggle-btn, .snow-gift-box, .chat-input-bar, .modal-backdrop, #chat-messages, .other-user-tag, .user-tag-popup')) return;
       closeHandAnimDropdown(); closeRobRoomsDropdown(); closePrisonRoomsDropdown();
       document.getElementById('owner-room-dropdown').classList.remove('open');
       document.getElementById('sup-kick-dropdown').classList.remove('open');
       document.getElementById('prison-extend-dropdown').classList.remove('open');
-
       const now = Date.now();
       if (now - lastTap < 320) {
         const rect = world.getBoundingClientRect();
-        heroOffsetX = Math.max(-140, Math.min(140, e.clientX - (rect.left + rect.width * 0.56)));
-        stackPeelIndex = 0; lockedPanX = null; clearTaggedUser();
+        heroOffsetX = Math.max(-240, Math.min(240, e.clientX - (rect.left + rect.width * 0.56)));
+        stackPeelIndex = 0;
         applyHeroOffset(); renderLineup(); updateActionButtonsVisibility(); persistSessionState();
         const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
         if (slot) { slot.classList.remove('jumping'); void slot.offsetWidth; slot.classList.add('jumping'); }
         const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay();
         if (isRegisteredUser && uname && uname !== 'guest') setUserRoomPresence(uname, activeRoomId, hero.avatar);
-        lastTap = 0;
-        return;
+        lastTap = 0; return;
       }
       lastTap = now;
-      applyPlanetTransform();
+      peelTriggered = false;
+      const onMyHero = Boolean(e.target.closest('.user-hero-slot'));
+      const stacked = getStackedUsersAtMySpot();
+      if (onMyHero && stacked.length > 0) {
+        mode = 'peel';
+        startX = e.clientX;
+      } else {
+        mode = 'world';
+        startX = e.clientX - planetPanX;
+        if (onMyHero) {
+          const anchorPan = Math.max(-240, Math.min(240, -heroOffsetX * 0.65));
+          planetPanX = anchorPan;
+          applyPlanetTransform(true);
+        }
+      }
     });
+    stage.addEventListener('pointermove', e => {
+      if (mode === 'peel') {
+        const dx = e.clientX - startX;
+        if (!peelTriggered && Math.abs(dx) > 28) {
+          peelTriggered = true;
+          const stacked = getStackedUsersAtMySpot();
+          const me = getCurrentHvUsername();
+          const pool = [{ name: me || 'you', isMe: true }, ...stacked.map(u => ({ name: u.name, isMe: false }))];
+          stackPeelIndex = (stackPeelIndex + (dx > 0 ? 1 : pool.length - 1)) % pool.length;
+          const front = pool[stackPeelIndex];
+          if (front && !front.isMe) setTaggedUser(front.name);
+          else clearTaggedUser();
+          renderLineup();
+        }
+        return;
+      }
+      if (mode === 'world' && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) {
+        planetPanX = Math.max(-240, Math.min(240, e.clientX - startX));
+        applyPlanetTransform(false);
+      }
+    });
+    stage.addEventListener('pointerup', () => { mode = null; peelTriggered = false; });
   })();
 
   window.addEventListener('resize', syncViewportLock);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportLock);
   function pingPresenceOnBackground() { const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); chatHistoryItems = []; renderChatOverlay(); if (!isRegisteredUser || !uname || uname === 'guest') return; persistSessionState(); setUserRoomPresence(uname, activeRoomId, hero.avatar); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { pingPresenceOnBackground(); return; } roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); syncRoomPresenceFromServer(); syncRoomMessages(); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pingPresenceOnBackground(); return; } roomEnteredAtIso = new Date().toISOString(); syncRoomPresenceFromServer(); syncRoomMessages(); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); });
   window.addEventListener('pagehide', pingPresenceOnBackground);
   document.addEventListener('freeze', pingPresenceOnBackground);
 
