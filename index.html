@@ -73,7 +73,7 @@
     .drawer-close-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #f87171; background: rgba(239,68,68,0.2); color: #fca5a5; cursor: pointer; }
     .drawer-item-btn { width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(148,163,184,0.2); background: rgba(255,255,255,0.05); color: #f8fafc; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .drawer-item-btn.active-aura { border-color: #facc15; background: rgba(250,204,21,0.16); color: #fde047; }
-    .drawer-item-btn.locked-item { opacity: 0.65; border-color: rgba(248,113,113,0.4); color: #cbd5e1; }
+    .drawer-item-btn.locked-item { opacity: 0.65; border-color: rgba(248,113,133,0.4); color: #cbd5e1; }
     .gb-balance-banner { padding: 8px 10px; border-radius: 10px; background: rgba(250,204,21,0.12); border: 1px solid #facc15; color: #fde047; font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
     .aura-remove-btn { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #fecaca; background: rgba(220, 38, 38, 0.9); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; margin-top: 2px; }
     .inbox-pill-count { padding: 2px 7px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 900; }
@@ -182,19 +182,18 @@
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
 
-    #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: -100%; width: 300%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; background: radial-gradient(circle at center, #1f1244 0%, #090318 75%); overflow: hidden; transition: bottom 0.2s ease; }
+    #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: -100%; width: 300%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; background: #090318; overflow: hidden; transition: bottom 0.2s ease; }
     .tag-active #planet-world { bottom: calc(108px + env(safe-area-inset-bottom)); }
     .tag-active #hand-anim-control { bottom: calc(114px + env(safe-area-inset-bottom)); }
     .tag-active #bomb-kick-btn.bottom-left,
     .tag-active #prison-key-btn { bottom: calc(114px + env(safe-area-inset-bottom)); }
 
-    /* Seamless 3-panel mirror backdrop inside #planet-world */
-    #planet-bg-strip { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 33.3333%); pointer-events: none; z-index: 0; }
-    #planet-bg-strip .bg-panel { width: 100%; height: 100%; background-position: center center; background-repeat: no-repeat; background-size: cover; }
-    #planet-bg-strip .bg-panel.mirror { transform: scaleX(-1); opacity: 0.92; }
+    #planet-bg-strip { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+    #planet-bg-strip .bg-panel { position: absolute; top: 0; bottom: 0; left: 33.3333%; width: 33.3333%; background-position: center center; background-repeat: no-repeat; background-size: cover; }
+    #planet-bg-strip .bg-panel.mirror { display: none; }
     #chat-bg-img { display: none !important; }
     #sky-stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: transparent !important; mix-blend-mode: screen; }
-    #weather-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+    #weather-canvas { position: absolute; top: 0; left: 33.3333%; width: 33.3333%; height: 100%; z-index: 3; pointer-events: none; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 
     .planet-hero-slot { position: absolute; bottom: 26px; width: 128px; height: 152px; pointer-events: auto; background: transparent; --slot-x: 0px; --char-boost: 1; transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost))); transform-origin: bottom center; }
@@ -439,11 +438,7 @@
 
       <div id="chat-messages"></div>
       <div id="planet-world">
-        <div id="planet-bg-strip">
-          <div class="bg-panel mirror"></div>
-          <div class="bg-panel main"></div>
-          <div class="bg-panel mirror"></div>
-        </div>
+        <div id="planet-bg-strip"><div class="bg-panel main"></div></div>
         <img id="chat-bg-img" src="Backlo1.png" alt="" onerror="this.onerror=null; this.style.display='block'; this.src=(window.__hvFallbackBg||'Backlo1.png');" />
         <canvas id="sky-stars-canvas"></canvas>
         <canvas id="weather-canvas"></canvas>
@@ -845,73 +840,16 @@
   }
 
   let activeTaggedUser = '';
-  function syncTagActiveLayout() {
-    const stage = document.getElementById('planet-stage');
-    if (stage) stage.classList.toggle('tag-active', Boolean(activeTaggedUser));
-  }
-  function setTaggedUser(username) {
-    const clean = normalizeUsernameKey(username), me = getCurrentHvUsername();
-    if (!clean || clean === me) return;
-    activeTaggedUser = clean;
-    const chip = document.getElementById('chat-tag-chip'), label = document.getElementById('chat-tag-label');
-    if (label) label.textContent = `${clean.charAt(0).toUpperCase() + clean.slice(1)},`;
-    if (chip) chip.classList.add('show');
-    syncTagActiveLayout();
-  }
-  function clearTaggedUser() {
-    activeTaggedUser = '';
-    const chip = document.getElementById('chat-tag-chip');
-    if (chip) chip.classList.remove('show');
-    syncTagActiveLayout();
-  }
+  function syncTagActiveLayout() { const stage = document.getElementById('planet-stage'); if (stage) stage.classList.toggle('tag-active', Boolean(activeTaggedUser)); }
+  function setTaggedUser(username) { const clean = normalizeUsernameKey(username), me = getCurrentHvUsername(); if (!clean || clean === me) return; activeTaggedUser = clean; const chip = document.getElementById('chat-tag-chip'), label = document.getElementById('chat-tag-label'); if (label) label.textContent = `${clean.charAt(0).toUpperCase() + clean.slice(1)},`; if (chip) chip.classList.add('show'); syncTagActiveLayout(); }
+  function clearTaggedUser() { activeTaggedUser = ''; const chip = document.getElementById('chat-tag-chip'); if (chip) chip.classList.remove('show'); syncTagActiveLayout(); }
 
-  let lastVibratedRoomMsgKey = '';
-  let lastVibratedDmId = 0;
-  const seenRoomMsgKeys = new Set();
-  const seenDmIds = new Set();
-  let lastVibrateAtMs = 0;
-
-  function markSeenKey(setObj, key, cap = 300) {
-    if (!key) return false;
-    if (setObj.has(key)) return true;
-    setObj.add(key);
-    if (setObj.size > cap) {
-      const oldest = setObj.values().next().value;
-      setObj.delete(oldest);
-    }
-    return false;
-  }
-
-  function isMessageTaggingMe(messageText, meUsername = getCurrentHvUsername()) {
-    if (!meUsername || meUsername === 'guest') return false;
-    const raw = String(messageText || '').trim().toLowerCase();
-    const cleanMe = normalizeUsernameKey(meUsername);
-    if (!cleanMe) return false;
-    return raw.startsWith(`${cleanMe},`) || raw.startsWith(`${cleanMe}:`) || raw.startsWith(`@${cleanMe}`) || new RegExp(`(^|[\\s,(])@?${cleanMe}(,|\\b)`, 'i').test(raw);
-  }
-
-  function vibrateIncomingRoomMessage(messageText) {
-    const now = Date.now();
-    if (now - lastVibrateAtMs < 1500) return;
-    lastVibrateAtMs = now;
-    const tagged = isMessageTaggingMe(messageText);
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(tagged ? 260 : 140);
-      }
-    } catch (_) {}
-  }
-
-  function vibrateIncomingDm() {
-    const now = Date.now();
-    if (now - lastVibrateAtMs < 1500) return;
-    lastVibrateAtMs = now;
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(140);
-      }
-    } catch (_) {}
-  }
+  let lastVibratedRoomMsgKey = '', lastVibratedDmId = 0, lastVibrateAtMs = 0;
+  const seenRoomMsgKeys = new Set(), seenDmIds = new Set();
+  function markSeenKey(setObj, key, cap = 300) { if (!key) return false; if (setObj.has(key)) return true; setObj.add(key); if (setObj.size > cap) setObj.delete(setObj.values().next().value); return false; }
+  function isMessageTaggingMe(messageText, meUsername = getCurrentHvUsername()) { if (!meUsername || meUsername === 'guest') return false; const raw = String(messageText || '').trim().toLowerCase(), cleanMe = normalizeUsernameKey(meUsername); if (!cleanMe) return false; return raw.startsWith(`${cleanMe},`) || raw.startsWith(`${cleanMe}:`) || raw.startsWith(`@${cleanMe}`) || new RegExp(`(^|[\\s,(])@?${cleanMe}(,|\\b)`, 'i').test(raw); }
+  function vibrateIncomingRoomMessage(messageText) { const now = Date.now(); if (now - lastVibrateAtMs < 1500) return; lastVibrateAtMs = now; const tagged = isMessageTaggingMe(messageText); try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(tagged ? 260 : 140); } catch (_) {} }
+  function vibrateIncomingDm() { const now = Date.now(); if (now - lastVibrateAtMs < 1500) return; lastVibrateAtMs = now; try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(140); } catch (_) {} }
 
   function generateRecoveryCode() { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const pick = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join(''); return `HV-${pick(4)}-${pick(2)}`; }
   function getRecoveryMetaKey(uname) { return `hv_recovery_meta_${normalizeUsernameKey(uname)}`; }
@@ -921,37 +859,11 @@
   async function copyRecoveryCode() { const code = document.getElementById('hv-new-recovery-code').textContent.trim(), note = document.getElementById('hv-copy-rc-note'); try { await navigator.clipboard.writeText(code); note.textContent = 'Copied! Ise safe jagah save kar lein.'; } catch (_) { note.textContent = 'Code ko select karke copy karein.'; } }
 
   function toggleChangePassDropdown() { document.getElementById('change-pass-dropdown')?.classList.toggle('open'); }
-  async function changeUserPassword() {
-    const uname = getCurrentHvUsername(), oldPassword = document.getElementById('cp-old-pass').value, newPassword = document.getElementById('cp-new-pass').value, confirmPassword = document.getElementById('cp-confirm-pass').value, note = document.getElementById('cp-status-note');
-    if (!isRegisteredUser || !uname || uname === 'guest') { note.textContent = 'Pehle account login karein.'; note.className = 'status-note err'; return; }
-    if (!oldPassword || newPassword.length < 6) { note.textContent = 'Current password aur min 6 chars ka naya password dalein.'; note.className = 'status-note err'; return; }
-    if (newPassword !== confirmPassword) { note.textContent = 'New password aur Confirm password match nahi kar rahe.'; note.className = 'status-note err'; return; }
-    try {
-      const res = await fetch(`${API_AUTH_BASE}/change-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, old_password: oldPassword, new_password: newPassword }) });
-      const data = await res.json();
-      if (!res.ok) { note.textContent = data.error || 'Password update failed.'; note.className = 'status-note err'; return; }
-      ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; });
-      note.textContent = 'Password successfully updated!'; note.className = 'status-note ok';
-    } catch (_) {
-      const users = getLocalUsers();
-      if (!users[uname] || users[uname].password !== oldPassword) { note.textContent = 'Current password galat hai.'; note.className = 'status-note err'; return; }
-      users[uname].password = newPassword; saveLocalUsers(users);
-      ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; });
-      note.textContent = 'Local password updated!'; note.className = 'status-note ok';
-    }
-  }
+  async function changeUserPassword() { const uname = getCurrentHvUsername(), oldPassword = document.getElementById('cp-old-pass').value, newPassword = document.getElementById('cp-new-pass').value, confirmPassword = document.getElementById('cp-confirm-pass').value, note = document.getElementById('cp-status-note'); if (!isRegisteredUser || !uname || uname === 'guest') { note.textContent = 'Pehle account login karein.'; note.className = 'status-note err'; return; } if (!oldPassword || newPassword.length < 6) { note.textContent = 'Current password aur min 6 chars ka naya password dalein.'; note.className = 'status-note err'; return; } if (newPassword !== confirmPassword) { note.textContent = 'New password aur Confirm password match nahi kar rahe.'; note.className = 'status-note err'; return; } try { const res = await fetch(`${API_AUTH_BASE}/change-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, old_password: oldPassword, new_password: newPassword }) }); const data = await res.json(); if (!res.ok) { note.textContent = data.error || 'Password update failed.'; note.className = 'status-note err'; return; } ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; }); note.textContent = 'Password successfully updated!'; note.className = 'status-note ok'; } catch (_) { const users = getLocalUsers(); if (!users[uname] || users[uname].password !== oldPassword) { note.textContent = 'Current password galat hai.'; note.className = 'status-note err'; return; } users[uname].password = newPassword; saveLocalUsers(users); ['cp-old-pass', 'cp-new-pass', 'cp-confirm-pass'].forEach(id => { document.getElementById(id).value = ''; }); note.textContent = 'Local password updated!'; note.className = 'status-note ok'; } }
 
   let activeForgotTab = 'code';
   function openForgotPasswordModal() { closeHvFriendsModals(); document.getElementById('hv-forgot-modal').classList.add('open'); switchForgotTab('code'); }
-  function switchForgotTab(tab) {
-    activeForgotTab = tab;
-    document.querySelectorAll('#hv-forgot-modal [data-ftab]').forEach(b => b.classList.toggle('active', b.dataset.ftab === tab));
-    const body = document.getElementById('hv-forgot-body'), status = document.getElementById('hv-forgot-status');
-    status.textContent = '';
-    if (tab === 'code') body.innerHTML = `<input id="fp-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-code" class="hv-input" type="text" placeholder="Recovery Code (e.g. HV-XXXX-XX)" autocomplete="off" /><input id="fp-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn" type="button" onclick="resetPasswordWithCode()">Reset Password</button>`;
-    else if (tab === 'secq') body.innerHTML = `<input id="fp-sq-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-sq-ans" class="hv-input" type="text" placeholder="Security Answer" autocomplete="off" /><input id="fp-sq-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn blue" type="button" onclick="resetPasswordWithSecQ()">Reset Password</button>`;
-    else body.innerHTML = `<div class="status-note">Agar Recovery Code aur Security Answer dono bhool gaye hain, to Developer King/Queeny ko reset request bhejein.</div><input id="fp-tk-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-tk-note" class="hv-input" type="text" placeholder="Proof / Note (e.g. last room, hero)" autocomplete="off" /><button class="hv-btn gold" type="button" onclick="submitDevResetTicket()">Send Reset Request</button>`;
-  }
+  function switchForgotTab(tab) { activeForgotTab = tab; document.querySelectorAll('#hv-forgot-modal [data-ftab]').forEach(b => b.classList.toggle('active', b.dataset.ftab === tab)); const body = document.getElementById('hv-forgot-body'), status = document.getElementById('hv-forgot-status'); status.textContent = ''; if (tab === 'code') body.innerHTML = `<input id="fp-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-code" class="hv-input" type="text" placeholder="Recovery Code (e.g. HV-XXXX-XX)" autocomplete="off" /><input id="fp-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn" type="button" onclick="resetPasswordWithCode()">Reset Password</button>`; else if (tab === 'secq') body.innerHTML = `<input id="fp-sq-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-sq-ans" class="hv-input" type="text" placeholder="Security Answer" autocomplete="off" /><input id="fp-sq-new-pass" class="hv-input" type="password" placeholder="New password (min 6 chars)" autocomplete="off" /><button class="hv-btn blue" type="button" onclick="resetPasswordWithSecQ()">Reset Password</button>`; else body.innerHTML = `<div class="status-note">Agar Recovery Code aur Security Answer dono bhool gaye hain, to Developer King/Queeny ko reset request bhejein.</div><input id="fp-tk-user" class="hv-input" type="text" placeholder="Username" autocomplete="off" /><input id="fp-tk-note" class="hv-input" type="text" placeholder="Proof / Note (e.g. last room, hero)" autocomplete="off" /><button class="hv-btn gold" type="button" onclick="submitDevResetTicket()">Send Reset Request</button>`; }
   async function resetPasswordWithCode() { const uname = normalizeUsernameKey(document.getElementById('fp-user').value.trim()), code = document.getElementById('fp-code').value.trim().toUpperCase(), newPass = document.getElementById('fp-new-pass').value, status = document.getElementById('hv-forgot-status'); if (!uname || !code || newPass.length < 6) { status.textContent = 'Username, Recovery Code aur min 6 chars password dalein.'; status.className = 'status-note err'; return; } try { const res = await fetch(`${API_AUTH_BASE}/reset-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, recovery_code: code, new_password: newPass }) }); const data = await res.json(); if (!res.ok) { status.textContent = data.error || 'Invalid code.'; status.className = 'status-note err'; return; } status.textContent = 'Password reset! Ab Login karein.'; status.className = 'status-note ok'; } catch (_) { const meta = loadRecoveryMeta(uname), users = getLocalUsers(); if (!meta || meta.code !== code || !users[uname]) { status.textContent = 'Invalid username ya recovery code.'; status.className = 'status-note err'; return; } users[uname].password = newPass; saveLocalUsers(users); status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok'; } }
   async function resetPasswordWithSecQ() { const uname = normalizeUsernameKey(document.getElementById('fp-sq-user').value.trim()), ans = document.getElementById('fp-sq-ans').value.trim().toLowerCase(), newPass = document.getElementById('fp-sq-new-pass').value, status = document.getElementById('hv-forgot-status'); if (!uname || !ans || newPass.length < 6) { status.textContent = 'Sabhi fields aur min 6 chars password bharein.'; status.className = 'status-note err'; return; } try { const res = await fetch(`${API_AUTH_BASE}/reset-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: uname, security_answer: ans, new_password: newPass }) }); const data = await res.json(); if (!res.ok) { status.textContent = data.error || 'Answer match nahi hua.'; status.className = 'status-note err'; return; } status.textContent = 'Password reset! Ab Login karein.'; status.className = 'status-note ok'; } catch (_) { const meta = loadRecoveryMeta(uname), users = getLocalUsers(); if (!meta || !meta.secA || meta.secA.toLowerCase() !== ans || !users[uname]) { status.textContent = 'Security answer galat hai.'; status.className = 'status-note err'; return; } users[uname].password = newPass; saveLocalUsers(users); status.textContent = 'Local password reset! Ab Login karein.'; status.className = 'status-note ok'; } }
   function getResetTickets() { try { return JSON.parse(localStorage.getItem(RESET_TICKETS_STORAGE) || '[]'); } catch (_) { return []; } }
@@ -1124,43 +1036,8 @@
   function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); const savedCos = String(raw.costumeAvatar || ''); const cosMeta = COSTUMES.find(c => c.avatar === savedCos); activeCostumeAvatar = (cosMeta && (DEV_USERS.has(clean) || isCostumeOwned(cosMeta.id, clean) || hasActiveCostumeTrial(cosMeta.id, clean))) ? savedCos : ''; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); const candAura = String(raw.auraId || ''); activeAuraId = isAuraUnlockedForMe(candAura, clean) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, getActiveHeroDisplay().avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
   function logoutCurrentSession() { try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {} activeSession = null; isRegisteredUser = false; prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; activeCostumeAvatar = ''; activeCustomRoom = null; activeWeather = 'none'; clearTaggedUser(); chatHistoryItems = []; renderChatOverlay(); document.getElementById('session-user-pill').textContent = 'Guest'; updateRoomTopBarUI(); updateGbBalanceUI(); updatePrisonCountdownUI(); closeSideDrawer(); openScreen('login-screen'); }
 
-  function ensurePlanetBgStrip() {
-    const world = document.getElementById('planet-world');
-    if (!world) return null;
-    let strip = document.getElementById('planet-bg-strip');
-    if (!strip) {
-      strip = document.createElement('div');
-      strip.id = 'planet-bg-strip';
-      strip.innerHTML =
-        '<div class="bg-panel mirror"></div>' +
-        '<div class="bg-panel main"></div>' +
-        '<div class="bg-panel mirror"></div>';
-      world.prepend(strip);
-    }
-    return strip;
-  }
-
-  function applyRoomBackgroundMode(roomId) {
-    const room = findRoomMeta(roomId);
-    if (!room) return;
-    const isPrison = isPrisonRoom(roomId);
-    const isSnow = isSnowRoom(roomId);
-    const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png'));
-    const fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png';
-    window.__hvFallbackBg = fallbackBg;
-
-    const strip = ensurePlanetBgStrip();
-    if (!strip) return;
-    const panels = strip.querySelectorAll('.bg-panel');
-    const applyUrl = (url) => {
-      panels.forEach(p => { p.style.backgroundImage = `url("${url}")`; });
-    };
-    applyUrl(targetBg);
-
-    const probe = new Image();
-    probe.onerror = () => applyUrl(fallbackBg);
-    probe.src = targetBg;
-  }
+  function ensurePlanetBgStrip() { const world = document.getElementById('planet-world'); if (!world) return null; let strip = document.getElementById('planet-bg-strip'); if (!strip) { strip = document.createElement('div'); strip.id = 'planet-bg-strip'; strip.innerHTML = '<div class="bg-panel main"></div>'; world.prepend(strip); } return strip; }
+  function applyRoomBackgroundMode(roomId) { const room = findRoomMeta(roomId); if (!room) return; const isPrison = isPrisonRoom(roomId), isSnow = isSnowRoom(roomId); const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png')), fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png'; window.__hvFallbackBg = fallbackBg; const strip = ensurePlanetBgStrip(); const panel = strip?.querySelector('.bg-panel.main'); if (!panel) return; const applyUrl = (url) => { panel.style.backgroundImage = `url("${url}")`; }; applyUrl(targetBg); const probe = new Image(); probe.onerror = () => applyUrl(fallbackBg); probe.src = targetBg; }
 
   function getLocalUsers() { try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); } catch (_) { return {}; } }
   function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
@@ -1179,7 +1056,7 @@
 
   function getNearestOtherUser() { if (!roomOtherUsers.length) return null; const myX = Number(heroOffsetX || 0); let best = null, bestDist = Infinity; roomOtherUsers.forEach(u => { const dist = Math.abs(Number(u.posX || 0) - myX); if (dist < bestDist) { bestDist = dist; best = u; } }); return bestDist <= 220 ? best : roomOtherUsers[0]; }
   function getStackedUsersAtMySpot() { const myX = Number(heroOffsetX || 0); return roomOtherUsers.filter(u => Math.abs(Number(u.posX || 0) - myX) <= 78); }
-  function getMaxPanRange() { const w = document.getElementById('planet-world'); return Math.max(520, Math.round((w?.clientWidth || 1200) * 0.30)); }
+  function getMaxPanRange() { const w = document.getElementById('planet-world'); return Math.max(120, Math.round((w?.clientWidth || 1500) * 0.08)); }
   function updatePrisonCountdownUI() { const box = document.getElementById('prison-timer-box'); if (!box) return; const uname = getCurrentHvUsername(), remMs = prisonUntilMs - Date.now(); if (!isRegisteredUser || isDevUser(uname) || !isPrisonRoom(activeRoomId) || prisonUntilMs <= 0 || remMs <= 0) { box.classList.remove('show'); if (prisonUntilMs > 0 && remMs <= 0 && isRegisteredUser && !isDevUser(uname)) { prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0); switchRobBotRoom(ROB_BOT_ROOMS[Math.floor(Math.random() * ROB_BOT_ROOMS.length)].id, true); } return; } box.classList.add('show'); box.textContent = `PRISON LOCK: ${Math.max(1, Math.ceil(remMs / 60000))} min ${String(Math.floor((remMs % 60000) / 1000)).padStart(2, '0')}s`; }
   async function fetchOnlineStatusMap(usernames = []) { const onlineSet = new Set(), cleanList = Array.from(new Set(usernames.map(u => normalizeUsernameKey(u)).filter(Boolean))); if (!cleanList.length) return onlineSet; try { const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString(), inList = cleanList.map(u => encodeURIComponent(u)).join(','); const res = await fetch(`${PRESENCE_URL}?username=in.(${inList})&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,updated_at`, { headers: hvHeaders() }); if (res.ok) (await res.json()).forEach(r => { const ts = Date.parse(r.updated_at || ''); if (r.username && Number.isFinite(ts) && (Date.now() - ts) <= ONLINE_WINDOW_MS) onlineSet.add(normalizeUsernameKey(r.username)); }); } catch (_) {} return onlineSet; }
   function setDotState(el, isOnline) { if (!el) return; el.classList.toggle('online', Boolean(isOnline)); el.classList.toggle('offline', !isOnline); el.title = isOnline ? 'Online' : 'Offline'; }
@@ -1221,76 +1098,8 @@
 
   async function syncRoomPresenceFromServer() { const uname = getCurrentHvUsername(); try { const cutoff = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString(); const res = await fetch(`${PRESENCE_URL}?username=not.is.null&updated_at=gte.${encodeURIComponent(cutoff)}&select=username,room_id,avatar,aura_id,pos_x,prison_until`, { headers: hvHeaders() }); if (!res.ok) return; const rows = await res.json(), meRow = rows.find(r => normalizeUsernameKey(r.username) === uname); if (isRegisteredUser && meRow && !isDevUser(uname)) { const until = meRow.prison_until ? Date.parse(meRow.prison_until) : 0; const serverLocked = isPrisonRoom(meRow.room_id) && Number.isFinite(until) && until > Date.now(); if (serverLocked) { prisonUntilMs = until; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, until); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id, true); return; } } else { if (isPrisonRoom(activeRoomId) && prisonUntilMs > Date.now() && prisonGraceUntilMs > Date.now()) { await setUserRoomPresence(uname, activeRoomId, getActiveHeroDisplay().avatar); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); } else { prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (isPrisonRoom(activeRoomId) && !isRoomWarping) { await switchRobBotRoom(computeAssignedRoomId(uname), true); return; } if (meRow.room_id && meRow.room_id !== activeRoomId && !isRoomWarping) { await switchRobBotRoom(meRow.room_id, true); return; } } } } const inRoomRows = rows.filter(r => r.username && r.room_id === activeRoomId); checkAndAnnounceDevArrival(inRoomRows); roomOtherUsers = inRoomRows.filter(r => normalizeUsernameKey(r.username) !== uname).map(r => ({ name: normalizeUsernameKey(r.username), roomId: r.room_id, avatar: r.avatar, auraId: r.aura_id || '', posX: Number(r.pos_x || 0) })); renderLineup(); } catch (_) {} }
 
-  async function sendChatMessage(e) {
-    e.preventDefault();
-    const input = document.getElementById('chat-input');
-    let q = input.value.trim();
-    if (!q) return;
-    if (activeTaggedUser && !q.toLowerCase().startsWith(`${activeTaggedUser},`)) {
-      q = `${activeTaggedUser.charAt(0).toUpperCase() + activeTaggedUser.slice(1)}, ${q}`;
-    }
-    input.value = '';
-    const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay();
-    if (isRegisteredUser && uname && uname !== 'guest') {
-      await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q }) });
-      syncRoomMessages();
-    } else {
-      chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar, isMe: true });
-      renderChatOverlay();
-    }
-  }
-  async function syncRoomMessages() {
-    if (!activeRoomId || !isRegisteredUser) { chatHistoryItems = []; renderChatOverlay(); return; }
-    const uname = getCurrentHvUsername();
-    try {
-      const sinceIso = encodeURIComponent(roomEnteredAtIso);
-      const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&created_at=gte.${sinceIso}&order=created_at.desc&limit=8`, { headers: hvHeaders() });
-      if (!res.ok) return;
-      const rows = (await res.json()).reverse();
-      let shouldVibrateMsg = '';
-      for (const r of rows) {
-        const msg = String(r.message || '');
-        if (msg.startsWith('[PRISON_CMD:') && msg.endsWith(']')) {
-          const parts = msg.slice(12, -1).split(':');
-          const tUser = normalizeUsernameKey(parts[0] || ''), pRoom = parts[1] || '', untilIso = parts.slice(2, -1).join(':'), byDev = parts[parts.length - 1] === '1';
-          if (tUser === uname && !isDevUser(uname) && Date.parse(untilIso) > Date.now() && !isRoomWarping) {
-            prisonSentByDev = byDev; prisonUntilMs = Date.parse(untilIso); prisonGraceUntilMs = Date.now() + 20000;
-            saveUserPrisonLock(uname, prisonUntilMs); updatePrisonCountdownUI(); syncPrisonKeyButtonUI();
-            if (activeRoomId !== pRoom) { await switchRobBotRoom(pRoom, true); return; }
-          }
-        }
-        if (msg.startsWith('[RELEASE_CMD:') && msg.endsWith(']')) {
-          const parts = msg.slice(13, -1).split(':');
-          const tUser = normalizeUsernameKey(parts[0] || ''), destRoom = parts[1] || '';
-          if (tUser === uname && !isDevUser(uname) && destRoom && activeRoomId !== destRoom && !isRoomWarping) {
-            prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0);
-            updatePrisonCountdownUI(); syncPrisonKeyButtonUI();
-            await switchRobBotRoom(destRoom, true); return;
-          }
-        }
-        const senderClean = normalizeUsernameKey(r.username || '');
-        const createdMs = Date.parse(r.created_at || '');
-        const msgKey = r.id != null ? `id:${r.id}` : `ts:${senderClean}:${r.created_at || ''}:${msg}`;
-        const alreadySeen = markSeenKey(seenRoomMsgKeys, msgKey);
-        if (
-          senderClean &&
-          senderClean !== uname &&
-          !alreadySeen &&
-          msgKey !== lastVibratedRoomMsgKey &&
-          (!Number.isFinite(createdMs) || createdMs >= roomEpochMs - 5000) &&
-          document.getElementById('chat-window-page')?.classList.contains('active')
-        ) {
-          lastVibratedRoomMsgKey = msgKey;
-          shouldVibrateMsg = msg;
-        }
-      }
-      if (shouldVibrateMsg) vibrateIncomingRoomMessage(shouldVibrateMsg);
-      const botMsg = chatHistoryItems.find(m => m.sender === 'bot');
-      chatHistoryItems = rows.filter(r => !String(r.message || '').startsWith('[PRISON_CMD:') && !String(r.message || '').startsWith('[RELEASE_CMD:')).slice(-4).map(r => ({ sender: 'user', name: normalizeUsernameKey(r.username) === uname ? 'You' : normalizeUsernameKey(r.username), text: r.message, avatar: r.avatar, isMe: normalizeUsernameKey(r.username) === uname }));
-      if (botMsg && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) chatHistoryItems.push(botMsg);
-      renderChatOverlay();
-    } catch (_) {}
-  }
+  async function sendChatMessage(e) { e.preventDefault(); const input = document.getElementById('chat-input'); let q = input.value.trim(); if (!q) return; if (activeTaggedUser && !q.toLowerCase().startsWith(`${activeTaggedUser},`)) q = `${activeTaggedUser.charAt(0).toUpperCase() + activeTaggedUser.slice(1)}, ${q}`; input.value = ''; const uname = getCurrentHvUsername(), hero = getActiveHeroDisplay(); if (isRegisteredUser && uname && uname !== 'guest') { await fetch(MSG_URL, { method: 'POST', headers: hvHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ room_id: activeRoomId, username: uname, avatar: hero.avatar, message: q }) }); syncRoomMessages(); } else { chatHistoryItems.push({ sender: 'user', name: 'You', text: q, avatar: hero.avatar, isMe: true }); renderChatOverlay(); } }
+  async function syncRoomMessages() { if (!activeRoomId || !isRegisteredUser) { chatHistoryItems = []; renderChatOverlay(); return; } const uname = getCurrentHvUsername(); try { const sinceIso = encodeURIComponent(roomEnteredAtIso); const res = await fetch(`${MSG_URL}?room_id=eq.${encodeURIComponent(activeRoomId)}&created_at=gte.${sinceIso}&order=created_at.desc&limit=8`, { headers: hvHeaders() }); if (!res.ok) return; const rows = (await res.json()).reverse(); let shouldVibrateMsg = ''; for (const r of rows) { const msg = String(r.message || ''); if (msg.startsWith('[PRISON_CMD:') && msg.endsWith(']')) { const parts = msg.slice(12, -1).split(':'); const tUser = normalizeUsernameKey(parts[0] || ''), pRoom = parts[1] || '', untilIso = parts.slice(2, -1).join(':'), byDev = parts[parts.length - 1] === '1'; if (tUser === uname && !isDevUser(uname) && Date.parse(untilIso) > Date.now() && !isRoomWarping) { prisonSentByDev = byDev; prisonUntilMs = Date.parse(untilIso); prisonGraceUntilMs = Date.now() + 20000; saveUserPrisonLock(uname, prisonUntilMs); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); if (activeRoomId !== pRoom) { await switchRobBotRoom(pRoom, true); return; } } } if (msg.startsWith('[RELEASE_CMD:') && msg.endsWith(']')) { const parts = msg.slice(13, -1).split(':'); const tUser = normalizeUsernameKey(parts[0] || ''), destRoom = parts[1] || ''; if (tUser === uname && !isDevUser(uname) && destRoom && activeRoomId !== destRoom && !isRoomWarping) { prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; saveUserPrisonLock(uname, 0); updatePrisonCountdownUI(); syncPrisonKeyButtonUI(); await switchRobBotRoom(destRoom, true); return; } } const senderClean = normalizeUsernameKey(r.username || ''), createdMs = Date.parse(r.created_at || ''), msgKey = r.id != null ? `id:${r.id}` : `ts:${senderClean}:${r.created_at || ''}:${msg}`, alreadySeen = markSeenKey(seenRoomMsgKeys, msgKey); if (senderClean && senderClean !== uname && !alreadySeen && msgKey !== lastVibratedRoomMsgKey && (!Number.isFinite(createdMs) || createdMs >= roomEpochMs - 5000) && document.getElementById('chat-window-page')?.classList.contains('active')) { lastVibratedRoomMsgKey = msgKey; shouldVibrateMsg = msg; } } if (shouldVibrateMsg) vibrateIncomingRoomMessage(shouldVibrateMsg); const botMsg = chatHistoryItems.find(m => m.sender === 'bot'); chatHistoryItems = rows.filter(r => !String(r.message || '').startsWith('[PRISON_CMD:') && !String(r.message || '').startsWith('[RELEASE_CMD:')).slice(-4).map(r => ({ sender: 'user', name: normalizeUsernameKey(r.username) === uname ? 'You' : normalizeUsernameKey(r.username), text: r.message, avatar: r.avatar, isMe: normalizeUsernameKey(r.username) === uname })); if (botMsg && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) chatHistoryItems.push(botMsg); renderChatOverlay(); } catch (_) {} }
   function renderChatOverlay() { const box = document.getElementById('chat-messages'); box.innerHTML = chatHistoryItems.slice(-4).map(item => item.sender === 'user' ? `<div class="msg-row" style="align-self:${item.isMe ? 'flex-end' : 'flex-start'};"><div class="msg-bubble" style="border-color:${item.isMe ? '#facc15' : '#4ade80'};color:#fef9c3;"><span class="bot-qa-q">${item.name}:</span>${item.text}</div><img class="msg-mini-avatar" src="${item.avatar}" alt="" onerror="this.style.display='none'" /></div>` : `<div class="msg-row"><img class="msg-mini-avatar" src="Rob_Bot.png" alt="" onerror="this.style.display='none'" /><div class="msg-bubble"><span class="bot-qa-q">Q: ${item.q}</span>A: ${item.a}</div></div>`).join(''); }
   function showSingleBotQA(pair) { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); if (!isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) chatHistoryItems.push({ sender: 'bot', q: pair.q, a: pair.a }); renderChatOverlay(); if (botHideTimer) clearTimeout(botHideTimer); botHideTimer = setTimeout(() => { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); renderChatOverlay(); }, 5500); }
   function startBotCycle() { if (botTimer) clearInterval(botTimer); const run = () => { if (isPrisonRoom(activeRoomId) || isSnowRoom(activeRoomId) || isCustomRoomId(activeRoomId)) { chatHistoryItems = chatHistoryItems.filter(m => m.sender !== 'bot'); renderChatOverlay(); return; } showSingleBotQA(robBotQA[botIndex % robBotQA.length]); botIndex++; }; run(); botTimer = setInterval(run, 6500); }
@@ -1362,23 +1171,8 @@
     const stage = document.getElementById('planet-stage'), world = document.getElementById('planet-world');
     let mode = null, startX = 0, basePan = 0, lastTap = 0, peelTriggered = false, movedDist = 0;
 
-    function getUserAnchorPan(posX) {
-      const maxPan = getMaxPanRange();
-      return Math.max(-maxPan, Math.min(maxPan, -Number(posX || 0)));
-    }
-
-    function findNearestUserPanIfNear(candidatePan) {
-      let bestPan = null, bestDiff = 95;
-      for (const u of roomOtherUsers) {
-        const targetPan = getUserAnchorPan(u.posX || 0);
-        const diff = Math.abs(candidatePan - targetPan);
-        if (diff <= bestDiff) {
-          bestDiff = diff;
-          bestPan = targetPan;
-        }
-      }
-      return bestPan;
-    }
+    function getUserAnchorPan(posX) { const maxPan = getMaxPanRange(); return Math.max(-maxPan, Math.min(maxPan, -Number(posX || 0))); }
+    function findNearestUserPanIfNear(candidatePan) { let bestPan = null, bestDiff = 95; for (const u of roomOtherUsers) { const targetPan = getUserAnchorPan(u.posX || 0), diff = Math.abs(candidatePan - targetPan); if (diff <= bestDiff) { bestDiff = diff; bestPan = targetPan; } } return bestPan; }
 
     stage.addEventListener('pointerdown', e => {
       if (!e.target.closest('.user-tag-popup')) document.querySelectorAll('.user-tag-popup.open').forEach(p => p.classList.remove('open'));
@@ -1392,9 +1186,7 @@
       if (now - lastTap < 320) {
         const rect = world.getBoundingClientRect();
         heroOffsetX = Math.max(-240, Math.min(240, e.clientX - (rect.left + rect.width * 0.56)));
-        stackPeelIndex = 0;
-        lockedPanX = null;
-        clearTaggedUser();
+        stackPeelIndex = 0; lockedPanX = null; clearTaggedUser();
         applyHeroOffset(); renderLineup(); updateActionButtonsVisibility(); persistSessionState();
         const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot');
         if (slot) { slot.classList.remove('jumping'); void slot.offsetWidth; slot.classList.add('jumping'); }
@@ -1403,90 +1195,44 @@
         lastTap = 0; return;
       }
 
-      lastTap = now;
-      peelTriggered = false;
-      movedDist = 0;
-      startX = e.clientX;
+      lastTap = now; peelTriggered = false; movedDist = 0; startX = e.clientX;
       basePan = (lockedPanX !== null) ? lockedPanX : planetPanX;
-
-      const onMyHero = Boolean(e.target.closest('.user-hero-slot'));
-      const stacked = getStackedUsersAtMySpot();
-      if (onMyHero && stacked.length > 0) {
-        mode = 'peel';
-      } else {
-        mode = 'world';
-      }
+      const onMyHero = Boolean(e.target.closest('.user-hero-slot')), stacked = getStackedUsersAtMySpot();
+      mode = (onMyHero && stacked.length > 0) ? 'peel' : 'world';
     });
 
     stage.addEventListener('pointermove', e => {
       if (!mode) return;
-      const dx = e.clientX - startX;
-      movedDist = Math.max(movedDist, Math.abs(dx));
-      const maxPan = getMaxPanRange();
-
+      const dx = e.clientX - startX; movedDist = Math.max(movedDist, Math.abs(dx)); const maxPan = getMaxPanRange();
       if (mode === 'peel') {
         if (!peelTriggered && Math.abs(dx) > 28) {
           peelTriggered = true;
-          const stacked = getStackedUsersAtMySpot();
-          const me = getCurrentHvUsername();
+          const stacked = getStackedUsersAtMySpot(), me = getCurrentHvUsername();
           const pool = [{ name: me || 'you', isMe: true }, ...stacked.map(u => ({ name: u.name, isMe: false }))];
           stackPeelIndex = (stackPeelIndex + (dx > 0 ? 1 : pool.length - 1)) % pool.length;
           const front = pool[stackPeelIndex];
-          if (front && !front.isMe) {
-            setTaggedUser(front.name);
-            lockedPanX = getUserAnchorPan(roomOtherUsers.find(u => u.name === front.name)?.posX || 0);
-          } else {
-            clearTaggedUser();
-            lockedPanX = null;
-          }
+          if (front && !front.isMe) { setTaggedUser(front.name); lockedPanX = getUserAnchorPan(roomOtherUsers.find(u => u.name === front.name)?.posX || 0); }
+          else { clearTaggedUser(); lockedPanX = null; }
           renderLineup();
         }
-        const raw = basePan + dx * 0.85;
-        planetPanX = Math.max(-maxPan * 1.45, Math.min(maxPan * 1.45, raw));
-        applyPlanetTransform(false);
-        return;
+        planetPanX = Math.max(-maxPan * 1.45, Math.min(maxPan * 1.45, basePan + dx * 0.85));
+        applyPlanetTransform(false); return;
       }
-
-      if (mode === 'world') {
-        const raw = basePan + dx;
-        if (raw > maxPan) {
-          planetPanX = maxPan + (raw - maxPan) * 0.35;
-        } else if (raw < -maxPan) {
-          planetPanX = -maxPan + (raw + maxPan) * 0.35;
-        } else {
-          planetPanX = raw;
-        }
-        applyPlanetTransform(false);
-      }
+      const raw = basePan + dx;
+      if (raw > maxPan) planetPanX = maxPan + (raw - maxPan) * 0.2;
+      else if (raw < -maxPan) planetPanX = -maxPan + (raw + maxPan) * 0.2;
+      else planetPanX = raw;
+      applyPlanetTransform(false);
     });
 
     stage.addEventListener('pointerup', () => {
       if (!mode) return;
-      const currentMode = mode;
-      mode = null;
-      peelTriggered = false;
-
-      if (currentMode === 'peel') {
-        if (lockedPanX !== null) {
-          planetPanX = lockedPanX;
-          applyPlanetTransform(true);
-        }
-        return;
-      }
-
+      const currentMode = mode; mode = null; peelTriggered = false;
+      if (currentMode === 'peel') { if (lockedPanX !== null) { planetPanX = lockedPanX; applyPlanetTransform(true); } return; }
       if (movedDist < 8) return;
-
       const nearUserPan = findNearestUserPanIfNear(planetPanX);
-      if (nearUserPan !== null) {
-        lockedPanX = nearUserPan;
-        planetPanX = nearUserPan;
-        applyPlanetTransform(true);
-        return;
-      }
-
-      lockedPanX = null;
-      planetPanX = getUserAnchorPan(heroOffsetX);
-      applyPlanetTransform(true);
+      if (nearUserPan !== null) { lockedPanX = nearUserPan; planetPanX = nearUserPan; applyPlanetTransform(true); return; }
+      lockedPanX = null; planetPanX = getUserAnchorPan(heroOffsetX); applyPlanetTransform(true);
     });
   })();
 
