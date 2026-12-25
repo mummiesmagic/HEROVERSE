@@ -199,9 +199,9 @@
     .planet-hero-slot.grounded-hero .aura-wrap { animation: none !important; }
     .planet-hero-slot.grounded-hero .slot-hero-img { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) !important; }
 
-    /* Tag-active clearance: keep #planet-world full-bottom (no black bar) & lock grounded heroes */
+    /* Tag-active clearance: keep #planet-world full-bottom (no black bar) & lift grounded feet smoothly */
     .tag-active #planet-world { bottom: calc(58px + env(safe-area-inset-bottom)) !important; }
-    .tag-active .planet-hero-slot.grounded-hero { bottom: 0px !important; }
+    .tag-active .planet-hero-slot.grounded-hero { bottom: 0px !important; transform: translate3d(calc(-50% + var(--slot-x)), -34px, 0) scale(calc(var(--hero-scale) * var(--char-boost))) !important; }
     .tag-active #hand-anim-control { bottom: calc(118px + env(safe-area-inset-bottom)) !important; }
     .tag-active #bomb-kick-btn.bottom-left,
     .tag-active #prison-key-btn,
