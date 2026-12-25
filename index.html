@@ -73,7 +73,7 @@
     .drawer-close-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #f87171; background: rgba(239,68,68,0.2); color: #fca5a5; cursor: pointer; }
     .drawer-item-btn { width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(148,163,184,0.2); background: rgba(255,255,255,0.05); color: #f8fafc; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .drawer-item-btn.active-aura { border-color: #facc15; background: rgba(250,204,21,0.16); color: #fde047; }
-    .drawer-item-btn.locked-item { opacity: 0.65; border-color: rgba(248,113,113,0.4); color: #cbd5e1; }
+    .drawer-item-btn.locked-item { opacity: 0.65; border-color: rgba(248,113,133,0.4); color: #cbd5e1; }
     .gb-balance-banner { padding: 8px 10px; border-radius: 10px; background: rgba(250,204,21,0.12); border: 1px solid #facc15; color: #fde047; font-family: 'Courier New', Consolas, monospace; font-size: 12px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
     .aura-remove-btn { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #fecaca; background: rgba(220, 38, 38, 0.9); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; margin-top: 2px; }
     .inbox-pill-count { padding: 2px 7px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 900; }
@@ -182,11 +182,12 @@
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
 
-    #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: -100%; width: 300%; z-index: 1; touch-action: none; will-change: transform; transform-origin: center bottom; background: #070314; overflow: hidden; }
+    /* Locked background: no left/right black edge on swipe */
+    #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: 0; width: 100%; z-index: 1; touch-action: none; transform-origin: center bottom; background: #070314; overflow: hidden; }
     #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; }
-    #chat-bg-img.prison-bg-fit, #chat-bg-img.tomb-gif-bg, #chat-bg-img.snow-gif-bg, #chat-bg-img.christmas-gif-bg { left: 33.3333%; width: 33.3333%; height: 100%; object-fit: cover; object-position: center center; }
+    #chat-bg-img.prison-bg-fit, #chat-bg-img.tomb-gif-bg, #chat-bg-img.snow-gif-bg, #chat-bg-img.christmas-gif-bg { left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; }
     #sky-stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: transparent !important; mix-blend-mode: screen; }
-    #weather-canvas { position: absolute; top: 0; left: 33.3333%; width: 33.3333%; height: 100%; z-index: 3; pointer-events: none; }
+    #weather-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 
     .planet-hero-slot { position: absolute; bottom: 26px; width: 128px; height: 152px; pointer-events: auto; background: transparent; --slot-x: 0px; --char-boost: 1; transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost))); transform-origin: bottom center; }
@@ -307,7 +308,6 @@
     .matrix-crt-title { font-size: 10.5px; font-weight: 900; letter-spacing: 1px; color: #86efac; margin-bottom: 8px; }
     #matrix-crt-output, #visitor-crt-output { font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; min-height: 76px; }
 
-    /* Chat Input Bar + Tag Chip (❌ Queeny,) */
     .chat-input-bar { position: fixed; bottom: env(safe-area-inset-bottom); left: 50%; transform: translateX(-50%); z-index: 80; width: 100%; max-width: 500px; min-height: 54px; padding: 8px 10px; background: rgba(15,23,42,0.97); border-top: 1.5px solid #a78bfa; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
     #chat-tag-chip { display: none; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(250, 204, 21, 0.16); border: 1.5px solid #facc15; color: #fde047; font-size: 12px; font-weight: 900; }
     #chat-tag-chip.show { display: inline-flex; }
@@ -782,18 +782,18 @@
   ];
 
   const COSTUMES = [
-    { id: 'HOR', name: 'HOR', avatar: 'HOR.png', price: 10.00, grounded: false },
-    { id: 'HORU', name: 'HORU', avatar: 'HORU.png', price: 10.00, grounded: false },
-    { id: 'ADAM', name: 'ADAM', avatar: 'ADAM.png', price: 10.00, grounded: false },
-    { id: 'EVE', name: 'EVE', avatar: 'EVE.png', price: 10.00, grounded: false },
-    { id: 'SAANTA', name: 'SAANTA', avatar: 'SAANTA.png', price: 10.00, grounded: false },
-    { id: 'MRSSAANTA', name: 'MRSSAANTA', avatar: 'MRSSAANTA.png', price: 10.00, grounded: false },
-    { id: 'METALICA', name: 'METALICA', avatar: 'METALICA.png', price: 10.00, grounded: false },
-    { id: 'METALIC', name: 'METALIC', avatar: 'METALIC.png', price: 10.00, grounded: false },
-    { id: 'ZEUS', name: 'ZEUS', avatar: 'ZEUS.png', price: 10.00, grounded: false },
-    { id: 'ZEUSCIKA', name: 'ZEUSCIKA', avatar: 'ZEUSCIKA.png', price: 10.00, grounded: false },
-    { id: 'PHANTOM', name: 'Phantom', avatar: 'Phantom.png', price: 10.00, grounded: true },
-    { id: 'LADYPHANTOM', name: 'Lady Phantom', avatar: 'Ladyphantom.png', price: 10.00, grounded: true }
+    { id: 'HOR', name: 'HOR', avatar: 'HOR.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'HORU', name: 'HORU', avatar: 'HORU.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'ADAM', name: 'ADAM', avatar: 'ADAM.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'EVE', name: 'EVE', avatar: 'EVE.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'SAANTA', name: 'SAANTA', avatar: 'SAANTA.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'MRSSAANTA', name: 'MRSSAANTA', avatar: 'MRSSAANTA.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'METALICA', name: 'METALICA', avatar: 'METALICA.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'METALIC', name: 'METALIC', avatar: 'METALIC.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'ZEUS', name: 'ZEUS', avatar: 'ZEUS.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'ZEUSCIKA', name: 'ZEUSCIKA', avatar: 'ZEUSCIKA.png', price: COSTUME_PRICE_GB, grounded: false },
+    { id: 'PHANTOM', name: 'Phantom', avatar: 'Phantom.png', price: COSTUME_PRICE_GB, grounded: true },
+    { id: 'LADYPHANTOM', name: 'Lady Phantom', avatar: 'Ladyphantom.png', price: COSTUME_PRICE_GB, grounded: true }
   ];
   const GB_COIN_PACKS = [
     { id: 'gb-1', coins: 1.00, label: '1.00 GB coin', priceRs: 30 },
@@ -834,7 +834,6 @@
     return { blocked: false, key };
   }
 
-  /* Tag Chip State (❌ Queeny,) */
   let activeTaggedUser = '';
   function setTaggedUser(username) {
     const clean = normalizeUsernameKey(username);
@@ -962,8 +961,7 @@
   let prisonUntilMs = 0, prisonSentByDev = false, prisonGraceUntilMs = 0, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'costumes';
   let hvWheelDeg = 0, hvWheelSpinning = false, lotteryTickerId = null, chestOpening = false;
   let snowControlsOpen = false, snowHitsLeft = 0, snowBatchOpened = 0, snowInitialSpawned = false;
-  let roomEnteredAtIso = new Date().toISOString(), roomEpochMs = Date.now();
-  let customRoomsCache = [], activeCustomRoom = null;
+  let roomEnteredAtIso = new Date().toISOString(), customRoomsCache = [], activeCustomRoom = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
   let activeSession = null, isRegisteredUser = false, activeRoomId = 'rob-bot-guest', isRoomWarping = false;
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0, stackPeelIndex = 0;
@@ -1080,7 +1078,7 @@
   function restorePersistedSession() { try { const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); if (!raw || !raw.username) return false; const clean = normalizeUsernameKey(raw.username); activeSession = raw.session || { username: clean }; isRegisteredUser = true; currentCharIndex = Math.max(0, Math.min(characters.length - 1, Number(raw.charIndex || 0))); selectedProfileLayout = FESTIVE_LAYOUTS[raw.layout] ? raw.layout : 'default'; heroOffsetX = Number(raw.posX || 0); prisonUntilMs = loadUserPrisonLock(clean); ensureGbWallet(clean); ensureAuthorityState(clean); ensureInventory(clean); const savedCos = String(raw.costumeAvatar || ''); const cosMeta = COSTUMES.find(c => c.avatar === savedCos); activeCostumeAvatar = (cosMeta && (DEV_USERS.has(clean) || isCostumeOwned(cosMeta.id, clean) || hasActiveCostumeTrial(cosMeta.id, clean))) ? savedCos : ''; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); const candAura = String(raw.auraId || ''); activeAuraId = isAuraUnlockedForMe(candAura, clean) ? candAura : ''; const candRoom = String(raw.roomId || ''); activeRoomId = (isPrisonRoom(candRoom) && !DEV_USERS.has(clean) && prisonUntilMs <= Date.now()) ? computeAssignedRoomId(clean) : (candRoom || computeAssignedRoomId(clean)); document.getElementById('session-user-pill').textContent = clean; applyRoomBackgroundMode(activeRoomId); updateRoomTopBarUI(); updateActionButtonsVisibility(); updateGbBalanceUI(); renderAurasDrawer(); renderLineup(); openScreen('chat-window-page'); setUserRoomPresence(clean, activeRoomId, getActiveHeroDisplay().avatar); refreshInboxBadge(); updatePrisonCountdownUI(); fetchCustomRooms(); return true; } catch (_) { return false; } }
   function logoutCurrentSession() { try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {} activeSession = null; isRegisteredUser = false; prisonUntilMs = 0; prisonSentByDev = false; prisonGraceUntilMs = 0; activeCostumeAvatar = ''; activeCustomRoom = null; activeWeather = 'none'; clearTaggedUser(); chatHistoryItems = []; renderChatOverlay(); document.getElementById('session-user-pill').textContent = 'Guest'; updateRoomTopBarUI(); updateGbBalanceUI(); updatePrisonCountdownUI(); closeSideDrawer(); openScreen('login-screen'); }
 
-  function applyRoomBackgroundMode(roomId) { const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg || !room) return; const isPrison = isPrisonRoom(roomId), isSnow = isSnowRoom(roomId), isCustom = isCustomRoomId(roomId); const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png')), fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png'; window.__hvFallbackBg = fallbackBg; const isTomb = isCustom && targetBg === 'Tomb.gif', isChristmasGif = isCustom && targetBg === 'CHRISTMAS513.gif'; bg.style.display = 'block'; bg.onerror = function () { bg.onerror = null; bg.style.display = 'block'; bg.src = fallbackBg; }; bg.src = targetBg; bg.classList.toggle('prison-bg-fit', isPrison || (isCustom && !isTomb && !isChristmasGif)); bg.classList.toggle('snow-gif-bg', isSnow); bg.classList.toggle('tomb-gif-bg', isTomb); bg.classList.toggle('christmas-gif-bg', isChristmasGif); if (isPrison || isSnow || isCustom || isTomb || isChristmasGif) { planetPanX = 0; applyPlanetTransform(false); } }
+  function applyRoomBackgroundMode(roomId) { const bg = document.getElementById('chat-bg-img'), room = findRoomMeta(roomId); if (!bg || !room) return; const isPrison = isPrisonRoom(roomId), isSnow = isSnowRoom(roomId), isCustom = isCustomRoomId(roomId); const targetBg = isPrison ? 'Prison.png' : (isSnow ? 'SNOWGAME.gif' : (room.bg || 'Backlo1.png')), fallbackBg = isPrison ? 'Prison.png' : 'Backlo1.png'; window.__hvFallbackBg = fallbackBg; const isTomb = isCustom && targetBg === 'Tomb.gif', isChristmasGif = isCustom && targetBg === 'CHRISTMAS513.gif'; bg.style.display = 'block'; bg.onerror = function () { bg.onerror = null; bg.style.display = 'block'; bg.src = fallbackBg; }; bg.src = targetBg; bg.classList.toggle('prison-bg-fit', isPrison || (isCustom && !isTomb && !isChristmasGif)); bg.classList.toggle('snow-gif-bg', isSnow); bg.classList.toggle('tomb-gif-bg', isTomb); bg.classList.toggle('christmas-gif-bg', isChristmasGif); planetPanX = 0; applyPlanetTransform(false); }
   function getLocalUsers() { try { return JSON.parse(localStorage.getItem('hv_local_users') || '{}'); } catch (_) { return {}; } }
   function saveLocalUsers(u) { localStorage.setItem('hv_local_users', JSON.stringify(u)); }
   function computeAssignedRoomId(u) { const clean = normalizeUsernameKey(u); let h = 0; for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0; return ROB_BOT_ROOMS[h % ROB_BOT_ROOMS.length].id; }
@@ -1125,7 +1123,7 @@
     applyHeroOffset(); updateActionButtonsVisibility(); if (aura) startAuraCurrentAnimation(aura); if (fxActive || fxParticles.length > 0) runHeroFxLoop();
   }
   function startAuraCurrentAnimation(aura) { if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf); const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188; const tick = () => { ctx.clearRect(0, 0, 172, 188); for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2; ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke(); } auraCurrentRaf = requestAnimationFrame(tick); }; auraCurrentRaf = requestAnimationFrame(tick); }
-  function applyPlanetTransform(smooth = false) { const w = document.getElementById('planet-world'); w.style.transition = smooth ? 'transform 0.32s ease-out' : 'none'; w.style.transform = `translate3d(${planetPanX}px,0px,0) scale(${planetScale})`; }
+  function applyPlanetTransform(smooth = false) { planetPanX = 0; const w = document.getElementById('planet-world'); w.style.transition = smooth ? 'transform 0.32s ease-out' : 'none'; w.style.transform = `translate3d(0px,0px,0) scale(${planetScale})`; }
   function applyHeroOffset() { const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`); }
   function setPlanetWorldSize(pct) { planetScale = (Number(pct) || 100) / 100; document.documentElement.style.setProperty('--hero-scale', String(planetScale)); document.getElementById('planet-size-label').textContent = `${pct}%`; applyPlanetTransform(false); }
   function spawnFxBurst(type) { const count = 16, cx = 170, cy = 170; for (let i = 0; i < count; i++) { const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2, speed = 1.65 + Math.random() * 1.15; fxParticles.push({ type, x: cx + Math.cos(angle) * 26, y: cy + Math.sin(angle) * 28, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.45, rot: angle, spin: (Math.random() > 0.5 ? 1 : -1) * 0.16, size: 11 + Math.random() * 4, life: 1, decay: 0.011 + Math.random() * 0.003 }); } }
@@ -1256,12 +1254,8 @@
         startX = e.clientX;
       } else {
         mode = 'world';
-        startX = e.clientX - planetPanX;
-        if (onMyHero) {
-          const anchorPan = Math.max(-240, Math.min(240, -heroOffsetX * 0.65));
-          planetPanX = anchorPan;
-          applyPlanetTransform(true);
-        }
+        planetPanX = 0;
+        applyPlanetTransform(false);
       }
     });
     stage.addEventListener('pointermove', e => {
@@ -1278,11 +1272,6 @@
           else clearTaggedUser();
           renderLineup();
         }
-        return;
-      }
-      if (mode === 'world' && !isPrisonRoom(activeRoomId) && !isSnowRoom(activeRoomId) && !isCustomRoomId(activeRoomId)) {
-        planetPanX = Math.max(-240, Math.min(240, e.clientX - startX));
-        applyPlanetTransform(false);
       }
     });
     stage.addEventListener('pointerup', () => { mode = null; peelTriggered = false; });
