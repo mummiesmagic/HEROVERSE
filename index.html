@@ -182,8 +182,9 @@
     .msg-bubble { padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.35; background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.7); color: #e0f2fe; }
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
 
-    /* Locked background & screen (no swipe panning) */
+    /* Locked background & screen (no swipe panning) + 140% zoom leg-clip protection */
     #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: 0; width: 100%; z-index: 1; touch-action: none; background: #090318; overflow: hidden; transition: bottom 0.2s ease; }
+    #planet-world.zoom-tall .planet-hero-slot { bottom: 34px !important; }
     .tag-active #planet-world { bottom: calc(108px + env(safe-area-inset-bottom)); }
     .tag-active #hand-anim-control { bottom: calc(114px + env(safe-area-inset-bottom)); }
     .tag-active #bomb-kick-btn.bottom-left,
@@ -197,7 +198,7 @@
     #weather-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
     #planet-heroes-lineup { position: absolute; inset: 0; z-index: 8; pointer-events: none; transform: translate3d(0, 0, 0); }
 
-    .planet-hero-slot { position: absolute; bottom: 26px; width: 128px; height: 152px; pointer-events: auto; background: transparent; --slot-x: 0px; --char-boost: 1; transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost))); transform-origin: bottom center; }
+    .planet-hero-slot { position: absolute; bottom: 26px; width: 128px; height: 152px; max-height: 165px; pointer-events: auto; background: transparent; --slot-x: 0px; --char-boost: 1; transform: translate3d(calc(-50% + var(--slot-x)), 0px, 0) scale(calc(var(--hero-scale) * var(--char-boost))); transform-origin: bottom center; }
     .planet-hero-slot.rob-bot-slot { left: 42%; bottom: 6px; --char-boost: var(--bot-scale); }
     .planet-hero-slot.user-hero-slot, .planet-hero-slot.other-user-slot { left: 56%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
 
@@ -1066,14 +1067,15 @@
 
   function computeCrowdSlotStyle(index, total, isPriority) {
     const clampedTotal = Math.max(1, total);
-    const scaleFactor = clampedTotal <= 4 ? 1 : clampedTotal <= 10 ? 0.84 : clampedTotal <= 20 ? 0.70 : 0.58;
-    const perRow = clampedTotal <= 4 ? 4 : clampedTotal <= 12 ? 6 : 8;
+    const scaleFactor = clampedTotal <= 4 ? 0.96 : clampedTotal <= 10 ? 0.78 : clampedTotal <= 20 ? 0.64 : 0.54;
+    const perRow = clampedTotal <= 5 ? 5 : clampedTotal <= 12 ? 6 : 7;
     const row = Math.floor(index / perRow);
     const col = index % perRow;
     const itemsInRow = Math.min(perRow, clampedTotal - row * perRow);
-    const leftPct = itemsInRow === 1 ? 56 : 14 + ((86 - 14) * col) / (itemsInRow - 1);
-    const bottomPx = isPriority ? 14 : (14 + row * 44);
-    const zIndex = isPriority ? 13 : Math.max(6, 12 - row);
+    const leftPct = itemsInRow === 1 ? 56 : 10 + ((90 - 10) * col) / (itemsInRow - 1);
+    const cappedRow = Math.min(row, 2);
+    const bottomPx = isPriority ? 16 : (16 + cappedRow * 46);
+    const zIndex = isPriority ? 13 : Math.max(6, 12 - cappedRow);
     return { leftPct: Number(leftPct.toFixed(2)), bottomPx, scaleFactor: Number(scaleFactor.toFixed(2)), zIndex };
   }
 
@@ -1133,7 +1135,17 @@
   }
 
   function applyHeroOffset() { const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`); }
-  function setPlanetWorldSize(pct) { planetScale = (Number(pct) || 100) / 100; document.documentElement.style.setProperty('--hero-scale', String(planetScale)); document.getElementById('planet-size-label').textContent = `${pct}%`; applyPlanetTransform(); }
+  function setPlanetWorldSize(pct) {
+    const rawPct = Number(pct) || 100;
+    const effectiveScale = rawPct > 120 ? (1 + (rawPct - 100) * 0.0045) : (rawPct / 100);
+    planetScale = Number(effectiveScale.toFixed(3));
+    document.documentElement.style.setProperty('--hero-scale', String(planetScale));
+    const lbl = document.getElementById('planet-size-label');
+    if (lbl) lbl.textContent = `${rawPct}%`;
+    const world = document.getElementById('planet-world');
+    if (world) world.classList.toggle('zoom-tall', rawPct >= 125);
+    applyPlanetTransform();
+  }
   function spawnFxBurst(type) { const count = 16, cx = 170, cy = 170; for (let i = 0; i < count; i++) { const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2, speed = 1.65 + Math.random() * 1.15; fxParticles.push({ type, x: cx + Math.cos(angle) * 26, y: cy + Math.sin(angle) * 28, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.45, rot: angle, spin: (Math.random() > 0.5 ? 1 : -1) * 0.16, size: 11 + Math.random() * 4, life: 1, decay: 0.011 + Math.random() * 0.003 }); } }
   function drawFxShape(ctx, p) { const s = p.size; ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life)); ctx.translate(p.x, p.y); if (p.type === 0) { ctx.rotate(p.rot); ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12; ctx.strokeStyle = '#ff2a2a'; ctx.fillStyle = '#ff2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-s * 1.3, 0); ctx.lineTo(s * 0.65, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(s * 1.3, 0); ctx.lineTo(s * 0.45, -s * 0.48); ctx.lineTo(s * 0.45, s * 0.48); ctx.closePath(); ctx.fill(); } else if (p.type === 1) { ctx.rotate(p.rot); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12; ctx.fillStyle = '#fde047'; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = (Math.PI / 2) * i, tx = Math.cos(a) * s * 1.25, ty = Math.sin(a) * s * 1.25, mx = Math.cos(a + 0.55) * s * 0.35, my = Math.sin(a + 0.55) * s * 0.35; if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty); ctx.lineTo(mx, my); } ctx.closePath(); ctx.fill(); } else if (p.type === 2) { ctx.rotate(p.rot); ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 12; ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.moveTo(s * 1.45, 0); ctx.lineTo(-s * 0.55, -s * 0.42); ctx.lineTo(-s * 0.25, 0); ctx.lineTo(-s * 0.55, s * 0.42); ctx.closePath(); ctx.fill(); } else if (p.type === 3) { ctx.shadowColor = '#ec4899'; ctx.shadowBlur = 12; ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(0, s * 0.4); ctx.bezierCurveTo(-s * 1.0, -s * 0.25, -s * 0.9, -s * 1.1, 0, -s * 0.45); ctx.bezierCurveTo(s * 0.9, -s * 1.1, s * 1.0, -s * 0.25, 0, s * 0.4); ctx.closePath(); ctx.fill(); } else { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 0, s * 0.55, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }
   function runHeroFxLoop() { if (fxRaf) cancelAnimationFrame(fxRaf); const tick = () => { const canvas = document.getElementById('hero-fx-canvas'); if (canvas) { canvas.width = 340; canvas.height = 340; const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 340, 340); for (let i = fxParticles.length - 1; i >= 0; i--) { const p = fxParticles[i]; p.x += p.vx; p.y += p.vy; if (p.type === 1) p.rot += p.spin; p.life -= p.decay; if (p.life <= 0) { fxParticles.splice(i, 1); continue; } drawFxShape(ctx, p); } } if (fxActive || fxParticles.length > 0) fxRaf = requestAnimationFrame(tick); else fxRaf = null; }; fxRaf = requestAnimationFrame(tick); }
