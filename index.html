@@ -199,9 +199,9 @@
     .planet-hero-slot.grounded-hero .aura-wrap { animation: none !important; }
     .planet-hero-slot.grounded-hero .slot-hero-img { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) !important; }
 
-    /* Tag-active clearance: keeps grounded feet/legs clear above chat bar & chip */
+    /* Tag-active clearance without lifting grounded heroes */
     .tag-active #planet-world { bottom: calc(106px + env(safe-area-inset-bottom)) !important; }
-    .tag-active .planet-hero-slot.grounded-hero { bottom: 24px !important; }
+    .tag-active .planet-hero-slot.grounded-hero { bottom: 0px !important; }
     .tag-active #hand-anim-control { bottom: calc(118px + env(safe-area-inset-bottom)) !important; }
     .tag-active #bomb-kick-btn.bottom-left,
     .tag-active #prison-key-btn,
