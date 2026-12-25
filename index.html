@@ -90,7 +90,7 @@
     .recovery-code-box { padding: 10px; border-radius: 10px; background: #020617; border: 1.5px dashed #facc15; color: #fde047; font-family: 'Courier New', Consolas, monospace; font-size: 16px; font-weight: 900; text-align: center; letter-spacing: 1.5px; user-select: all; }
     .link-btn { background: none; border: none; color: #38bdf8; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; align-self: center; padding: 4px; }
 
-    #prison-key-btn { position: fixed; left: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 86; padding: 8px 13px; border-radius: 999px; border: 2px solid #fef08a; background: linear-gradient(135deg, #facc15, #eab308); color: #09090b; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; font-weight: 900; display: none; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 0 18px rgba(250, 204, 21, 0.8); }
+    #prison-key-btn { position: fixed; left: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 86; padding: 8px 13px; border-radius: 999px; border: 2px solid #fef08a; background: linear-gradient(135deg, #facc15, #eab308); color: #09090b; font-family: 'Courier New', Consolas, monospace; font-size: 12.5px; font-weight: 900; display: none; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 0 18px rgba(250, 204, 21, 0.8); transition: bottom 0.2s ease; }
     #prison-key-btn.show { display: inline-flex; }
     #prison-key-btn.disabled-key { opacity: 0.55; filter: grayscale(0.4); }
 
@@ -183,7 +183,7 @@
     .bot-qa-q { display: block; font-weight: 800; color: #fde047; margin-bottom: 2px; }
 
     /* Locked background: no left/right black edge on swipe */
-    #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: 0; width: 100%; z-index: 1; touch-action: none; transform-origin: center bottom; background: #070314; overflow: hidden; }
+    #planet-world { position: absolute; top: 0; bottom: calc(58px + env(safe-area-inset-bottom)); left: 0; width: 100%; z-index: 1; touch-action: none; transform-origin: center bottom; background: #070314; overflow: hidden; transition: bottom 0.2s ease; }
     #chat-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; }
     #chat-bg-img.prison-bg-fit, #chat-bg-img.tomb-gif-bg, #chat-bg-img.snow-gif-bg, #chat-bg-img.christmas-gif-bg { left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; }
     #sky-stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: transparent !important; mix-blend-mode: screen; }
@@ -198,6 +198,14 @@
     .planet-hero-slot.grounded-hero .user-hero-body,
     .planet-hero-slot.grounded-hero .aura-wrap { animation: none !important; }
     .planet-hero-slot.grounded-hero .slot-hero-img { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) !important; }
+
+    /* Tag-active clearance: keeps grounded feet/legs clear above chat bar & chip */
+    .tag-active #planet-world { bottom: calc(106px + env(safe-area-inset-bottom)) !important; }
+    .tag-active .planet-hero-slot.grounded-hero { bottom: 24px !important; }
+    .tag-active #hand-anim-control { bottom: calc(118px + env(safe-area-inset-bottom)) !important; }
+    .tag-active #bomb-kick-btn.bottom-left,
+    .tag-active #prison-key-btn,
+    .tag-active #prison-timer-box { bottom: calc(118px + env(safe-area-inset-bottom)) !important; }
 
     .hero-head-badge { position: absolute; top: -46px; left: 50%; transform: translateX(-50%); font-size: 20px; filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95)); z-index: 15; pointer-events: none; }
     .other-user-tag { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.96); border: 1.5px solid #fde047; color: #fde047; font-size: 10px; font-weight: 800; white-space: nowrap; cursor: pointer; z-index: 12; pointer-events: auto; }
@@ -214,7 +222,7 @@
     .user-hero-slot .slot-hero-img { filter: drop-shadow(0 12px 16px rgba(56, 189, 248, 0.35)) !important; }
     .rob-bot-slot .slot-hero-img { animation: hvIdleBreath 2.8s ease-in-out infinite 0.4s; }
 
-    #hand-anim-control { position: absolute; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 82; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    #hand-anim-control { position: fixed; right: max(12px, calc(50% - 238px)); bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 82; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; transition: bottom 0.2s ease; }
     .action-circle-btn { width: 44px; height: 44px; border-radius: 50%; color: #fff; font-size: 20px; display: none; align-items: center; justify-content: center; cursor: pointer; }
     .action-circle-btn.show { display: flex; }
     #star-sup-btn { border: 2px solid #fde047; background: rgba(120, 53, 15, 0.94); box-shadow: 0 0 14px rgba(250, 204, 21, 0.7); }
@@ -835,6 +843,10 @@
   }
 
   let activeTaggedUser = '';
+  function syncTagActiveState() {
+    const stage = document.getElementById('planet-stage');
+    if (stage) stage.classList.toggle('tag-active', Boolean(activeTaggedUser));
+  }
   function setTaggedUser(username) {
     const clean = normalizeUsernameKey(username);
     const me = getCurrentHvUsername();
@@ -843,11 +855,13 @@
     const chip = document.getElementById('chat-tag-chip'), label = document.getElementById('chat-tag-label');
     if (label) label.textContent = `${clean.charAt(0).toUpperCase() + clean.slice(1)},`;
     if (chip) chip.classList.add('show');
+    syncTagActiveState();
   }
   function clearTaggedUser() {
     activeTaggedUser = '';
     const chip = document.getElementById('chat-tag-chip');
     if (chip) chip.classList.remove('show');
+    syncTagActiveState();
   }
 
   function generateRecoveryCode() {
@@ -961,7 +975,7 @@
   let prisonUntilMs = 0, prisonSentByDev = false, prisonGraceUntilMs = 0, prisonTimerInterval = null, activeWeather = 'none', announcedDevKey = '', activeShopTab = 'costumes';
   let hvWheelDeg = 0, hvWheelSpinning = false, lotteryTickerId = null, chestOpening = false;
   let snowControlsOpen = false, snowHitsLeft = 0, snowBatchOpened = 0, snowInitialSpawned = false;
-  let roomEnteredAtIso = new Date().toISOString(), customRoomsCache = [], activeCustomRoom = null;
+  let roomEnteredAtIso = new Date().toISOString(), roomEpochMs = Date.now(), customRoomsCache = [], activeCustomRoom = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
   let activeSession = null, isRegisteredUser = false, activeRoomId = 'rob-bot-guest', isRoomWarping = false;
   let planetPanX = 0, planetScale = 1, heroOffsetX = 0, stackPeelIndex = 0;
@@ -1120,6 +1134,7 @@
     const robBotHtml = hideRobBot ? '' : `<div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>`;
     const myGroundCls = isGroundedAvatar(c.avatar) ? ' grounded-hero' : '';
     document.getElementById('planet-heroes-lineup').innerHTML = `${robBotHtml}<div class="planet-hero-slot user-hero-slot${myGroundCls}" style="z-index:${myZ};">${auraHtml}<div class="user-hero-body">${myHeadBadge}<img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div><canvas id="hero-fx-canvas"></canvas></div>${othersHtml}`;
+    syncTagActiveState();
     applyHeroOffset(); updateActionButtonsVisibility(); if (aura) startAuraCurrentAnimation(aura); if (fxActive || fxParticles.length > 0) runHeroFxLoop();
   }
   function startAuraCurrentAnimation(aura) { if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf); const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188; const tick = () => { ctx.clearRect(0, 0, 172, 188); for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2; ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke(); } auraCurrentRaf = requestAnimationFrame(tick); }; auraCurrentRaf = requestAnimationFrame(tick); }
