@@ -307,6 +307,7 @@
     .matrix-crt-title { font-size: 10.5px; font-weight: 900; letter-spacing: 1px; color: #86efac; margin-bottom: 8px; }
     #matrix-crt-output, #visitor-crt-output { font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; min-height: 76px; }
 
+    /* Chat Input Bar + Tag Chip (❌ Queeny,) */
     .chat-input-bar { position: fixed; bottom: env(safe-area-inset-bottom); left: 50%; transform: translateX(-50%); z-index: 80; width: 100%; max-width: 500px; min-height: 54px; padding: 8px 10px; background: rgba(15,23,42,0.97); border-top: 1.5px solid #a78bfa; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
     #chat-tag-chip { display: none; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(250, 204, 21, 0.16); border: 1.5px solid #facc15; color: #fde047; font-size: 12px; font-weight: 900; }
     #chat-tag-chip.show { display: inline-flex; }
@@ -833,9 +834,11 @@
     return { blocked: false, key };
   }
 
+  /* Tag Chip State (❌ Queeny,) */
   let activeTaggedUser = '';
   function setTaggedUser(username) {
-    const clean = normalizeUsernameKey(username), me = getCurrentHvUsername();
+    const clean = normalizeUsernameKey(username);
+    const me = getCurrentHvUsername();
     if (!clean || clean === me) return;
     activeTaggedUser = clean;
     const chip = document.getElementById('chat-tag-chip'), label = document.getElementById('chat-tag-label');
@@ -844,7 +847,8 @@
   }
   function clearTaggedUser() {
     activeTaggedUser = '';
-    document.getElementById('chat-tag-chip')?.classList.remove('show');
+    const chip = document.getElementById('chat-tag-chip');
+    if (chip) chip.classList.remove('show');
   }
 
   function generateRecoveryCode() {
@@ -855,12 +859,26 @@
   function getRecoveryMetaKey(uname) { return `hv_recovery_meta_${normalizeUsernameKey(uname)}`; }
   function saveRecoveryMeta(uname, meta) { localStorage.setItem(getRecoveryMetaKey(uname), JSON.stringify(meta)); }
   function loadRecoveryMeta(uname) { try { return JSON.parse(localStorage.getItem(getRecoveryMetaKey(uname)) || 'null'); } catch (_) { return null; } }
-  function showRecoveryCodeModal(code) { closeHvFriendsModals(); document.getElementById('hv-new-recovery-code').textContent = code; document.getElementById('hv-copy-rc-note').textContent = ''; document.getElementById('hv-recovery-card-modal').classList.add('open'); }
-  async function copyRecoveryCode() { const code = document.getElementById('hv-new-recovery-code').textContent.trim(), note = document.getElementById('hv-copy-rc-note'); try { await navigator.clipboard.writeText(code); note.textContent = 'Copied! Ise safe jagah save kar lein.'; } catch (_) { note.textContent = 'Code ko select karke copy karein.'; } }
+  function showRecoveryCodeModal(code) {
+    closeHvFriendsModals();
+    document.getElementById('hv-new-recovery-code').textContent = code;
+    document.getElementById('hv-copy-rc-note').textContent = '';
+    document.getElementById('hv-recovery-card-modal').classList.add('open');
+  }
+  async function copyRecoveryCode() {
+    const code = document.getElementById('hv-new-recovery-code').textContent.trim();
+    const note = document.getElementById('hv-copy-rc-note');
+    try { await navigator.clipboard.writeText(code); note.textContent = 'Copied! Ise safe jagah save kar lein.'; }
+    catch (_) { note.textContent = 'Code ko select karke copy karein.'; }
+  }
 
   function toggleChangePassDropdown() { document.getElementById('change-pass-dropdown')?.classList.toggle('open'); }
   async function changeUserPassword() {
-    const uname = getCurrentHvUsername(), oldPassword = document.getElementById('cp-old-pass').value, newPassword = document.getElementById('cp-new-pass').value, confirmPassword = document.getElementById('cp-confirm-pass').value, note = document.getElementById('cp-status-note');
+    const uname = getCurrentHvUsername();
+    const oldPassword = document.getElementById('cp-old-pass').value;
+    const newPassword = document.getElementById('cp-new-pass').value;
+    const confirmPassword = document.getElementById('cp-confirm-pass').value;
+    const note = document.getElementById('cp-status-note');
     if (!isRegisteredUser || !uname || uname === 'guest') { note.textContent = 'Pehle account login karein.'; note.className = 'status-note err'; return; }
     if (!oldPassword || newPassword.length < 6) { note.textContent = 'Current password aur min 6 chars ka naya password dalein.'; note.className = 'status-note err'; return; }
     if (newPassword !== confirmPassword) { note.textContent = 'New password aur Confirm password match nahi kar rahe.'; note.className = 'status-note err'; return; }
