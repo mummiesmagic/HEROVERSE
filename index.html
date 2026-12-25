@@ -754,6 +754,7 @@
   const DEV_USERS = new Set(['king', 'queeny']);
   const DEV_AUTHORITY_POINTS = (4 * 48828125) + (3 * 9765625);
   const SPIN_OFFSET_DEG = 0;
+  const MAX_VISIBLE_ROOM_USERS = 18;
 
   const SNOW_SHOOT_ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: `snow-shoot-${i + 1}`, name: `Snow Shoot * ${i + 1}`, bg: 'SNOWGAME.gif' }));
   const SNOW_GIFT_IMAGES = ['GIFTGREEN.png', 'GIFTPINK.png', 'GIFTYELLOW.png', 'GIFTPURPLE.png', 'GIFTRED.png'];
@@ -923,7 +924,7 @@
   let customRoomsCache = [], activeCustomRoom = null;
   let roomOtherUsers = [], botIndex = 0, botTimer = null, botHideTimer = null, chatHistoryItems = [];
   let activeSession = null, isRegisteredUser = false, activeRoomId = 'rob-bot-guest', isRoomWarping = false;
-  let planetPanX = 0, planetScale = 1, heroOffsetX = 0, stackPeelIndex = 0, lockedPanX = null;
+  let planetPanX = 0, planetScale = 1, heroOffsetX = 0, stackPeelIndex = 0, lockedPanX = null, showAllCrowdUsers = false;
   let fxActive = false, fxInterval = null, fxSequenceTimer = null, fxSequenceStep = 0, fxRaf = null, fxParticles = [];
 
   function hvHeaders(extra = {}) { return Object.assign({ 'apikey': PRESENCE_KEY, 'Authorization': `Bearer ${PRESENCE_KEY}` }, extra); }
@@ -1053,7 +1054,7 @@
   function togglePrisonRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closeRobRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('prison-rooms-dropdown'); if (isDevUser()) dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Dev)</div>` + PRISON_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}', true)"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Enter'}</span></button>`).join(''); else { const lockedByTimer = isInActivePrisonLock(), inv = ensureInventory(); const keyBtn = (lockedByTimer && !prisonSentByDev && !hasUsedPrisonKeyToday() && inv.silverKeys > 0) ? `<button type="button" class="rob-room-item" style="border-color:#4ade80;color:#bbf7d0;" onclick="usePrisonKeyToEscape()"><span>Use Prison Key</span><span class="rob-room-meta">${inv.silverKeys} left</span></button>` : ''; dd.innerHTML = `<div class="rob-rooms-title" style="color:#fda4af;">Prison Rooms (Locked)</div>` + keyBtn + PRISON_ROOMS.map(r => `<button type="button" class="${(r.id === activeRoomId && lockedByTimer) ? 'rob-room-item active' : 'rob-room-item locked'}" onclick="handleLockedPrisonClick()"><span>${r.name}</span><span class="rob-room-meta">${(r.id === activeRoomId && lockedByTimer) ? 'Locked' : '🔒 Locked'}</span></button>`).join(''); } dd.classList.toggle('open'); }
   function handleLockedPrisonClick() { showSingleBotQA({ q: 'Prison Locked', a: 'Only King & Queeny can enter Prison freely. Others enter only via Bomb kick.' }); closePrisonRoomsDropdown(); }
   function toggleRobRoomsDropdown(e) { if (e) e.stopPropagation(); if (!isRegisteredUser) return; closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); const dd = document.getElementById('rob-rooms-dropdown'); dd.innerHTML = `<div class="rob-rooms-title">Newcomers Chatrooms</div>` + ROB_BOT_ROOMS.map(r => `<button type="button" class="rob-room-item ${r.id === activeRoomId ? 'active' : ''}" onclick="switchRobBotRoom('${r.id}')"><span>${r.name}</span><span class="rob-room-meta">${r.id === activeRoomId ? 'Active' : 'Join'}</span></button>`).join(''); dd.classList.toggle('open'); }
-  async function switchRobBotRoom(roomId, allowOverride = false) { const dev = isDevUser(); if (!dev && !allowOverride && isPrisonRoom(roomId)) { handleLockedPrisonClick(); return; } if (!dev && !allowOverride && isInActivePrisonLock()) { showSingleBotQA({ q: 'Prison Timer Active', a: 'You cannot leave Prison until the 60-minute timer finishes.' }); return; } if (isRoomWarping || roomId === activeRoomId) { closeRobRoomsDropdown(); closePrisonRoomsDropdown(); return; } isRoomWarping = true; closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); chatHistoryItems = []; renderChatOverlay(); const heroSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (heroSlot) { heroSlot.classList.remove('warping-in', 'jumping'); heroSlot.classList.add('warping-out'); spawnFxBurst(4); runHeroFxLoop(); await waitMs(520); } activeRoomId = roomId; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); heroOffsetX = 0; planetPanX = 0; lockedPanX = null; stackPeelIndex = 0; clearTaggedUser(); applyPlanetTransform(false); persistSessionState(); const cr = isCustomRoomId(roomId) ? customRoomsCache.find(r => r.id === roomId) : null; activeCustomRoom = cr || null; activeWeather = cr ? (cr.weather || 'none') : 'none'; applyRoomBackgroundMode(roomId); const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') { await setUserRoomPresence(uname, roomId, hero.avatar); if (isDevUser(uname)) { announcedDevKey = `${roomId}:${uname}`; playDevArrivalAlert(uname); } } updateRoomTopBarUI(); renderLineup(); updatePrisonCountdownUI(); const arrivedSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (arrivedSlot) { arrivedSlot.classList.remove('warping-out'); arrivedSlot.classList.add('warping-in'); } await Promise.all([syncRoomPresenceFromServer(), syncRoomMessages()]); await waitMs(660); const finalSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (finalSlot) finalSlot.classList.remove('warping-in'); isRoomWarping = false; }
+  async function switchRobBotRoom(roomId, allowOverride = false) { const dev = isDevUser(); if (!dev && !allowOverride && isPrisonRoom(roomId)) { handleLockedPrisonClick(); return; } if (!dev && !allowOverride && isInActivePrisonLock()) { showSingleBotQA({ q: 'Prison Timer Active', a: 'You cannot leave Prison until the 60-minute timer finishes.' }); return; } if (isRoomWarping || roomId === activeRoomId) { closeRobRoomsDropdown(); closePrisonRoomsDropdown(); return; } isRoomWarping = true; closeRobRoomsDropdown(); closePrisonRoomsDropdown(); document.getElementById('owner-room-dropdown').classList.remove('open'); document.getElementById('prison-extend-dropdown').classList.remove('open'); chatHistoryItems = []; renderChatOverlay(); const heroSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (heroSlot) { heroSlot.classList.remove('warping-in', 'jumping'); heroSlot.classList.add('warping-out'); spawnFxBurst(4); runHeroFxLoop(); await waitMs(520); } activeRoomId = roomId; roomEnteredAtIso = new Date().toISOString(); roomEpochMs = Date.now(); heroOffsetX = 0; planetPanX = 0; lockedPanX = null; stackPeelIndex = 0; showAllCrowdUsers = false; clearTaggedUser(); applyPlanetTransform(); persistSessionState(); const cr = isCustomRoomId(roomId) ? customRoomsCache.find(r => r.id === roomId) : null; activeCustomRoom = cr || null; activeWeather = cr ? (cr.weather || 'none') : 'none'; applyRoomBackgroundMode(roomId); const hero = getActiveHeroDisplay(), uname = getCurrentHvUsername(); if (isRegisteredUser && uname && uname !== 'guest') { await setUserRoomPresence(uname, roomId, hero.avatar); if (isDevUser(uname)) { announcedDevKey = `${roomId}:${uname}`; playDevArrivalAlert(uname); } } updateRoomTopBarUI(); renderLineup(); updatePrisonCountdownUI(); const arrivedSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (arrivedSlot) { arrivedSlot.classList.remove('warping-out'); arrivedSlot.classList.add('warping-in'); } await Promise.all([syncRoomPresenceFromServer(), syncRoomMessages()]); await waitMs(660); const finalSlot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (finalSlot) finalSlot.classList.remove('warping-in'); isRoomWarping = false; }
 
   function getNearestOtherUser() { if (!roomOtherUsers.length) return null; const myX = Number(heroOffsetX || 0); let best = null, bestDist = Infinity; roomOtherUsers.forEach(u => { const dist = Math.abs(Number(u.posX || 0) - myX); if (dist < bestDist) { bestDist = dist; best = u; } }); return bestDist <= 220 ? best : roomOtherUsers[0]; }
   function getStackedUsersAtMySpot() { const myX = Number(heroOffsetX || 0); return roomOtherUsers.filter(u => Math.abs(Number(u.posX || 0) - myX) <= 78); }
@@ -1063,27 +1064,63 @@
   function setDotState(el, isOnline) { if (!el) return; el.classList.toggle('online', Boolean(isOnline)); el.classList.toggle('offline', !isOnline); el.title = isOnline ? 'Online' : 'Offline'; }
   async function refreshVisitorOnlineStatus() { if (!activeVisitorUsername) return; const onlineSet = await fetchOnlineStatusMap([activeVisitorUsername]); setDotState(document.getElementById('visitor-online-dot'), onlineSet.has(activeVisitorUsername)); }
 
+  function computeCrowdSlotStyle(index, total, isPriority) {
+    const clampedTotal = Math.max(1, total);
+    const scaleFactor = clampedTotal <= 4 ? 1 : clampedTotal <= 10 ? 0.84 : clampedTotal <= 20 ? 0.70 : 0.58;
+    const perRow = clampedTotal <= 4 ? 4 : clampedTotal <= 12 ? 6 : 8;
+    const row = Math.floor(index / perRow);
+    const col = index % perRow;
+    const itemsInRow = Math.min(perRow, clampedTotal - row * perRow);
+    const leftPct = itemsInRow === 1 ? 56 : 14 + ((86 - 14) * col) / (itemsInRow - 1);
+    const bottomPx = isPriority ? 14 : (14 + row * 44);
+    const zIndex = isPriority ? 13 : Math.max(6, 12 - row);
+    return { leftPct: Number(leftPct.toFixed(2)), bottomPx, scaleFactor: Number(scaleFactor.toFixed(2)), zIndex };
+  }
+
+  function toggleCrowdExpand() { showAllCrowdUsers = !showAllCrowdUsers; renderLineup(); }
+
   function renderLineup() {
     const c = getActiveHeroDisplay(), aura = AURAS.find(a => a.id === activeAuraId) || null, hideRobBot = isPrisonRoom(activeRoomId) || isSnowRoom(activeRoomId) || isCustomRoomId(activeRoomId), cr = getActiveCustomRoom(), me = getCurrentHvUsername();
     const myHeadBadge = cr ? (normalizeUsernameKey(cr.owner_username) === me ? `<span class="hero-head-badge">👑</span>` : (isSupervisorOfRoom(cr, me) ? `<span class="hero-head-badge">⭐</span>` : '')) : '';
-    const stacked = getStackedUsersAtMySpot();
-    const cyclePool = stacked.length ? [{ name: me || 'you', isMe: true }, ...stacked.map(u => ({ name: u.name, isMe: false }))] : [];
-    const frontEntry = cyclePool.length ? cyclePool[stackPeelIndex % cyclePool.length] : null;
-    const myZ = (!frontEntry || frontEntry.isMe) ? 14 : 9;
 
-    const othersHtml = roomOtherUsers.filter(u => u && u.avatar).map(u => {
+    const validOthers = roomOtherUsers.filter(u => u && u.avatar);
+    const priorityUsers = [], normalUsers = [];
+    for (const u of validOthers) {
+      const uname = normalizeUsernameKey(u.name);
+      const isPrio = DEV_USERS.has(uname) || (cr && (normalizeUsernameKey(cr.owner_username) === uname || isSupervisorOfRoom(cr, uname)));
+      if (isPrio) priorityUsers.push(u);
+      else normalUsers.push(u);
+    }
+    const orderedOthers = [...priorityUsers, ...normalUsers];
+    const visibleOthers = showAllCrowdUsers ? orderedOthers : orderedOthers.slice(0, MAX_VISIBLE_ROOM_USERS);
+    const hiddenCount = Math.max(0, orderedOthers.length - visibleOthers.length);
+    const totalInScene = visibleOthers.length + 1;
+
+    const othersHtml = visibleOthers.map((u, idx) => {
+      const isPrio = idx < priorityUsers.length;
+      const slot = computeCrowdSlotStyle(idx, totalInScene, isPrio);
       const otherAura = AURAS.find(a => a.id === u.auraId) || null, otherAuraHtml = otherAura ? `<div class="aura-wrap" style="--aura-core:${otherAura.core};--aura-glow:${otherAura.glow};--aura-arc:${otherAura.arc};"><img class="aura-img" src="${otherAura.img}" alt="" /></div>` : '';
       const headBadge = cr ? (normalizeUsernameKey(cr.owner_username) === u.name ? `<span class="hero-head-badge">👑</span>` : (isSupervisorOfRoom(cr, u.name) ? `<span class="hero-head-badge">⭐</span>` : '')) : '';
       const otherGroundCls = isGroundedAvatar(u.avatar) ? ' grounded-hero' : '';
-      const isFront = frontEntry && !frontEntry.isMe && frontEntry.name === u.name;
-      return `<div class="planet-hero-slot other-user-slot${otherGroundCls}" style="left:56%; --slot-x:${u.posX || 0}px; z-index:${isFront ? 15 : 8};">${otherAuraHtml}<div class="user-hero-body">${headBadge}<div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()"><button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button></div><span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div></div>`;
+      const manualShift = Math.max(-24, Math.min(24, Number(u.posX || 0) * 0.12));
+      return `<div class="planet-hero-slot other-user-slot${otherGroundCls}" style="left:${slot.leftPct}%; bottom:${slot.bottomPx}px; --slot-x:${manualShift}px; --char-boost:${slot.scaleFactor}; z-index:${slot.zIndex};">${otherAuraHtml}<div class="user-hero-body">${headBadge}<div id="popup-${u.name}" class="user-tag-popup" onclick="event.stopPropagation()"><button type="button" onclick="openVisitorProfilePage('${u.name}', '${u.avatar}')">Profile</button></div><span class="other-user-tag" onclick="toggleUserTagPopup(event, '${u.name}')">${u.name}</span><img class="slot-hero-img" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'" /></div></div>`;
     }).join('');
+
+    const crowdChipHtml = hiddenCount > 0
+      ? `<button type="button" class="mini-pill-btn" style="position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:45;" onclick="toggleCrowdExpand()">+${hiddenCount} in room</button>`
+      : (showAllCrowdUsers && orderedOthers.length > MAX_VISIBLE_ROOM_USERS
+          ? `<button type="button" class="mini-pill-btn" style="position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:45;" onclick="toggleCrowdExpand()">Compact (${orderedOthers.length})</button>`
+          : '');
+
     const auraHtml = aura ? `<div class="aura-wrap" style="--aura-core:${aura.core};--aura-glow:${aura.glow};--aura-arc:${aura.arc};"><img class="aura-img" src="${aura.img}" alt="" /><canvas id="aura-current-canvas" class="aura-current-canvas"></canvas></div>` : '';
-    const robBotHtml = hideRobBot ? '' : `<div class="planet-hero-slot rob-bot-slot"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>`;
+    const robBotHtml = hideRobBot ? '' : `<div class="planet-hero-slot rob-bot-slot" style="left:16%;bottom:6px;--char-boost:${totalInScene > 8 ? 0.85 : 1.15};"><img class="slot-hero-img" src="Rob_Bot.png" alt="Rob Bot" onerror="this.style.display='none'" /></div>`;
     const myGroundCls = isGroundedAvatar(c.avatar) ? ' grounded-hero' : '';
-    document.getElementById('planet-heroes-lineup').innerHTML = `${robBotHtml}<div class="planet-hero-slot user-hero-slot${myGroundCls}" style="z-index:${myZ};">${auraHtml}<div class="user-hero-body">${myHeadBadge}<img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div><canvas id="hero-fx-canvas"></canvas></div>${othersHtml}`;
+    const myScaleBoost = totalInScene <= 4 ? 1 : totalInScene <= 12 ? 0.84 : 0.7;
+
+    document.getElementById('planet-heroes-lineup').innerHTML = `${crowdChipHtml}${robBotHtml}<div class="planet-hero-slot user-hero-slot${myGroundCls}" style="left:56%;bottom:14px;--char-boost:${myScaleBoost};z-index:15;">${auraHtml}<div class="user-hero-body">${myHeadBadge}<img class="slot-hero-img" src="${c.avatar}" alt="${c.name}" onerror="this.style.display='none'" /></div><canvas id="hero-fx-canvas"></canvas></div>${othersHtml}`;
     applyHeroOffset(); updateActionButtonsVisibility(); if (aura) startAuraCurrentAnimation(aura); if (fxActive || fxParticles.length > 0) runHeroFxLoop();
   }
+
   function startAuraCurrentAnimation(aura) { if (auraCurrentRaf) cancelAnimationFrame(auraCurrentRaf); const canvas = document.getElementById('aura-current-canvas'); if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 172; canvas.height = 188; const tick = () => { ctx.clearRect(0, 0, 172, 188); for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2; ctx.strokeStyle = `rgba(${aura.arc},0.85)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(86 + Math.cos(a) * 48, 100 + Math.sin(a) * 65); ctx.lineTo(86 + Math.cos(a + 0.7) * 56, 100 + Math.sin(a + 0.7) * 72); ctx.stroke(); } auraCurrentRaf = requestAnimationFrame(tick); }; auraCurrentRaf = requestAnimationFrame(tick); }
 
   function applyPlanetTransform() {
@@ -1091,14 +1128,8 @@
     lockedPanX = null;
     const lineup = document.getElementById('planet-heroes-lineup');
     const panel = document.querySelector('#planet-bg-strip .bg-panel.main');
-    if (panel) {
-      panel.style.transition = 'none';
-      panel.style.transform = 'translate3d(0px, 0px, 0)';
-    }
-    if (lineup) {
-      lineup.style.transition = 'none';
-      lineup.style.transform = `translate3d(0px, 0px, 0) scale(${planetScale})`;
-    }
+    if (panel) { panel.style.transition = 'none'; panel.style.transform = 'translate3d(0px, 0px, 0)'; }
+    if (lineup) { lineup.style.transition = 'none'; lineup.style.transform = `translate3d(0px, 0px, 0) scale(${planetScale})`; }
   }
 
   function applyHeroOffset() { const slot = document.querySelector('#planet-heroes-lineup .user-hero-slot'); if (slot) slot.style.setProperty('--slot-x', `${heroOffsetX}px`); }
